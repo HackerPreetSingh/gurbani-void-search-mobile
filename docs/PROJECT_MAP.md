@@ -1,0 +1,106 @@
+# Comprehensive Project Directory & File Map: Gurbani Sagar
+
+This document maps every single feature, service, provider, screen, widget, schema, and build script in the **Gurbani Sagar** repository to its exact file location. Entry-level developers should use this map to locate files instantly.
+
+---
+
+## 1. App Shell, Router & Core Configuration
+* **App Entry Point**: `lib/main.dart` (Initializes Flutter bindings & pre-fetches database paths)
+* **Router & Navigation**: `lib/app/router/app_router.dart` (GoRouter setup for all screens)
+* **App Shell Layout**: `lib/app/shell/app_shell.dart` (4 persistent tabs: Search, Banis, Tracker, About)
+* **App Theme**: `lib/app/theme/app_theme.dart` (Material 3 Light/Dark themes & MuktaGurmukhi font config)
+* **App Constants**: `lib/core/constants/app_constants.dart` (Global constants, database download URLs)
+* **Core Providers**: `lib/core/di/core_providers.dart` (Riverpod dependency injection setup)
+
+---
+
+## 2. Core Databases & Schemas
+* **Database Driver**: `lib/core/database/local_database.dart` (Drift ORM & SQLite manager)
+* **Database Download Notifier**: `lib/core/database/database_download_notifier.dart` (Downloading offline databases)
+* **Metadata Schema**: `lib/core/database/schema/metadata_schema.dart` (`app_metadata` key-value table)
+* **Production Schema**: `lib/core/database/schema/production_schema.dart` (`verses` table schema)
+* **Tracker Schema**: `lib/core/database/schema/tracker_schema.dart` (`trackers`, `tracker_logs`, `prakarans`, `prakaran_items`, `search_history`)
+
+---
+
+## 3. Feature 1: Shabad Search Engine & Custom Keyboard
+
+### **Presentation & UI**
+* **Main Search Screen**: `lib/features/search/presentation/shabad_page.dart` & `lib/features/search/presentation/search_screen.dart`
+* **In-App Custom Keyboard**: `lib/features/search/presentation/widgets/custom_keyboard.dart` (5-key x 7-row Punjabi Varg keyboard & English layout)
+* **Search Field Widget**: `lib/features/search/presentation/widgets/search_field_widget.dart`
+* **History Modal Widget**: `lib/features/search/presentation/widgets/search_history_modal.dart`
+* **Nitnem Screen**: `lib/features/search/presentation/nitnem_screen.dart`
+
+### **Data & Repositories**
+* **Local Search Data Source**: `lib/features/search/data/local_search_data_source.dart`
+* **Remote Search Data Source**: `lib/features/search/data/remote_search_data_source.dart` (BaniDB API fallback)
+* **SQLite Punjabi Repository**: `lib/features/search/data/sqlite_punjabi_search_repository.dart`
+* **Search Result Mapper**: `lib/features/search/data/search_result_mapper.dart`
+
+### **Domain Services & Models**
+* **Gurmukhi Processor**: `lib/features/search/domain/services/gurmukhi_processor.dart` (Character cleaning, Vowel bearer equivalence, Gurmukhi initials extraction)
+* **Search Query Builder**: `lib/features/search/domain/services/search_query_builder.dart` (Operator & Bindi queries)
+* **Search Response Processor**: `lib/features/search/domain/services/search_response_processor.dart` (Deduplication & rank sorting)
+* **Search Models**: `lib/features/search/domain/models/` (`gurbani_search_result.dart`, `punjabi_search_query.dart`, `gurbani_corpus.dart`, `shabad_navigation.dart`)
+* **Keyboard Providers**: `lib/features/search/providers/keyboard_providers.dart`
+* **Search Providers**: `lib/features/search/domain/providers/search_providers.dart` & `shabad_providers.dart`
+
+---
+
+## 4. Feature 2: Shabad Reading, Bani Suite & SGGS 1430 Angs
+
+### **Presentation & UI**
+* **Shabad Reading Screen**: `lib/features/search/shabad/presentation/shabad_screen.dart`
+* **Shabad Settings Dialog**: `lib/features/search/shabad/presentation/widgets/shabad_settings_dialog.dart`
+* **Bani Reading Screen**: `lib/features/search/bani/presentation/bani_screen.dart` (Sukhmani Ashtapadi pagination, position memory & jump list modal)
+* **Bani Settings Dialog**: `lib/features/search/bani/presentation/widgets/bani_settings_dialog.dart` (Multi-Maryada selector)
+* **Jaap Sahib Paragraph View**: `lib/features/search/bani/presentation/widgets/bani_paragraph_view.dart`
+* **Whole SGGS 1430 Ang Reader**: `lib/features/search/shabad/presentation/sggs_ang_screen.dart`
+
+### **Shared Display Components**
+* **Verse View Widget**: `lib/features/search/shared/presentation/widgets/gurbani_verse_view.dart`
+* **Gurbani Header Widget**: `lib/features/search/shared/presentation/widgets/gurbani_header.dart`
+* **Pinch-To-Zoom Wrapper**: `lib/features/search/shared/presentation/widgets/pinch_to_zoom_wrapper.dart`
+* **Vishram Pause Service**: `lib/features/search/domain/services/vishram_service.dart` (Orange for Long pauses, Green for Short pauses)
+
+---
+
+## 5. Feature 3: Nitnem Tracker & Spiritual Analytics
+
+### **Presentation & UI**
+* **Tracker Dashboard Screen**: `lib/features/tracker/presentation/tracker_list_screen.dart`
+* **Tracker Details Screen**: `lib/features/tracker/presentation/tracker_details_page.dart`
+* **Tracker Creation Wizard**: `lib/features/tracker/presentation/tracker_creation_wizard.dart`
+* **Progress Update Modal**: `lib/features/tracker/presentation/progress_update_modal.dart`
+
+### **Data & Analytics Services**
+* **Tracker Repository**: `lib/features/tracker/data/tracker_repository.dart`
+* **Tracker Analytics Service**: `lib/features/tracker/domain/services/tracker_analytics_service.dart` (Calculates pace, daily averages, status badges)
+* **Tracker View Model**: `lib/features/tracker/presentation/tracker_view_model.dart`
+* **Tracker Models**: `lib/features/tracker/domain/models/tracker_models.dart`
+
+---
+
+## 6. Feature 4: Prakaran (Custom Shabad Folders)
+* **Prakaran Repository**: `lib/features/prakaran/data/prakaran_repository.dart`
+* **Prakaran Models**: `lib/features/prakaran/domain/models/prakaran_models.dart`
+* **Folder List Screen**: `lib/features/prakaran/presentation/prakaran_list_screen.dart` (Folder rename/delete actions)
+* **Folder Details Screen**: `lib/features/prakaran/presentation/prakaran_details_screen.dart` (Deep-linked verse scrolling & highlighting)
+
+---
+
+## 7. Feature 5: About Section, Settings & Theming
+* **About Page**: `lib/features/about/presentation/about_page.dart` (Walkthrough accordion, Bold text toggle, Night mode toggle, Web/iOS guide, Feedback mailer)
+* **Foundation Page**: `lib/features/foundation/presentation/foundation_page.dart`
+* **Display Settings Notifier**: `lib/features/settings/presentation/display_settings_notifier.dart`
+* **Settings Data Source**: `lib/features/settings/data/sources/settings_data_source.dart` (SQLite metadata manager)
+* **Display Settings Model**: `lib/features/settings/domain/models/display_settings.dart`
+
+---
+
+## 8. Build & Release Automation Scripts
+* **Bash Build Menu**: `menu.sh` (Linux / macOS interactive build script)
+* **PowerShell Build Menu**: `menu.ps1` (Windows interactive build script)
+* **Bani Sync Script**: `bin/sync_banis.dart`
+* **Shabad Sync Script**: `bin/sync_shabads.dart`
