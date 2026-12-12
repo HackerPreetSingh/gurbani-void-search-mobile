@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../providers/voice_search_provider.dart';
+
+/// Mic button embedded in the Shabad search bar. Pulses while listening.
+class VoiceSearchButton extends ConsumerStatefulWidget {
+  const VoiceSearchButton({super.key});
+
+  @override
+  ConsumerState<VoiceSearchButton> createState() => _VoiceSearchButtonState();
+}
+
+class _VoiceSearchButtonState extends ConsumerState<VoiceSearchButton> with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+    lowerBound: 0.85,
+    upperBound: 1.15,
+  );
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  void _syncPulse(bool listening) {
+    if (listening && !_pulse.isAnimating) {
+      _pulse.repeat(reverse: true);
+    } else if (!listening && _pulse.isAnimating) {
+      _pulse
+        ..stop()
+        ..value = 1.0;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final voice = ref.watch(voiceSearchProvider);
+    _syncPulse(voice.isListening);
+
+    final Widget icon = switch (voice.status) {
+      VoiceSearchStatus.initializing => const SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      VoiceSearchStatus.listening => ScaleTransition(
+          scale: _pulse,
+          child: const Icon(Icons.mic, color: Colors.redAccent),
+        ),
+      VoiceSearchStatus.idle => const Icon(Icons.mic_none, color: Colors.teal),
+    };
+
+    return IconButton(
+      icon: icon,
+      tooltip: voice.isActive ? 'Stop listening' : 'Voice search',
+      onPressed: () => ref.read(voiceSearchProvider.notifier).toggle(),
+    );
+  }
+}
+
+/// "Listening..." banner shown under the search bar during a voice session.
+class VoiceListeningBanner extends ConsumerWidget {
+  const VoiceListeningBanner({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final voice = ref.watch(voiceSearchProvider);
+
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      child: !voice.isListening
+          ? const SizedBox(width: double.infinity)
+          : Container(
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.teal.withAlpha(30),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.graphic_eq, color: Colors.teal),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      voice.transcript.isEmpty ? 'Listening... Speak a Gurbani Tukk' : voice.transcript,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}

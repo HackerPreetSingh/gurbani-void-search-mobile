@@ -27,6 +27,7 @@ Welcome to **Gurbani Sagar** (`com.gurbani.search`). This document is the author
 | **Persistence** | `sqlite3`, `drift`, `drift_flutter` | High-speed SQLite database engine and type-safe Drift ORM wrappers. |
 | **Navigation** | `go_router` (v17.x) | Declarative routing with persistent 4-tab `AppShell` (`Search`, `Banis`, `Tracker`, `About`). |
 | **Screen Power** | `wakelock_plus` (v1.7) | Prevents screen dimming/timeout during Gurbani reading and Sehaj Path. |
+| **Voice Search** | `speech_to_text` (v7.x) | Mic button in Shabad search bar; transcript → word initials → indexed search. See `docs/flows/shabad/voice_search_plan.md` §3. |
 | **Deep Links / Web**| `url_launcher` (v6.x) | External browser launching with Android 11+ Package Visibility (`<queries>`). |
 | **Typography** | `MuktaGurmukhi` | Bundled open-source Gurmukhi font family (`Regular` & `Bold`) in `assets/fonts/`. |
 | **Icons & Assets** | `flutter_launcher_icons` | Automated native Android & iOS launcher icon generation from `assets/icons/icon.png`. |

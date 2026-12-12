@@ -120,6 +120,24 @@ abstract final class GurmukhiProcessor {
     return res.toString();
   }
 
+  /// Detects a spoken/typed Roman *phrase* (e.g. a voice transcript such as
+  /// "maangau raam te ik daan") and reduces it to its word initials ("mrtid"),
+  /// matching the `initials_en` column.
+  ///
+  /// Returns null for anything that looks like typed initials ("kkdpen",
+  /// "kkdp en") so the classic initials search is unchanged. A phrase needs at
+  /// least two words and every word must contain a vowel - initials strings
+  /// almost never satisfy both.
+  static String? romanPhraseInitials(String input) {
+    final trimmed = input.trim();
+    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(trimmed)) return null;
+    final words = trimmed.split(RegExp(r'\s+'));
+    if (words.length < 2) return null;
+    final vowel = RegExp(r'[aeiouAEIOU]');
+    if (!words.every((w) => w.length > 1 && vowel.hasMatch(w))) return null;
+    return words.map((w) => w[0].toLowerCase()).join();
+  }
+
   static String queryToFirstLetterStr(String query) {
     if (query.isEmpty) return '';
     String charCodeQuery = '';

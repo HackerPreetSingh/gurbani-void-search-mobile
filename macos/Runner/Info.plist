@@ -24,6 +24,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Gurbani Sagar uses the microphone so you can search Shabads by speaking a Gurbani Tukk.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Gurbani Sagar converts your spoken Gurbani Tukk into text to find matching Shabads.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>$(PRODUCT_COPYRIGHT)</string>
 	<key>NSMainNibFile</key>

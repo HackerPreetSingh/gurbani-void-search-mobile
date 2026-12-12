@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Gurbani Sagar uses the microphone so you can search Shabads by speaking a Gurbani Tukk.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Gurbani Sagar converts your spoken Gurbani Tukk into text to find matching Shabads.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

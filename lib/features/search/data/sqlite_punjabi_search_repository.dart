@@ -45,12 +45,23 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
     try {
       await _metadataDataSource.ensureMetadataCached();
       
-      final String raw = query.raw.replaceAll(RegExp(r'\s+'), '');
+      // Full-word Roman phrases (voice transcripts like "maangau raam te ik daan")
+      // are reduced to word initials ("mrtid") so they hit the indexed
+      // initials_en column. Typed initials are left untouched.
+      final romanPhraseInitials = GurmukhiProcessor.romanPhraseInitials(query.raw);
+      final String raw = romanPhraseInitials ?? query.raw.replaceAll(RegExp(r'\s+'), '');
       final isPunjabiQuery = !_isRoman(raw);
-      final charCodeQuery = GurmukhiProcessor.queryToFirstLetterStr(query.raw);
-      
+
       const operators = {'+', '-', '*', '"', '\''};
       bool hasOperators = query.raw.split('').any((c) => operators.contains(c));
+
+      // Multi-word Gurmukhi (spoken or pasted) must map to per-word first letters,
+      // not every consonant of the sentence.
+      final bool isGurmukhiPhrase =
+          isPunjabiQuery && !hasOperators && query.raw.trim().split(RegExp(r'\s+')).length > 1;
+      final charCodeQuery = isGurmukhiPhrase
+          ? GurmukhiProcessor.generateFirstLetterStr(query.raw)
+          : GurmukhiProcessor.queryToFirstLetterStr(romanPhraseInitials ?? query.raw);
 
       final Map<int, Map<String, dynamic>> rowMap = {};
 

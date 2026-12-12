@@ -8,7 +8,9 @@ import '../domain/models/gurbani_search_result.dart';
 import '../domain/providers/shabad_providers.dart';
 import 'search_view_model.dart';
 import 'providers/keyboard_providers.dart';
+import 'providers/voice_search_provider.dart';
 import 'widgets/custom_keyboard.dart';
+import 'widgets/voice_search_button.dart';
 import '../../prakaran/presentation/prakaran_list_screen.dart';
 
 import '../../settings/presentation/display_settings_notifier.dart';
@@ -61,6 +63,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         );
       }
       ref.read(searchViewModelProvider.notifier).onQueryChanged(next);
+    });
+
+    // Surface voice search hints/errors (permission, missing language pack, no match).
+    ref.listen<VoiceSearchState>(voiceSearchProvider, (previous, next) {
+      final message = next.message;
+      if (message != null && message != previous?.message) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      }
     });
 
     return Scaffold(
@@ -206,8 +218,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           onPressed: () {
                             _searchController.clear();
                             ref.read(searchQueryProvider.notifier).setQuery('');
+                            // Bring the keyboard back after a voice search hid it.
+                            ref.read(customKeyboardVisibleProvider.notifier).setVisible(true);
                           },
                         ),
+                      const VoiceSearchButton(),
                     ],
                   ),
                 ),
@@ -227,6 +242,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ],
           ),
         ),
+        const VoiceListeningBanner(),
         Expanded(
           child: searchState.when(
             data: (response) {
