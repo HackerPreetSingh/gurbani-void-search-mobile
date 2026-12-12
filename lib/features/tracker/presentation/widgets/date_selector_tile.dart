@@ -18,7 +18,7 @@ class DateSelectorTile extends StatelessWidget {
     return ListTile(
       title: Text(label),
       subtitle: Text(DateFormat('yyyy-MM-dd').format(date)),
-      trailing: const Icon(Icons.calendar_today, color: Colors.teal),
+      trailing: Icon(Icons.calendar_today, color: Theme.of(context).colorScheme.primary),
       onTap: onTap,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),

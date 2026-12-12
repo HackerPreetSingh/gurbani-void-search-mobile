@@ -1,0 +1,114 @@
+import 'dart:typed_data';
+
+import '../../../core/constants/app_constants.dart';
+import '../../../core/database/local_database.dart';
+import '../domain/models/gurbani_search_result.dart';
+import '../domain/services/voice_match/voice_candidates.dart';
+import '../domain/services/voice_match/voice_scorer.dart';
+import '../domain/services/voice_match/voice_text.dart';
+import 'metadata_data_source.dart';
+import 'search_result_mapper.dart';
+
+/// Offline fuzzy matching of a spoken (recognized) line against shabads_offline.sqlite.
+///
+/// Stage 1 ([VoiceCandidates]): 3-letter chunks of the cleaned transcript are
+/// looked up in the precomputed `voice_trigrams` table; the ~200 lines sharing
+/// the most chunks become candidates. Stage 2 ([VoiceScorer]): candidates are
+/// ranked by word-by-word fuzzy alignment. Index built by
+/// bin/build_voice_index.dart; design notes in docs/flows/shabad/voice_search_matching.md.
+class VoiceSearchRepository {
+  VoiceSearchRepository(this._db, this._metadata, this._mapper);
+
+  final LocalDatabase _db;
+  final MetadataDataSource _metadata;
+  final SearchResultMapper _mapper;
+
+  bool? _available;
+  VoiceCandidates? _candidates;
+
+  /// True when the downloaded database contains a compatible voice index.
+  Future<bool> isAvailable() async {
+    if (_available != null) return _available!;
+    try {
+      final rows = await _db.read((e) => e.runSelect(
+            "SELECT value FROM db_meta WHERE key = 'voice_index_version'",
+            [],
+          ));
+      _available = rows.isNotEmpty && rows.first['value']?.toString() == '${VoiceText.version}';
+    } catch (_) {
+      _available = false; // older database without db_meta
+    }
+    return _available!;
+  }
+
+  /// [alternates]: the recognizer's other guesses for the same speech. Each guess
+  /// is matched separately and every line keeps its best score, so a better
+  /// second guess can still win.
+  Future<List<GurbaniSearchResult>> search(
+    String transcript, {
+    List<String> alternates = const [],
+    int limit = 20,
+  }) async {
+    final sw = Stopwatch()..start();
+    final best = <int, double>{};
+    var candidateTotal = 0;
+    for (final guess in [transcript, ...alternates]) {
+      final scored = await _scoreGuess(guess);
+      candidateTotal += scored.length;
+      scored.forEach((id, score) {
+        final prev = best[id];
+        if (prev == null || score > prev) best[id] = score;
+      });
+    }
+    if (best.isEmpty) return const [];
+    final ranked = best.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    final topIds = ranked.take(limit).map((e) => e.key).toList();
+
+    await _metadata.ensureMetadataCached();
+    final rows = await _db.read((e) => e.runSelect(
+          'SELECT * FROM verses WHERE id IN (${_marks(topIds.length)})',
+          topIds,
+        ));
+    final byId = {for (final r in rows) r['id'] as int: r};
+    final results = [
+      for (final id in topIds)
+        if (byId[id] != null) _mapper.mapRow(byId[id]!),
+    ];
+    print('${AppConstants.logTag} VOICE_SEARCH: "$transcript" (+${alternates.length} alternates) -> '
+        '${results.length} results ($candidateTotal candidates scored) in ${sw.elapsedMilliseconds}ms');
+    return results;
+  }
+
+  /// Stage 1 (shared 3-letter chunks) + stage 2 (fuzzy ranking) for one guess.
+  Future<Map<int, double>> _scoreGuess(String guess) async {
+    final qWords = VoiceText.foldWords(guess);
+    if (qWords.isEmpty) return const {};
+    final qKey = qWords.join(' ');
+    final codes = VoiceText.trigramCodes(qKey);
+
+    final selector = await _ensureCandidates();
+    final postingRows = await _db.read((e) => e.runSelect(
+          'SELECT ids FROM voice_trigrams WHERE code IN (${_marks(codes.length)})',
+          codes,
+        ));
+    final candidates = selector.select(postingRows.map((r) => r['ids'] as Uint8List), codes.length);
+    if (candidates.isEmpty) return const {};
+
+    final keyRows = await _db.read((e) => e.runSelect(
+          'SELECT id, voice_key FROM verses WHERE id IN (${_marks(candidates.length)})',
+          candidates,
+        ));
+    return {
+      for (final r in keyRows)
+        r['id'] as int: VoiceScorer.score(qKey, qWords, (r['voice_key'] as String?) ?? ''),
+    };
+  }
+
+  Future<VoiceCandidates> _ensureCandidates() async {
+    if (_candidates != null) return _candidates!;
+    final rows = await _db.read((e) => e.runSelect("SELECT data FROM voice_blobs WHERE name = 'tri_counts'", []));
+    return _candidates = VoiceCandidates(ByteData.sublistView(rows.first['data'] as Uint8List));
+  }
+
+  static String _marks(int n) => List.filled(n, '?').join(',');
+}

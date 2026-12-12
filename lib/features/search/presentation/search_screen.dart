@@ -47,10 +47,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     final dbStatus = ref.watch(databaseStatusProvider);
     final searchState = ref.watch(searchViewModelProvider);
-    
+
     String appBarTitle = 'Gurbani Sagar';
     final searchData = searchState.value;
-    if (searchData != null && searchData.results.isNotEmpty && searchData.source != null) {
+    if (searchData != null &&
+        searchData.results.isNotEmpty &&
+        searchData.source != null) {
       appBarTitle += ' (${searchData.source})';
     }
 
@@ -71,49 +73,79 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       if (message != null && message != previous?.message) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(message)));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(message),
+              duration: Duration(seconds: next.offerOfflineDownload ? 8 : 4),
+              action: next.offerOfflineDownload
+                  ? SnackBarAction(
+                      label: 'Download',
+                      onPressed: () => ref
+                          .read(voiceSearchProvider.notifier)
+                          .downloadOfflinePunjabi(),
+                    )
+                  : null,
+            ),
+          );
       }
     });
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(appBarTitle),
-        leading: IconButton(
-          icon: const Icon(Icons.folder_special_outlined),
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const PrakaranListScreen()),
-          ),
-          tooltip: 'My Prakarans',
-        ),
-        actions: [
-          Builder(
-            builder: (context) => IconButton(
-              icon: const Icon(Icons.keyboard_outlined),
-              onPressed: () => Scaffold.of(context).openEndDrawer(),
-              tooltip: 'Keyboard Settings',
+    // The keyboard may only use the height left after the app bar and the search
+    // bar row (88), measured exactly, so it never overflows (e.g. phone landscape).
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final keyboardMaxHeight =
+            constraints.maxHeight -
+            (kToolbarHeight + MediaQuery.paddingOf(context).top) -
+            _searchRowHeight;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(appBarTitle),
+            leading: IconButton(
+              icon: const Icon(Icons.folder_special_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const PrakaranListScreen(),
+                ),
+              ),
+              tooltip: 'My Prakarans',
             ),
+            actions: [
+              Builder(
+                builder: (context) => IconButton(
+                  icon: const Icon(Icons.keyboard_outlined),
+                  onPressed: () => Scaffold.of(context).openEndDrawer(),
+                  tooltip: 'Keyboard Settings',
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-      endDrawer: _buildKeyboardDrawer(),
-      body: dbStatus.when(
-        data: (status) {
-          if (!status.isAvailable) {
-            return const FoundationPage();
-          }
-          return _buildSearchContent(context, ref);
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, st) => Center(child: Text('Error: $err')),
-      ),
-      bottomNavigationBar: dbStatus.when(
-        data: (status) => status.isAvailable ? const CustomKeyboard() : null,
-        loading: () => null,
-        error: (err, stack) => null,
-      ),
+          endDrawer: _buildKeyboardDrawer(),
+          body: dbStatus.when(
+            data: (status) {
+              if (!status.isAvailable) {
+                return const FoundationPage();
+              }
+              return _buildSearchContent(context, ref);
+            },
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (err, st) => Center(child: Text('Error: $err')),
+          ),
+          bottomNavigationBar: dbStatus.when(
+            data: (status) => status.isAvailable
+                ? CustomKeyboard(maxHeight: keyboardMaxHeight)
+                : null,
+            loading: () => null,
+            error: (err, stack) => null,
+          ),
+        );
+      },
     );
   }
+
+  /// Search bar row: 56 bar + 2 × 16 padding.
+  static const double _searchRowHeight = 88;
 
   Widget _buildKeyboardDrawer() {
     final keyboardType = ref.watch(keyboardTypeProvider);
@@ -122,23 +154,35 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          const DrawerHeader(
-            decoration: BoxDecoration(color: Colors.teal),
+          DrawerHeader(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primaryContainer,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.keyboard, color: Colors.white, size: 40),
-                SizedBox(height: 12),
+                Icon(
+                  Icons.keyboard,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                  size: 40,
+                ),
+                const SizedBox(height: 12),
                 Text(
                   'Keyboard Settings',
-                  style: TextStyle(color: Colors.white, fontSize: 24),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    fontSize: 24,
+                  ),
                 ),
               ],
             ),
           ),
           const Padding(
             padding: EdgeInsets.all(16.0),
-            child: Text('Select Language', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              'Select Language',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
           RadioListTile<KeyboardType>(
             title: const Text('Punjabi (Gurmukhi)'),
@@ -186,20 +230,33 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 child: Container(
                   height: 56,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? Theme.of(context).colorScheme.surfaceContainer
+                        : Theme.of(context).colorScheme.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(
                     children: [
-                      const Icon(Icons.search, color: Colors.grey),
+                      Icon(
+                        Icons.search,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: TextField(
                           controller: _searchController,
                           keyboardType: TextInputType.none,
                           showCursor: true,
-                          style: TextStyle(fontSize: 18, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: isBold
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                          ),
                           decoration: const InputDecoration(
                             hintText: 'Search...',
                             border: InputBorder.none,
@@ -208,7 +265,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           onTap: () {
                             // System keyboard is permanently blocked by keyboardType: TextInputType.none
                             // Re-show custom keyboard if it was minimized
-                            ref.read(customKeyboardVisibleProvider.notifier).setVisible(true);
+                            ref
+                                .read(customKeyboardVisibleProvider.notifier)
+                                .setVisible(true);
                           },
                         ),
                       ),
@@ -219,7 +278,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             _searchController.clear();
                             ref.read(searchQueryProvider.notifier).setQuery('');
                             // Bring the keyboard back after a voice search hid it.
-                            ref.read(customKeyboardVisibleProvider.notifier).setVisible(true);
+                            ref
+                                .read(customKeyboardVisibleProvider.notifier)
+                                .setVisible(true);
                           },
                         ),
                       const VoiceSearchButton(),
@@ -235,7 +296,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
               if (vm.isHistoryMode)
                 IconButton(
-                  icon: const Icon(Icons.delete_sweep, color: Colors.redAccent),
+                  icon: Icon(
+                    Icons.delete_sweep,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                   onPressed: () => vm.clearHistory(),
                   tooltip: 'Clear History',
                 ),
@@ -247,31 +311,60 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           child: searchState.when(
             data: (response) {
               if (response == null) {
-                return const Center(child: Text('Type at least 3 characters to search...'));
+                return const Center(
+                  child: Text('Type at least 3 characters to search...'),
+                );
               }
               if (response.results.isEmpty) {
-                return Center(child: Text(vm.isHistoryMode ? 'No history found.' : 'No results found.'));
+                return Center(
+                  child: Text(
+                    vm.isHistoryMode
+                        ? 'No history found.'
+                        : 'No results found.',
+                  ),
+                );
               }
-              return ListView.builder(
+              return ListView.separated(
                 itemCount: response.results.length,
-                itemBuilder: (context, index) => _buildResultTile(context, ref, response.results[index], isBold),
+                separatorBuilder: (context, _) => Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+                itemBuilder: (context, index) => _buildResultTile(
+                  context,
+                  ref,
+                  response.results[index],
+                  isBold,
+                ),
               );
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stack) => Center(child: Text('Search Error: $error')),
+            error: (error, stack) =>
+                Center(child: Text('Search Error: $error')),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildResultTile(BuildContext context, WidgetRef ref, GurbaniSearchResult result, bool isBold) {
+  Widget _buildResultTile(
+    BuildContext context,
+    WidgetRef ref,
+    GurbaniSearchResult result,
+    bool isBold,
+  ) {
     final subtitleParts = [
-      if (result.raagName != null && !result.raagName!.toLowerCase().contains('unknown') && result.raagName!.isNotEmpty)
+      if (result.raagName != null &&
+          !result.raagName!.toLowerCase().contains('unknown') &&
+          result.raagName!.isNotEmpty)
         result.raagName,
-      if (result.writerName != null && !result.writerName!.toLowerCase().contains('unknown') && result.writerName!.isNotEmpty)
+      if (result.writerName != null &&
+          !result.writerName!.toLowerCase().contains('unknown') &&
+          result.writerName!.isNotEmpty)
         result.writerName,
-      '${result.sourceName} • Ang ${result.ang ?? "-"}'
+      '${result.sourceName} • Ang ${result.ang ?? "-"}',
     ];
 
     return ListTile(
@@ -279,19 +372,28 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         if (result.shabadId != null) {
           await ref.read(searchViewModelProvider.notifier).addToHistory(result);
           await ref.read(shabadDetailsProvider(result.shabadId!).future);
-          
+
           if (context.mounted) {
-             context.push('/shabad/${result.shabadId}?verseId=${result.stableId}');
+            context.push(
+              '/shabad/${result.shabadId}?verseId=${result.stableId}',
+            );
           }
         }
       },
       title: Text(
-        result.gurmukhi, 
-        style: TextStyle(fontSize: 22, fontWeight: isBold ? FontWeight.bold : FontWeight.w500),
+        result.gurmukhi,
+        style: TextStyle(
+          fontSize: 22,
+          fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+        ),
       ),
       subtitle: Text(
-        subtitleParts.join(' • '), 
-        style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.bold : FontWeight.normal, color: Colors.teal),
+        subtitleParts.join(' • '),
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+          color: Theme.of(context).colorScheme.primary,
+        ),
       ),
     );
   }

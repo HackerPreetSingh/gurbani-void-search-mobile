@@ -2,6 +2,8 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Voice search (speech_to_text). Microphone is optional so non-mic devices can still install. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Offline voice search: detect "no internet" to switch to on-device recognition. No user prompt. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application
         android:label="Gurbani Sagar"

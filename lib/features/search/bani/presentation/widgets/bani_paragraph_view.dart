@@ -40,7 +40,7 @@ class BaniParagraphView extends ConsumerWidget {
         verse.gurmukhi,
         verse.visraams,
         isHighlighted
-            ? baseStyle.copyWith(backgroundColor: Colors.teal.withAlpha(50))
+            ? baseStyle.copyWith(backgroundColor: Theme.of(context).colorScheme.secondaryContainer)
             : baseStyle,
         settings.showVishrams,
         settings.showLarivaar,

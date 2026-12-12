@@ -6,6 +6,7 @@ import '../../data/metadata_data_source.dart';
 import '../../data/remote_search_data_source.dart';
 import '../../data/search_result_mapper.dart';
 import '../../data/sqlite_punjabi_search_repository.dart';
+import '../../data/voice_search_repository.dart';
 import '../repositories/punjabi_search_repository.dart';
 import '../services/production_ingestor.dart';
 import '../services/vishram_service.dart';
@@ -34,6 +35,14 @@ final punjabiSearchRepositoryProvider = Provider<PunjabiSearchRepository>((ref) 
   return SqlitePunjabiSearchRepository(
     ref.watch(localSearchDataSourceProvider),
     ref.watch(remoteSearchDataSourceProvider),
+    ref.watch(metadataDataSourceProvider),
+    ref.watch(searchResultMapperProvider),
+  );
+});
+
+final voiceSearchRepositoryProvider = Provider<VoiceSearchRepository>((ref) {
+  return VoiceSearchRepository(
+    ref.watch(shabadDatabaseProvider),
     ref.watch(metadataDataSourceProvider),
     ref.watch(searchResultMapperProvider),
   );

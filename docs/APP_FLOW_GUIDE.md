@@ -334,7 +334,7 @@ If you are a new developer or AI agent starting work on Gurbani Sagar:
    Add new keys to `SettingsDataSource` (`lib/features/settings/data/sources/settings_data_source.dart`) and use Riverpod notifiers for UI bindings.
 
 4. **Maintaining UI Consistency**:
-   * Use `Colors.teal` for primary brand accents.
+   * Use theme colours (`Theme.of(context).colorScheme`), never hard-coded colours, so day/night mode works. Palette "Surmai & Basanti" lives in `lib/app/theme/app_theme.dart` (`primary` = surmai navy, `secondary` = basanti accent). Vishraam orange/green and tracker status colours are intentional exceptions.
    * Wrap reading screens in `PinchToZoomWrapper` and enable `WakelockPlus`.
 
 **Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh Ji!**

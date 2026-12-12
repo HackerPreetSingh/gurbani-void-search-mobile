@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../../../app/theme/app_theme.dart';
 import '../../../settings/presentation/display_settings_notifier.dart';
 import '../../domain/models/tracker_models.dart';
 import '../../domain/services/tracker_analytics_service.dart';
@@ -61,7 +62,7 @@ class TrackerSummaryCard extends ConsumerWidget {
       children: [
         Text(label, style: TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.normal, color: Colors.grey)),
         const SizedBox(height: 4),
-        Text(value, style: TextStyle(fontSize: 18, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold, color: Colors.teal)),
+        Text(value, style: TextStyle(fontSize: 18, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold, color: AppPalette.surmaiMid)),
       ],
     );
   }
@@ -108,7 +109,7 @@ class TrackerSummaryCard extends ConsumerWidget {
           children: [
             Text(
               'Expected: ${status.expectedPerDay} ${goal.unitName} / day',
-              style: TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.w500, color: Colors.teal),
+              style: TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.w500, color: AppPalette.surmaiMid),
             ),
             const SizedBox(width: 16),
             Text(

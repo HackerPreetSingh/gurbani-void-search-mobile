@@ -1,8 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import '../../data/offline_speech_service.dart';
+import '../../domain/services/devanagari_to_gurmukhi.dart';
+import '../../domain/services/voice_match/voice_hints.dart';
+import '../search_view_model.dart';
 import 'keyboard_providers.dart';
 
 enum VoiceSearchStatus { idle, initializing, listening }
@@ -12,6 +17,7 @@ class VoiceSearchState {
     this.status = VoiceSearchStatus.idle,
     this.transcript = '',
     this.message,
+    this.offerOfflineDownload = false,
   });
 
   final VoiceSearchStatus status;
@@ -22,14 +28,24 @@ class VoiceSearchState {
   /// One-shot user-facing hint/error. Reset to null when a new session starts.
   final String? message;
 
+  /// Show a "Download" action with [message] (Punjabi offline speech model, Android).
+  final bool offerOfflineDownload;
+
   bool get isActive => status != VoiceSearchStatus.idle;
   bool get isListening => status == VoiceSearchStatus.listening;
 
-  VoiceSearchState copyWith({VoiceSearchStatus? status, String? transcript, String? message}) {
+  /// [offerOfflineDownload] is not carried over: it only applies to the message it is set with.
+  VoiceSearchState copyWith({
+    VoiceSearchStatus? status,
+    String? transcript,
+    String? message,
+    bool offerOfflineDownload = false,
+  }) {
     return VoiceSearchState(
       status: status ?? this.status,
       transcript: transcript ?? this.transcript,
       message: message ?? this.message,
+      offerOfflineDownload: offerOfflineDownload,
     );
   }
 }
@@ -50,14 +66,29 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
   bool _initialized = false;
   List<LocaleName>? _locales;
   bool _isPunjabiSession = true;
+  bool _searchedThisSession = false;
+  final OfflineSpeechService _offline = OfflineSpeechService();
+  bool _offlineTipShown = false;
+  bool _onDeviceSession = false;
+  static const _punjabiTag = 'pa-IN';
 
   @override
   VoiceSearchState build() {
     ref.onDispose(() {
       if (_speech.isListening) _speech.cancel();
     });
+    if (kDebugMode && _offline.isSupportedPlatform) {
+      // Debug builds: log what Google reports about offline Punjabi once at start.
+      Future.microtask(() async {
+        await _offline.isOnline();
+        await _offline.status(_punjabiTag);
+      });
+    }
     return const VoiceSearchState();
   }
+
+  static bool get _isApple =>
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS);
 
   Future<void> toggle() => state.isActive ? stop() : start();
 
@@ -84,18 +115,44 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
 
     _isPunjabiSession = ref.read(keyboardTypeProvider) == KeyboardType.punjabi;
     final localeId = await _resolveLocaleId(_isPunjabiSession);
+    // Apple (iOS/macOS) Hindi sessions: bias towards Gurbani words and use dictation
+    // mode, which suits a recited sentence better than short search terms.
+    final appleHindi = _isApple && (localeId ?? '').toLowerCase().startsWith('hi');
+
+    // Android, no internet: use Google's on-device Punjabi model if it is installed.
+    var onDevice = false;
+    if (_offline.isSupportedPlatform && _isPunjabiSession && await _offline.isOnline() == false) {
+      final st = await _offline.status(_punjabiTag);
+      // installed == null: Android 12 can't report languages -> just try on-device.
+      if (st.installed == true || (st.installed == null && st.onDeviceAvailable)) {
+        onDevice = true;
+      } else {
+        state = VoiceSearchState(
+          message: st.pending == true
+              ? 'Punjabi offline speech is still downloading. Please try again in a few minutes.'
+              : st.supported == true
+                  ? 'You are offline. Download Punjabi offline speech (once, with internet) to use voice search without internet.'
+                  : "Offline voice search isn't available for Punjabi on this phone. Please connect to the internet.",
+          offerOfflineDownload: st.supported == true && st.pending != true,
+        );
+        return;
+      }
+    }
 
     // Give the results list the full screen while the user is speaking.
     ref.read(customKeyboardVisibleProvider.notifier).setVisible(false);
     state = const VoiceSearchState(status: VoiceSearchStatus.listening);
+    _searchedThisSession = false;
 
     try {
       await _speech.listen(
         onResult: _onResult,
         listenOptions: SpeechListenOptions(
           localeId: localeId,
-          listenMode: ListenMode.search,
+          listenMode: appleHindi ? ListenMode.dictation : ListenMode.search,
+          contextualPhrases: appleHindi ? VoiceHints.hindiGurbani : null,
           partialResults: true,
+          onDevice: _onDeviceSession = onDevice,
           cancelOnError: true,
           listenFor: const Duration(seconds: 30),
           pauseFor: const Duration(seconds: 3),
@@ -114,32 +171,89 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
   }
 
   void _onResult(SpeechRecognitionResult result) {
+    // Partial words only update the "Listening..." banner; the search runs once,
+    // on the final result (or on 'done' if no final result arrives).
     final text = sanitizeTranscript(result.recognizedWords);
-    if (text.isNotEmpty) {
-      ref.read(searchQueryProvider.notifier).setQuery(text);
-    }
-    if (result.finalResult) {
-      // Speaking is done and the search is fired: keep the results list unobstructed.
-      ref.read(customKeyboardVisibleProvider.notifier).setVisible(false);
-    }
     state = state.copyWith(
       transcript: text,
       status: result.finalResult ? VoiceSearchStatus.idle : null,
     );
+    if (result.finalResult && text.isNotEmpty) {
+      // The recognizer's other guesses: often one is closer to the Gurbani text.
+      final alternates = <String>[];
+      for (final a in result.alternates) {
+        final alt = sanitizeTranscript(a.recognizedWords);
+        if (alt.isNotEmpty && alt != text && !alternates.contains(alt)) alternates.add(alt);
+        if (alternates.length >= 3) break;
+      }
+      _fireSearch(text, alternates: alternates);
+    }
   }
 
   void _onStatus(String status) {
+    if (status == SpeechToText.doneStatus && !_searchedThisSession && state.transcript.isNotEmpty) {
+      _fireSearch(state.transcript);
+    }
     if ((status == SpeechToText.doneStatus || status == SpeechToText.notListeningStatus) && state.isActive) {
       state = state.copyWith(status: VoiceSearchStatus.idle);
     }
   }
 
+  void _fireSearch(String text, {List<String> alternates = const []}) {
+    if (_searchedThisSession) return;
+    _searchedThisSession = true;
+    // Speaking is done and the search is fired: keep the results list unobstructed.
+    ref.read(customKeyboardVisibleProvider.notifier).setVisible(false);
+    // voiceSearch() records the transcript synchronously, so the search-bar update
+    // below does not start a second (initials) search.
+    ref.read(searchViewModelProvider.notifier).voiceSearch(text, alternates: alternates);
+    ref.read(searchQueryProvider.notifier).setQuery(text);
+    _maybeSuggestOfflineDownload();
+  }
+
+  /// Once per app launch, while online: suggest downloading the offline Punjabi
+  /// model if the phone supports it but it isn't installed yet.
+  Future<void> _maybeSuggestOfflineDownload() async {
+    if (_offlineTipShown || !_offline.isSupportedPlatform || !_isPunjabiSession) return;
+    _offlineTipShown = true;
+    if (await _offline.isOnline() != true) return;
+    final st = await _offline.status(_punjabiTag);
+    if (st.supported == true && st.installed == false && st.pending != true) {
+      state = state.copyWith(
+        message: 'Tip: download Punjabi offline speech so voice search also works without internet.',
+        offerOfflineDownload: true,
+      );
+    }
+  }
+
+  /// Triggered from the "Download" action next to the message.
+  Future<void> downloadOfflinePunjabi() async {
+    final started = await _offline.download(_punjabiTag);
+    state = state.copyWith(
+      message: started
+          ? 'Downloading Punjabi offline speech in the background. Voice search will work offline once it finishes.'
+          : 'Could not start the download. You can add Punjabi under Settings → Google voice typing → Offline speech recognition.',
+    );
+  }
+
   void _onError(SpeechRecognitionError error) {
     if (!error.permanent) return;
     final heardSomething = state.transcript.isNotEmpty;
+    final languageMissing =
+        error.errorMsg == 'error_language_not_supported' || error.errorMsg == 'error_language_unavailable';
+    // Offline Android session and Google has no Punjabi model on the phone yet:
+    // offer the in-app download instead of the generic message.
+    final offerDownload = languageMissing && _isPunjabiSession && _offline.isSupportedPlatform;
     state = VoiceSearchState(
       transcript: state.transcript,
-      message: heardSomething ? null : _messageFor(error.errorMsg),
+      message: heardSomething
+          ? null
+          : offerDownload
+              ? (_onDeviceSession
+                  ? 'Punjabi offline speech is not downloaded on this phone yet. Tap Download (needs internet once).'
+                  : 'Punjabi speech is not available right now. Tap Download to get the Punjabi speech model.')
+              : _messageFor(error.errorMsg),
+      offerOfflineDownload: offerDownload && !heardSomething,
     );
   }
 
@@ -179,8 +293,16 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
 
     if (punjabi) {
       final match = _locales!.where((l) => norm(l.localeId).startsWith('pa')).firstOrNull;
-      // Some recognizers support Punjabi without advertising it; request it anyway.
-      return match?.localeId ?? 'pa-IN';
+      if (match != null) return match.localeId;
+      // Apple's recognizer (iOS/macOS) has no Punjabi model at all. Listen in Hindi
+      // instead; the Devanagari transcript is converted to Gurmukhi in
+      // [sanitizeTranscript], so search behaves the same.
+      if (_isApple) {
+        final hindi = _locales!.where((l) => norm(l.localeId).startsWith('hi')).firstOrNull;
+        if (hindi != null) return hindi.localeId;
+      }
+      // Android's Google recognizer supports Punjabi even when not advertised.
+      return 'pa-IN';
     }
     final enIn = _locales!.where((l) => norm(l.localeId) == 'en-in').firstOrNull;
     if (enIn != null) return enIn.localeId;
@@ -202,7 +324,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
   /// Keeps only Gurmukhi, Latin letters, digits and whitespace so that the
   /// repository's script detection (`_isRoman`) stays reliable.
   static String sanitizeTranscript(String raw) {
-    return raw
+    return DevanagariToGurmukhi.convert(raw)
         .replaceAll(RegExp(r'[^਀-੿a-zA-Z0-9\s]'), ' ')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();

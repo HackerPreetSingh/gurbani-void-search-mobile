@@ -31,6 +31,15 @@ abstract final class AppConstants {
   /// Base URL for the BaniDB API (v2).
   static const String banidbBaseUrl = 'https://api.banidb.com/v2';
 
+  // --- VOICE SEARCH ---
+
+  /// Fallback switch. true = voice transcripts use the fuzzy matcher backed by the
+  /// precomputed `voice_trigrams` index (see docs/flows/shabad/voice_search_matching.md).
+  /// false = voice transcripts go through the old first-letter (initials) search.
+  /// The initials path is also used automatically when the downloaded database
+  /// has no voice index yet.
+  static const bool useFuzzyVoiceSearch = true;
+
   // --- LOGGING CONSTANTS ---
   
   /// Standard prefix for all debug logs related to Gurbani data or engine.

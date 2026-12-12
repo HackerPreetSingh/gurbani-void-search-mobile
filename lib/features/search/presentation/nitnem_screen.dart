@@ -60,9 +60,9 @@ class NitnemScreen extends ConsumerWidget {
             return ListTile(
               key: ValueKey(bani.id),
               leading: CircleAvatar(
-                backgroundColor: Colors.teal.shade50,
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                 radius: 24,
-                child: const Icon(Icons.menu_book, size: 24, color: Colors.teal),
+                child: Icon(Icons.menu_book, size: 24, color: Theme.of(context).colorScheme.onPrimaryContainer),
               ),
               title: Text(
                 bani.namePa,

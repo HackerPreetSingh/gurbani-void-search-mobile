@@ -40,11 +40,11 @@ class GurbaniVerseView extends ConsumerWidget {
     final defaultHindiColor = gurmukhiColor ?? (isDark ? Colors.red.shade200 : Colors.red.shade900);
     final defaultTranslitColor = gurmukhiColor?.withAlpha(180) ?? (isDark ? Colors.blueGrey.shade200 : Colors.blueGrey);
     final defaultEnglishMeaningColor = isDark ? Colors.white70 : Colors.black87;
-    final defaultPunjabiMeaningColor = gurmukhiColor ?? (isDark ? Colors.tealAccent.shade100 : Colors.teal.shade900);
+    final defaultPunjabiMeaningColor = gurmukhiColor ?? Theme.of(context).colorScheme.primary;
 
     return Container(
       width: double.infinity,
-      color: isHighlighted ? (isDark ? Colors.teal.withAlpha(50) : Colors.teal.withAlpha(25)) : null,
+      color: isHighlighted ? Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: isDark ? 0.6 : 0.8) : null,
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,

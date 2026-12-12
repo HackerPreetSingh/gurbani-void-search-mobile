@@ -114,6 +114,9 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     final isBold = ref.watch(boldTextSettingsProvider).value ?? false;
     final themeMode = ref.watch(themeModeSettingsProvider).value ?? ThemeMode.light;
     final isDark = themeMode == ThemeMode.dark;
+    final cs = Theme.of(context).colorScheme;
+    final cardColor = isDark ? cs.surfaceContainer : cs.surfaceContainerLowest;
+    final tintedCard = isDark ? cs.surfaceContainer : cs.primaryContainer.withValues(alpha: 0.45);
 
     final walkthroughData = _isPunjabiLanguage ? _walkthroughPunjabi : _walkthroughEnglish;
     final featureKeys = ["search", "reading", "prakaran", "nitnem", "sggs", "tracker"];
@@ -130,16 +133,16 @@ class _AboutPageState extends ConsumerState<AboutPage> {
             children: [
               // --- 1. TOP ACTION CONTROLS (Bold & Night Mode) ---
               Card(
-                color: isDark ? const Color(0xFF222C32) : Colors.teal.shade50.withValues(alpha: 0.5),
+                color: tintedCard,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: isDark ? Colors.teal.shade700 : Colors.teal.shade200),
+                  side: BorderSide(color: cs.outlineVariant),
                 ),
                 child: Column(
                   children: [
                     SwitchListTile(
-                      secondary: const Icon(Icons.format_bold, size: 28, color: Colors.teal),
+                      secondary: Icon(Icons.format_bold, size: 28, color: cs.primary),
                       title: Text(
                         'Bold Text Mode (A-Z Bold)',
                         style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
@@ -149,7 +152,6 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                         style: TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
                       ),
                       value: isBold,
-                      activeThumbColor: Colors.teal,
                       onChanged: (_) {
                         ref.read(boldTextSettingsProvider.notifier).toggleBoldText();
                       },
@@ -159,7 +161,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       secondary: Icon(
                         isDark ? Icons.nights_stay : Icons.wb_sunny_outlined,
                         size: 28,
-                        color: isDark ? Colors.orangeAccent : Colors.teal,
+                        color: isDark ? cs.secondary : cs.primary,
                       ),
                       title: Text(
                         'Night Mode (Dark Theme)',
@@ -170,7 +172,6 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                         style: TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
                       ),
                       value: isDark,
-                      activeThumbColor: Colors.teal,
                       onChanged: (_) {
                         ref.read(themeModeSettingsProvider.notifier).toggleThemeMode();
                       },
@@ -181,17 +182,17 @@ class _AboutPageState extends ConsumerState<AboutPage> {
               const SizedBox(height: 12),
 
               Card(
-                color: isDark ? const Color(0xFF222C32) : Colors.teal.shade50.withValues(alpha: 0.3),
+                color: cardColor,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: isDark ? Colors.teal.shade800 : Colors.teal.shade100),
+                  side: BorderSide(color: cs.outlineVariant),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   child: Row(
                     children: [
-                      const Icon(Icons.cloud_download_outlined, color: Colors.teal, size: 28),
+                      Icon(Icons.cloud_download_outlined, color: cs.primary, size: 28),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(
@@ -203,7 +204,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                             ),
                             Text(
                               'Download or update the full offline database',
-                              style: TextStyle(fontSize: 13, color: isDark ? Colors.grey.shade400 : Colors.grey.shade700, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                              style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
                             ),
                           ],
                         ),
@@ -211,8 +212,8 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       ElevatedButton(
                         onPressed: () => _showDownloadDialog(context),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.teal,
-                          foregroundColor: Colors.white,
+                          backgroundColor: cs.primary,
+                          foregroundColor: cs.onPrimary,
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         ),
@@ -235,7 +236,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                     child: Text(
                       _isPunjabiLanguage ? 'ਐਪ ਦੇ ਫੀਚਰਾਂ ਦੀ ਪੂਰੀ ਜਾਣਕਾਰੀ' : 'Interactive Feature Guide',
                       style: textTheme.titleLarge?.copyWith(
-                        color: isDark ? Colors.tealAccent : Colors.teal,
+                        color: cs.primary,
                         fontSize: 20,
                         fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
                       ),
@@ -244,7 +245,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                   // Language Toggle Switch
                   Container(
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF2C3840) : Colors.grey.shade200,
+                      color: cs.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     padding: const EdgeInsets.all(2),
@@ -273,7 +274,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 _isPunjabiLanguage 
                     ? 'ਕਿਸੇ ਵੀ ਫੀਚਰ \'ਤੇ ਦਬਾਓ ਅਤੇ ਉਸ ਬਾਰੇ ਪੂਰੀ ਜਾਣਕਾਰੀ ਪੜ੍ਹੋ:'
                     : 'Tap on any feature below to expand and learn how to use it:',
-                style: TextStyle(fontSize: 14, color: isDark ? Colors.grey.shade400 : Colors.grey.shade700, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
               ),
               const SizedBox(height: 16),
 
@@ -288,11 +289,11 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                   return Card(
                     margin: const EdgeInsets.only(bottom: 12),
                     elevation: isExpanded ? 2 : 0,
-                    color: isDark ? const Color(0xFF222C32) : Colors.white,
+                    color: cardColor,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                       side: BorderSide(
-                        color: isExpanded ? Colors.teal : (isDark ? Colors.grey.shade800 : Colors.grey.shade300),
+                        color: isExpanded ? cs.secondary : cs.outlineVariant,
                         width: isExpanded ? 1.5 : 1,
                       ),
                     ),
@@ -313,10 +314,10 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                                 Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
-                                    color: isExpanded ? Colors.teal : Colors.teal.withValues(alpha: 0.15),
+                                    color: isExpanded ? cs.primary : cs.primaryContainer,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
-                                  child: Icon(icon, color: isExpanded ? Colors.white : (isDark ? Colors.tealAccent : Colors.teal), size: 24),
+                                  child: Icon(icon, color: isExpanded ? cs.onPrimary : cs.onPrimaryContainer, size: 24),
                                 ),
                                 const SizedBox(width: 16),
                                 Expanded(
@@ -325,13 +326,13 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
-                                      color: isExpanded ? (isDark ? Colors.tealAccent : Colors.teal.shade900) : (isDark ? Colors.white : Colors.black87),
+                                      color: isExpanded ? cs.primary : cs.onSurface,
                                     ),
                                   ),
                                 ),
                                 Icon(
                                   isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                                  color: isExpanded ? Colors.teal : Colors.grey,
+                                  color: isExpanded ? cs.primary : cs.onSurfaceVariant,
                                 ),
                               ],
                             ),
@@ -345,7 +346,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                                   fontSize: 15.5,
                                   height: 1.6,
                                   fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-                                  color: isDark ? Colors.grey.shade200 : Colors.black87,
+                                  color: cs.onSurface,
                                 ),
                               ),
                             ],
@@ -363,10 +364,10 @@ class _AboutPageState extends ConsumerState<AboutPage> {
 
               // --- 3. WEB APP & APPLE IPHONE (iOS) GUIDE ---
               Card(
-                color: isDark ? const Color(0xFF222C32) : Colors.teal.shade50.withValues(alpha: 0.4),
+                color: tintedCard,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: isDark ? Colors.teal.shade700 : Colors.teal.shade200),
+                  side: BorderSide(color: cs.outlineVariant),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
@@ -375,7 +376,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.language, color: Colors.teal, size: 28),
+                          Icon(Icons.language, color: cs.primary, size: 28),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
@@ -383,7 +384,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
-                                color: isDark ? Colors.tealAccent : Colors.teal.shade900,
+                                color: cs.primary,
                               ),
                             ),
                           ),
@@ -423,18 +424,18 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF12181B) : Colors.white,
+                            color: isDark ? cs.surfaceContainerHigh : cs.surfaceContainerLowest,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.teal.shade300),
+                            border: Border.all(color: cs.primary.withValues(alpha: 0.5)),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.open_in_new, size: 18, color: Colors.teal),
-                              SizedBox(width: 8),
+                              Icon(Icons.open_in_new, size: 18, color: cs.primary),
+                              const SizedBox(width: 8),
                               Text(
                                 'gurbani-sagar.web.app',
-                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.teal),
+                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: cs.primary),
                               ),
                             ],
                           ),
@@ -452,7 +453,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       const SizedBox(height: 8),
                       Text(
                         '🎉 Done! Gurbani Sagar will appear as an app icon on your iPhone home screen and work offline just like a native app!',
-                        style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: isDark ? Colors.tealAccent : Colors.teal.shade900, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                        style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: cs.primary, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
                       ),
                     ],
                   ),
@@ -463,10 +464,10 @@ class _AboutPageState extends ConsumerState<AboutPage> {
 
               // --- 4. FEEDBACK & CONTACT CARD ---
               Card(
-                color: isDark ? const Color(0xFF222C32) : Colors.white,
+                color: cardColor,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: isDark ? Colors.grey.shade800 : Colors.grey.shade300),
+                  side: BorderSide(color: cs.outlineVariant),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
@@ -475,7 +476,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.email_outlined, color: Colors.teal, size: 28),
+                          Icon(Icons.email_outlined, color: cs.primary, size: 28),
                           const SizedBox(width: 12),
                           Text(
                             'Feedback & Suggestions',
@@ -517,8 +518,8 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                             icon: const Icon(Icons.send),
                             label: const Text('Send Email'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.teal,
-                              foregroundColor: Colors.white,
+                              backgroundColor: cs.primary,
+                              foregroundColor: cs.onPrimary,
                             ),
                           ),
                           OutlinedButton.icon(
@@ -559,7 +560,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                   fontSize: 15,
                   height: 1.5,
                   fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-                  color: isDark ? Colors.grey.shade200 : Colors.black87,
+                  color: cs.onSurface,
                 ),
               ),
 
@@ -577,7 +578,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.5,
-                  color: isDark ? Colors.grey.shade300 : Colors.grey.shade800,
+                  color: cs.onSurfaceVariant,
                   fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
                 ),
               ),
@@ -670,20 +671,21 @@ class _LangChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.teal : Colors.transparent,
+          color: isSelected ? cs.secondary : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 13,
-            color: isSelected ? Colors.white : Colors.teal.shade400,
+            color: isSelected ? cs.onSecondary : cs.onSurfaceVariant,
             fontWeight: isBold || isSelected ? FontWeight.bold : FontWeight.normal,
           ),
         ),
@@ -699,12 +701,13 @@ class _ManualDownloadView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final downloadState = ref.watch(databaseDownloadProvider);
     final downloadNotifier = ref.read(databaseDownloadProvider.notifier);
+    final cs = Theme.of(context).colorScheme;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (downloadState.status == DownloadStatus.downloading) ...[
-          const Icon(Icons.downloading, size: 48, color: Colors.teal),
+          Icon(Icons.downloading, size: 48, color: cs.primary),
           const SizedBox(height: 16),
           LinearProgressIndicator(value: downloadState.progress),
           const SizedBox(height: 8),
@@ -714,7 +717,7 @@ class _ManualDownloadView extends ConsumerWidget {
                 : 'Starting download...',
           ),
         ] else if (downloadState.status == DownloadStatus.idle || downloadState.status == DownloadStatus.error) ...[
-          const Icon(Icons.cloud_download, size: 48, color: Colors.teal),
+          Icon(Icons.cloud_download, size: 48, color: cs.primary),
           const SizedBox(height: 16),
           const Text(
             'Click below to refresh the offline Gurbani database files.',
@@ -731,7 +734,7 @@ class _ManualDownloadView extends ConsumerWidget {
           const SizedBox(height: 24),
           ElevatedButton(
             onPressed: () => downloadNotifier.downloadDatabase(),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.teal, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(backgroundColor: cs.primary, foregroundColor: cs.onPrimary),
             child: const Text('Start Download'),
           ),
         ] else if (downloadState.status == DownloadStatus.success) ...[
@@ -762,7 +765,7 @@ class BulletPoint extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('• ', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.teal)),
+          Text('• ', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.secondary)),
           Expanded(
             child: Text(
               text,

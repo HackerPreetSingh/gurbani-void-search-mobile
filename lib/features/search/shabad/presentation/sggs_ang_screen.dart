@@ -110,14 +110,14 @@ class _SggsAngScreenState extends ConsumerState<SggsAngScreen> {
             IconButton(
               icon: const Icon(Icons.arrow_back_ios),
               onPressed: _currentAng > 1 ? () => _navigateToAng(_currentAng - 1) : null,
-              color: Colors.teal,
+              color: Theme.of(context).colorScheme.primary,
             ),
             TextButton(
               onPressed: _showJumpToAngDialog,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF222C32) : Colors.teal.shade50,
+                  color: Theme.of(context).colorScheme.secondaryContainer,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -125,7 +125,7 @@ class _SggsAngScreenState extends ConsumerState<SggsAngScreen> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    color: isDark ? Colors.tealAccent : Colors.teal,
+                    color: Theme.of(context).colorScheme.onSecondaryContainer,
                   ),
                 ),
               ),
@@ -133,7 +133,7 @@ class _SggsAngScreenState extends ConsumerState<SggsAngScreen> {
             IconButton(
               icon: const Icon(Icons.arrow_forward_ios),
               onPressed: _currentAng < 1430 ? () => _navigateToAng(_currentAng + 1) : null,
-              color: Colors.teal,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ],
         ),

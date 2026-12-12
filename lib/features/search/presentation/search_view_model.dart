@@ -1,9 +1,13 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/constants/app_constants.dart';
 import '../domain/models/gurbani_search_result.dart';
 import '../domain/providers/search_providers.dart';
+import '../domain/services/gurmukhi_processor.dart';
 import '../domain/services/gurmukhi_search_text.dart';
+import '../domain/services/voice_match/voice_scorer.dart';
+import '../domain/services/voice_match/voice_text.dart';
 
 class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
   @override
@@ -49,6 +53,90 @@ class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
     }
 
     _debounceTimer = Timer(const Duration(milliseconds: 300), () => _performSearch(query));
+  }
+
+  /// Searches a finished voice transcript with the fuzzy matcher.
+  ///
+  /// Returns false when the fuzzy path is unavailable (switched off in
+  /// [AppConstants.useFuzzyVoiceSearch], or the downloaded database has no voice
+  /// index yet); the transcript then goes through the normal initials search.
+  /// Must set [_lastQuery] before the first await so that the search bar update
+  /// that follows does not trigger a second (initials) search.
+  Future<bool> voiceSearch(String transcript, {List<String> alternates = const []}) async {
+    _lastQuery = transcript;
+    _debounceTimer?.cancel();
+    _cancelToken?.cancel();
+    _isHistoryMode = false;
+    _searchVersion++;
+    final currentVersion = _searchVersion;
+    state = const AsyncValue.loading();
+
+    final repo = ref.read(voiceSearchRepositoryProvider);
+    if (!AppConstants.useFuzzyVoiceSearch || !await repo.isAvailable()) {
+      // No voice index (web, or an older downloaded database): fall back to the
+      // first-letter search. A spoken sentence must be reduced to its folded first
+      // letters (ਐਸੇ ਗੁਰ ਕੋ… → ਅਗਕ…), which is what both the local index and the
+      // BaniDB API expect. The search bar keeps showing the spoken text.
+      final initials = GurmukhiProcessor.extractPunjabiInitials(transcript);
+      await _initialsThenFuzzyRank(
+        initials.length >= 2 ? initials : transcript,
+        [transcript, ...alternates],
+        currentVersion,
+      );
+      return false;
+    }
+    try {
+      final results = await repo.search(transcript, alternates: alternates);
+      if (currentVersion == _searchVersion) {
+        state = AsyncValue.data(PunjabiSearchResponse(
+          status: PunjabiSearchStatus.complete,
+          query: transcript,
+          results: results,
+          source: 'Voice',
+        ));
+      }
+    } catch (e, st) {
+      if (currentVersion == _searchVersion) state = AsyncValue.error(e, st);
+    }
+    return true;
+  }
+
+  /// Fallback voice search (web, or a database without the voice index):
+  /// first-letter search finds the candidates, then they are re-ranked by the
+  /// same fuzzy scorer the offline voice index uses, so the closest line is #1.
+  Future<void> _initialsThenFuzzyRank(String searchText, List<String> guesses, int version) async {
+    _cancelToken = CancelToken();
+    try {
+      final res = await ref.read(punjabiSearchRepositoryProvider).search(
+            GurmukhiSearchText.parseQuery(searchText),
+            cancelToken: _cancelToken,
+          );
+      final folded = [
+        for (final g in guesses)
+          if (VoiceText.foldWords(g).isNotEmpty) (VoiceText.fold(g), VoiceText.foldWords(g)),
+      ];
+      double best(GurbaniSearchResult r) {
+        final lineKey = VoiceText.fold(r.gurmukhi);
+        var top = double.negativeInfinity;
+        for (final (key, words) in folded) {
+          final s = VoiceScorer.score(key, words, lineKey);
+          if (s > top) top = s;
+        }
+        return top;
+      }
+
+      final scored = [for (final r in res.results) (r, best(r))]..sort((a, b) => b.$2.compareTo(a.$2));
+      if (version == _searchVersion) {
+        state = AsyncValue.data(PunjabiSearchResponse(
+          status: res.status,
+          query: res.query,
+          results: [for (final s in scored) s.$1],
+          source: res.source,
+        ));
+      }
+    } catch (e, st) {
+      if (version == _searchVersion && e is! DioException) state = AsyncValue.error(e, st);
+    }
   }
 
   Future<void> _performSearch(String rawQuery) async {

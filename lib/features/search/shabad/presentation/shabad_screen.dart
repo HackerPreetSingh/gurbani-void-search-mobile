@@ -200,8 +200,8 @@ class _ShabadScreenState extends ConsumerState<ShabadScreen> {
                             FloatingActionButton.small(
                               heroTag: 'prev_shabad',
                               onPressed: () => context.pushReplacement('/shabad/${nav.previousId}'),
-                              backgroundColor: Colors.teal.withAlpha(200),
-                              foregroundColor: Colors.white,
+                              backgroundColor: Theme.of(context).colorScheme.primary,
+                              foregroundColor: Theme.of(context).colorScheme.onPrimary,
                               child: const Icon(Icons.arrow_back_ios_new),
                             )
                           else
@@ -210,8 +210,8 @@ class _ShabadScreenState extends ConsumerState<ShabadScreen> {
                             FloatingActionButton.small(
                               heroTag: 'next_shabad',
                               onPressed: () => context.pushReplacement('/shabad/${nav.nextId}'),
-                              backgroundColor: Colors.teal.withAlpha(200),
-                              foregroundColor: Colors.white,
+                              backgroundColor: Theme.of(context).colorScheme.primary,
+                              foregroundColor: Theme.of(context).colorScheme.onPrimary,
                               child: const Icon(Icons.arrow_forward_ios),
                             ),
                         ],

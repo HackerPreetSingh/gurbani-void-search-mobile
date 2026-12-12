@@ -285,8 +285,8 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
                               FloatingActionButton.small(
                                 heroTag: 'prev_btn',
                                 onPressed: () => _onAshtapadiChanged(_currentSectionIndex - 1),
-                                backgroundColor: Colors.teal.withAlpha(200),
-                                foregroundColor: Colors.white,
+                                backgroundColor: Theme.of(context).colorScheme.primary,
+                                foregroundColor: Theme.of(context).colorScheme.onPrimary,
                                 child: const Icon(Icons.arrow_back_ios_new),
                               )
                             else
@@ -301,16 +301,16 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                     decoration: BoxDecoration(
-                                      color: isDark ? const Color(0xFF222C32) : Colors.teal.shade50,
+                                      color: Theme.of(context).colorScheme.secondaryContainer,
                                       borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.teal.shade300),
+                                      border: Border.all(color: Theme.of(context).colorScheme.secondary),
                                     ),
                                     child: Text(
                                       'Ashtapadi ${_currentSectionIndex + 1} / ${_sections.isNotEmpty ? _sections.length : 24}',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 15,
-                                        color: isDark ? Colors.tealAccent : Colors.teal,
+                                        color: Theme.of(context).colorScheme.onSecondaryContainer,
                                       ),
                                     ),
                                   ),
@@ -321,8 +321,8 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
                               FloatingActionButton.small(
                                 heroTag: 'next_btn',
                                 onPressed: () => _onAshtapadiChanged(_currentSectionIndex + 1),
-                                backgroundColor: Colors.teal.withAlpha(200),
-                                foregroundColor: Colors.white,
+                                backgroundColor: Theme.of(context).colorScheme.primary,
+                                foregroundColor: Theme.of(context).colorScheme.onPrimary,
                                 child: const Icon(Icons.arrow_forward_ios),
                               )
                             else
@@ -394,17 +394,17 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
 
               return ListTile(
                 selected: isSelected,
-                selectedTileColor: Colors.teal.withAlpha(isDark ? 50 : 25),
+                selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 leading: CircleAvatar(
-                  backgroundColor: isSelected ? Colors.teal : (isDark ? const Color(0xFF2C3840) : Colors.teal.shade50),
+                  backgroundColor: isSelected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.primaryContainer,
                   radius: 18,
                   child: Text(
                     '${index + 1}',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: isSelected ? Colors.white : (isDark ? Colors.tealAccent : Colors.teal),
+                      color: isSelected ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onPrimaryContainer,
                     ),
                   ),
                 ),
@@ -413,7 +413,7 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: isSelected ? Colors.teal : (isDark ? Colors.white : Colors.black87),
+                    color: isSelected ? Theme.of(context).colorScheme.onSecondaryContainer : Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 subtitle: firstTukk.isNotEmpty

@@ -26,7 +26,7 @@ class ShabadSettingsDialog extends ConsumerWidget {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Dark Mode', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-              secondary: Icon(isDark ? Icons.dark_mode : Icons.light_mode_outlined, color: isDark ? Colors.amber : Colors.teal),
+              secondary: Icon(isDark ? Icons.dark_mode : Icons.light_mode_outlined, color: isDark ? Theme.of(context).colorScheme.secondary : Theme.of(context).colorScheme.primary),
               value: isDark,
               onChanged: (val) {
                 ref.read(themeModeSettingsProvider.notifier).setThemeMode(
@@ -60,9 +60,9 @@ class ShabadSettingsDialog extends ConsumerWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF2C3840) : Colors.grey.shade100,
+                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.teal.shade300),
+                    border: Border.all(color: Theme.of(context).colorScheme.outline),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<PunjabiTeekaSource>(
@@ -109,9 +109,9 @@ class ShabadSettingsDialog extends ConsumerWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF2C3840) : Colors.grey.shade100,
+                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.teal.shade300),
+                    border: Border.all(color: Theme.of(context).colorScheme.outline),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<EnglishTranslationSource>(

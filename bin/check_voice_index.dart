@@ -1,0 +1,70 @@
+// Runs real recognizer transcripts through the app's voice matcher (same classes,
+// same SQL) against a built database and reports where the correct line ranks.
+//
+//   dart run bin/check_voice_index.dart [path/to/shabads_offline.sqlite]
+import 'dart:typed_data';
+
+import 'package:gurbani_voice_search/features/search/domain/services/voice_match/voice_candidates.dart';
+import 'package:gurbani_voice_search/features/search/domain/services/voice_match/voice_scorer.dart';
+import 'package:gurbani_voice_search/features/search/domain/services/voice_match/voice_text.dart';
+import 'package:sqlite3/sqlite3.dart';
+
+/// [what the recognizer wrote, expected line(s) separated by |]
+/// Collected from the Android phone (Punjabi) and the Mac (Hindi -> Gurmukhi), 2026-12-12.
+const cases = [
+  ['ਸੁਣੀ ਪੁਕਾਰ ਦਾਤਾਰ', 'ਸੁਣੀ ਪੁਕਾਰਿ ਦਾਤਾਰ ਪ੍ਰਭੁ ਗੁਰੁ ਨਾਨਕ ਜਗ ਮਾਹਿ ਪਠਾਇਆ।'],
+  ['ਮਿੱਤਰ ਪਿਆਰੇ ਨੂੰ ਹਾਲ ਮੁਰੀਦਾ ਦਾ ਕਹਿਣਾ', 'ਮਿਤ੍ਰ ਪਿਆਰੇ ਨੂੰ ਹਾਲੁ ਮੁਰੀਦਾਂ ਦਾ ਕਹਣਾ ॥'],
+  ['ਦੇਹ ਸ਼ਿਵਾ ਬਰਮੋਹਿ ਇਹੈ ਸ਼ੁਭ ਕਰਮਨ ਤੇ ਕਬਹੂ ਨ ਡਰੋ', 'ਦੇਹ ਸਿਵਾ ਬਰੁ ਮੋਹਿ ਇਹੈ ਸੁਭ ਕਰਮਨ ਤੇ ਕਬਹੂੰ ਨ ਟਰੋ ॥'],
+  ['ਨਮਸਤੂੰ ਅਕਾਲੇ', 'ਨਮਸਤ੍ਵੰ ਅਕਾਲੇ ॥'],
+  ['ਹਮਰੀ ਕਰੋ ਹਾਥ ਦੈ ਰਛਾ', 'ਹਮਰੀ ਕਰੋ ਹਾਥ ਦੈ ਰੱਛਾ ॥'],
+  ['ਸਭੇ ਸਾਝੀਵਾਲ ਸਦਾਇ', 'ਸਭੇ ਸਾਝੀਵਾਲ ਸਦਾਇਨਿ ਤੂੰ ਕਿਸੈ ਨ ਦਿਸਹਿ ਬਾਹਰਾ ਜੀਉ ॥੩॥'],
+  ['ਵਾਹੋ ਵਾਹੋ ਬਾਣੀ ਨਿਰੰਕਾਰ ਹੈ', 'ਵਾਹੁ ਵਾਹੁ ਬਾਣੀ ਨਿਰੰਕਾਰ ਹੈ ਤਿਸੁ ਜੇਵਡੁ ਅਵਰੁ ਨ ਕੋਇ ॥'],
+  ['ਤੂੰ ਠਾਕੁਰ ਤੁਮ ਪਹਿ ਅਰਦਾਸ', 'ਤੂ ਠਾਕੁਰੁ ਤੁਮ ਪਹਿ ਅਰਦਾਸਿ ॥'],
+  ['ਪਵਣ ਗੁਰੂ ਪਾਣੀ ਪਿਤ', 'ਪਵਣੁ ਗੁਰੂ ਪਾਣੀ ਪਿਤਾ ਮਾਤਾ ਧਰਤਿ ਮਹਤੁ ॥|ਪਉਣੁ ਗੁਰੂ ਪਾਣੀ ਪਿਤਾ ਮਾਤਾ ਧਰਤਿ ਮਹਤੁ ॥'],
+  ['ਜੋ ਮਾਂਗੈ ਠਾਕੁਰ ਅਪਨੇ ਤੇ ਸੋਈ ਸੋਈ ਦੇਵੈ', 'ਜੋ ਮਾਗਹਿ ਠਾਕੁਰ ਅਪੁਨੇ ਤੇ ਸੋਈ ਸੋਈ ਦੇਵੈ ॥'],
+  ['ਮਾਂਗਉ ਰਾਮ ਤੇ ਇੱਕ', 'ਮਾਂਗਉ ਰਾਮ ਤੇ ਇਕੁ ਦਾਨੁ ॥'],
+  ['ਸਤਿਗੁਰ ਆਇਓ ਸਰ', 'ਸਤਿਗੁਰ ਆਇਓ ਸਰਣਿ ਤੁਹਾਰੀ ॥'],
+  ['ਤਾਤੀ ਵਾਉ ਨਾ ਲਗਈ ਪਾਰਬ੍ਰਹਮ ਸਰਣਾਈ', 'ਤਾਤੀ ਵਾਉ ਨ ਲਗਈ ਪਾਰਬ੍ਰਹਮ ਸਰਣਾਈ ॥'],
+  ['ਸੋ ਦਰੁ ਤੇਰਾ ਕੇਹਾ ਸੋ', 'ਸੋ ਦਰੁ ਤੇਰਾ ਕੇਹਾ ਸੋ ਘਰੁ ਕੇਹਾ ਜਿਤੁ ਬਹਿ ਸਰਬ ਸਮਾਲੇ ॥|ਸੋ ਦਰੁ ਤੇਰਾ ਕੇਹਾ ਸੋ ਘਰੁ ਕੇਹਾ ਜਿਤੁ ਬਹਿ ਸਰਬ ਸਮ੍ਹਾਲੇ ॥|ਸੋ ਦਰੁ ਤੇਰਾ ਕੇਹਾ ਸੋ ਘਰੁ ਕੇਹਾ ਜਿਤੁ ਬਹਿ ਸਰਬ ਸਮੑਾਲੇ ॥'],
+  ['ਸੁਖਮਨੀ ਸੁਖ ਅੰਮ੍ਰਿਤ', 'ਸੁਖਮਨੀ ਸੁਖ ਅੰਮ੍ਰਿਤ ਪ੍ਰਭ ਨਾਮੁ ॥'],
+  ['ਅਨੰਦੁ ਭਇਆ ਮੇਰੀ', 'ਅਨੰਦੁ ਭਇਆ ਮੇਰੀ ਮਾਏ ਸਤਿਗੁਰੂ ਮੈ ਪਾਇਆ ॥'],
+  // Mac, Hindi recognizer converted to Gurmukhi ("सांस सांस समारोह गोविंद")
+  ['ਸਾਂਸ ਸਾਂਸ ਸਮਾਰੋਹ ਗੋਵਿੰਦ', 'ਸਾਸਿ ਸਾਸਿ ਸਿਮਰਹੁ ਗੋਬਿੰਦ ॥'],
+];
+
+void main(List<String> args) {
+  final path = args.isNotEmpty ? args.first : 'assets/database/shabads_offline.sqlite';
+  final db = sqlite3.open(path, mode: OpenMode.readOnly);
+  final blob = db.select("SELECT data FROM voice_blobs WHERE name = 'tri_counts'").first['data'] as Uint8List;
+  final selector = VoiceCandidates(ByteData.sublistView(blob));
+  final keyOf = db.prepare('SELECT voice_key, gurmukhi FROM verses WHERE id = ?');
+
+  var top1 = 0, top5 = 0;
+  final times = <int>[];
+  for (final c in cases) {
+    final sw = Stopwatch()..start();
+    final qWords = VoiceText.foldWords(c[0]);
+    final qKey = qWords.join(' ');
+    final codes = VoiceText.trigramCodes(qKey);
+    final rows = db.select('SELECT ids FROM voice_trigrams WHERE code IN (${List.filled(codes.length, '?').join(',')})', codes);
+    final cands = selector.select(rows.map((r) => r['ids'] as Uint8List), codes.length);
+    final scored = <(int, double, String)>[];
+    for (final id in cands) {
+      final r = keyOf.select([id]).first;
+      scored.add((id, VoiceScorer.score(qKey, qWords, r['voice_key'] as String), r['gurmukhi'] as String));
+    }
+    scored.sort((a, b) => b.$2.compareTo(a.$2));
+    times.add(sw.elapsedMilliseconds);
+
+    final expected = c[1].split('|');
+    final rank = scored.take(20).toList().indexWhere((s) => expected.contains(s.$3)) + 1;
+    if (rank == 1) top1++;
+    if (rank >= 1 && rank <= 5) top5++;
+    final mark = rank == 1 ? '✅' : (rank > 0 ? '⚠️ #$rank' : '❌');
+    print('$mark  ${c[0]}${rank == 1 ? '' : '\n     got: ${scored.isEmpty ? '-' : scored.first.$3}'}');
+  }
+  times.sort();
+  print('\n#1: $top1/${cases.length}   top5: $top5/${cases.length}   '
+      'median ${times[times.length ~/ 2]} ms, max ${times.last} ms (Mac, incl. SQLite reads)');
+  db.close();
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../app/theme/app_theme.dart';
 import '../../domain/models/tracker_models.dart';
 
 class TemplateSelectionGrid extends StatelessWidget {
@@ -31,7 +32,7 @@ class TemplateSelectionGrid extends StatelessWidget {
             _buildTile(
               icon: Icons.menu_book,
               label: 'Bani Count',
-              color: Colors.teal,
+              color: AppPalette.surmaiMid,
               onTap: () => onTemplateSelected(TrackerTemplateType.baniCount),
             ),
             _buildTile(

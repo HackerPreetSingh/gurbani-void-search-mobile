@@ -153,7 +153,10 @@ class _TrackerCreationWizardState extends ConsumerState<TrackerCreationWizard> {
           Expanded(
             child: ElevatedButton(
               onPressed: details.onStepContinue,
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.teal, foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
+              ),
               child: Text(widget.editGoal != null ? 'Update Tracker' : 'Create Tracker'),
             ),
           ),
@@ -212,10 +215,10 @@ class _TrackerCreationWizardState extends ConsumerState<TrackerCreationWizard> {
             ),
           )
         else
-          const ListTile(
-            title: Text('Total Target'),
-            subtitle: Text('1430 Angs (Sri Guru Granth Sahib Ji)'),
-            leading: Icon(Icons.auto_stories, color: Colors.teal),
+          ListTile(
+            title: const Text('Total Target'),
+            subtitle: const Text('1430 Angs (Sri Guru Granth Sahib Ji)'),
+            leading: Icon(Icons.auto_stories, color: Theme.of(context).colorScheme.primary),
           ),
         const SizedBox(height: 16),
         _buildDurationRow(),

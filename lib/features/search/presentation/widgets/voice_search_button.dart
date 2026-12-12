@@ -38,6 +38,7 @@ class _VoiceSearchButtonState extends ConsumerState<VoiceSearchButton> with Sing
   @override
   Widget build(BuildContext context) {
     final voice = ref.watch(voiceSearchProvider);
+    final cs = Theme.of(context).colorScheme;
     _syncPulse(voice.isListening);
 
     final Widget icon = switch (voice.status) {
@@ -48,9 +49,13 @@ class _VoiceSearchButtonState extends ConsumerState<VoiceSearchButton> with Sing
         ),
       VoiceSearchStatus.listening => ScaleTransition(
           scale: _pulse,
-          child: const Icon(Icons.mic, color: Colors.redAccent),
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(color: cs.secondary, shape: BoxShape.circle),
+            child: Icon(Icons.mic, color: cs.onSecondary, size: 20),
+          ),
         ),
-      VoiceSearchStatus.idle => const Icon(Icons.mic_none, color: Colors.teal),
+      VoiceSearchStatus.idle => Icon(Icons.mic_none, color: cs.primary),
     };
 
     return IconButton(
@@ -68,6 +73,7 @@ class VoiceListeningBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final voice = ref.watch(voiceSearchProvider);
+    final cs = Theme.of(context).colorScheme;
 
     return AnimatedSize(
       duration: const Duration(milliseconds: 200),
@@ -78,19 +84,19 @@ class VoiceListeningBanner extends ConsumerWidget {
               margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.teal.withAlpha(30),
+                color: cs.secondaryContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.graphic_eq, color: Colors.teal),
+                  Icon(Icons.graphic_eq, color: cs.onSecondaryContainer),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       voice.transcript.isEmpty ? 'Listening... Speak a Gurbani Tukk' : voice.transcript,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 16),
+                      style: TextStyle(fontSize: 16, color: cs.onSecondaryContainer),
                     ),
                   ),
                 ],

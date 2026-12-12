@@ -82,7 +82,7 @@ class _ProgressUpdateModalState extends ConsumerState<ProgressUpdateModal> {
             ListTile(
               title: const Text('Log Date'),
               subtitle: Text(DateFormat('EEEE, MMM dd, yyyy').format(_logDate)),
-              trailing: const Icon(Icons.calendar_month, color: Colors.teal),
+              trailing: Icon(Icons.calendar_month, color: Theme.of(context).colorScheme.primary),
               onTap: () => _selectDate(context),
               tileColor: Colors.grey.shade100,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -144,8 +144,8 @@ class _ProgressUpdateModalState extends ConsumerState<ProgressUpdateModal> {
               child: ElevatedButton(
                 onPressed: _submitLog,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.teal,
-                  foregroundColor: Colors.white,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 child: Text(widget.editLog != null ? 'Update Entry' : 'Save Entry', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),

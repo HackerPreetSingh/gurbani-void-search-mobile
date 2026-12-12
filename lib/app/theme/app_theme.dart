@@ -1,147 +1,194 @@
 import 'package:flutter/material.dart';
 
+/// "Surmai & Basanti" palette.
+///
+/// Surmai (Khalsa navy blue) and Basanti (warm yellow-saffron) are the two
+/// Nishan Sahib colours affirmed by the Akal Takht (Sikh Rehat Maryada).
+/// Day mode sits on a marble-ivory background (Sri Harmandir Sahib); night mode
+/// on a deep surmai background with warm cream Gurbani text, like the "Midnight"
+/// reading themes of established Gurbani apps.
+abstract final class AppPalette {
+  // Day
+  static const surmai = Color(0xFF1F3A5F);
+  static const basanti = Color(0xFFE3A21A);
+  static const ivory = Color(0xFFFBF8F1);
+  static const ink = Color(0xFF1C1B1F);
+
+  /// Mid surmai blue, readable on both day and night backgrounds (category badges, stats).
+  static const surmaiMid = Color(0xFF4A78B5);
+
+  // Night
+  static const surmaiNight = Color(0xFF0E1420);
+  static const surmaiSoft = Color(0xFF9DB4D6);
+  static const basantiBright = Color(0xFFF5C04A);
+  static const cream = Color(0xFFF3EEE3);
+}
+
 abstract final class AppTheme {
   static ThemeData light({bool isBold = false}) {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF005B4E),
-      brightness: Brightness.light,
+    final cs = ColorScheme.fromSeed(seedColor: AppPalette.surmai, brightness: Brightness.light).copyWith(
+      primary: AppPalette.surmai,
+      onPrimary: Colors.white,
+      primaryContainer: const Color(0xFFD8E3F2),
+      onPrimaryContainer: const Color(0xFF0F2440),
+      secondary: AppPalette.basanti,
+      onSecondary: AppPalette.ink,
+      secondaryContainer: const Color(0xFFFBE9C2),
+      onSecondaryContainer: const Color(0xFF4A3300),
+      tertiary: const Color(0xFF8C5A00),
+      onTertiary: Colors.white,
+      surface: AppPalette.ivory,
+      onSurface: AppPalette.ink,
+      onSurfaceVariant: const Color(0xFF4F5B6B),
+      surfaceContainerLowest: Colors.white,
+      surfaceContainerLow: const Color(0xFFF6F1E6),
+      surfaceContainer: const Color(0xFFF1EBDD),
+      surfaceContainerHigh: const Color(0xFFECE4D3),
+      surfaceContainerHighest: const Color(0xFFE6DDCA),
+      outline: const Color(0xFFB9AE96),
+      outlineVariant: const Color(0xFFE2D9C6),
     );
-
-    final baseTextTheme = ThemeData.light().textTheme;
-    final textTheme = isBold
-        ? baseTextTheme.copyWith(
-            displayLarge: baseTextTheme.displayLarge?.copyWith(fontWeight: FontWeight.w900, color: Colors.black),
-            displayMedium: baseTextTheme.displayMedium?.copyWith(fontWeight: FontWeight.w900, color: Colors.black),
-            displaySmall: baseTextTheme.displaySmall?.copyWith(fontWeight: FontWeight.w900, color: Colors.black),
-            headlineLarge: baseTextTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w900, color: Colors.black),
-            headlineMedium: baseTextTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900, color: Colors.black),
-            headlineSmall: baseTextTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900, color: Colors.black),
-            titleLarge: baseTextTheme.titleLarge?.copyWith(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.black),
-            titleMedium: baseTextTheme.titleMedium?.copyWith(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black),
-            titleSmall: baseTextTheme.titleSmall?.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black),
-            bodyLarge: baseTextTheme.bodyLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black),
-            bodyMedium: baseTextTheme.bodyMedium?.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black),
-            bodySmall: baseTextTheme.bodySmall?.copyWith(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black87),
-            labelLarge: baseTextTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.black),
-            labelMedium: baseTextTheme.labelMedium?.copyWith(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black),
-            labelSmall: baseTextTheme.labelSmall?.copyWith(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black),
-          )
-        : baseTextTheme.copyWith(
-            titleLarge: baseTextTheme.titleLarge?.copyWith(fontSize: 22),
-            titleMedium: baseTextTheme.titleMedium?.copyWith(fontSize: 18),
-            bodyLarge: baseTextTheme.bodyLarge?.copyWith(fontSize: 18),
-            bodyMedium: baseTextTheme.bodyMedium?.copyWith(fontSize: 16),
-            labelLarge: baseTextTheme.labelLarge?.copyWith(fontSize: 15),
-          );
-
-    return ThemeData(
-      useMaterial3: true,
-      fontFamily: 'MuktaGurmukhi',
-      brightness: Brightness.light,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: colorScheme.surface,
-      textTheme: textTheme,
-      appBarTheme: AppBarTheme(
-        centerTitle: false,
-        backgroundColor: colorScheme.surface,
-        foregroundColor: colorScheme.onSurface,
-        surfaceTintColor: Colors.transparent,
-        titleTextStyle: textTheme.titleLarge?.copyWith(
-          color: colorScheme.onSurface,
-          fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-          fontSize: 22,
-        ),
-      ),
-      cardTheme: CardThemeData(
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      ),
-      navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: colorScheme.surface,
-        indicatorColor: colorScheme.secondaryContainer,
-        selectedLabelTextStyle: TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.w600, color: colorScheme.primary),
-        unselectedLabelTextStyle: TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.w500, color: Colors.grey.shade700),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        indicatorColor: colorScheme.secondaryContainer,
-        labelTextStyle: WidgetStateProperty.all(
-          TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.w600),
-        ),
-      ),
-    );
+    return _build(cs, isBold);
   }
 
   static ThemeData dark({bool isBold = false}) {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF00897B),
-      brightness: Brightness.dark,
-      surface: const Color(0xFF12181B),
-      onSurface: Colors.white,
+    final cs = ColorScheme.fromSeed(seedColor: AppPalette.surmai, brightness: Brightness.dark).copyWith(
+      primary: AppPalette.surmaiSoft,
+      onPrimary: const Color(0xFF0E1F36),
+      primaryContainer: const Color(0xFF23395A),
+      onPrimaryContainer: const Color(0xFFD8E3F2),
+      secondary: AppPalette.basantiBright,
+      onSecondary: const Color(0xFF2B1D00),
+      secondaryContainer: const Color(0xFF4A3A10),
+      onSecondaryContainer: const Color(0xFFFBE3A6),
+      tertiary: const Color(0xFFE9B96E),
+      onTertiary: const Color(0xFF2B1D00),
+      surface: AppPalette.surmaiNight,
+      onSurface: AppPalette.cream,
+      onSurfaceVariant: const Color(0xFFA9B4C6),
+      surfaceContainerLowest: const Color(0xFF0A0F18),
+      surfaceContainerLow: const Color(0xFF121A28),
+      surfaceContainer: const Color(0xFF172033),
+      surfaceContainerHigh: const Color(0xFF1D283D),
+      surfaceContainerHighest: const Color(0xFF243048),
+      outline: const Color(0xFF3A4760),
+      outlineVariant: const Color(0xFF2A3549),
     );
+    return _build(cs, isBold);
+  }
 
-    final baseTextTheme = ThemeData.dark().textTheme;
+  static ThemeData _build(ColorScheme cs, bool isBold) {
+    final isDark = cs.brightness == Brightness.dark;
+    final base = (isDark ? ThemeData.dark() : ThemeData.light()).textTheme.apply(
+          bodyColor: cs.onSurface,
+          displayColor: cs.onSurface,
+        );
+    TextStyle? b(TextStyle? s, {double? size, FontWeight weight = FontWeight.bold}) =>
+        s?.copyWith(fontSize: size, fontWeight: weight, color: cs.onSurface);
+
     final textTheme = isBold
-        ? baseTextTheme.copyWith(
-            displayLarge: baseTextTheme.displayLarge?.copyWith(fontWeight: FontWeight.w900, color: Colors.white),
-            displayMedium: baseTextTheme.displayMedium?.copyWith(fontWeight: FontWeight.w900, color: Colors.white),
-            displaySmall: baseTextTheme.displaySmall?.copyWith(fontWeight: FontWeight.w900, color: Colors.white),
-            headlineLarge: baseTextTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w900, color: Colors.white),
-            headlineMedium: baseTextTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900, color: Colors.white),
-            headlineSmall: baseTextTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900, color: Colors.white),
-            titleLarge: baseTextTheme.titleLarge?.copyWith(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
-            titleMedium: baseTextTheme.titleMedium?.copyWith(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-            titleSmall: baseTextTheme.titleSmall?.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
-            bodyLarge: baseTextTheme.bodyLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-            bodyMedium: baseTextTheme.bodyMedium?.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
-            bodySmall: baseTextTheme.bodySmall?.copyWith(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white70),
-            labelLarge: baseTextTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
-            labelMedium: baseTextTheme.labelMedium?.copyWith(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
-            labelSmall: baseTextTheme.labelSmall?.copyWith(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white),
+        ? base.copyWith(
+            displayLarge: b(base.displayLarge, weight: FontWeight.w900),
+            displayMedium: b(base.displayMedium, weight: FontWeight.w900),
+            displaySmall: b(base.displaySmall, weight: FontWeight.w900),
+            headlineLarge: b(base.headlineLarge, weight: FontWeight.w900),
+            headlineMedium: b(base.headlineMedium, weight: FontWeight.w900),
+            headlineSmall: b(base.headlineSmall, weight: FontWeight.w900),
+            titleLarge: b(base.titleLarge, size: 22),
+            titleMedium: b(base.titleMedium, size: 18),
+            titleSmall: b(base.titleSmall, size: 16),
+            bodyLarge: b(base.bodyLarge, size: 18),
+            bodyMedium: b(base.bodyMedium, size: 16),
+            bodySmall: base.bodySmall?.copyWith(fontSize: 14, fontWeight: FontWeight.bold, color: cs.onSurfaceVariant),
+            labelLarge: b(base.labelLarge, size: 15),
+            labelMedium: b(base.labelMedium, size: 14),
+            labelSmall: b(base.labelSmall, size: 13),
           )
-        : baseTextTheme.copyWith(
-            titleLarge: baseTextTheme.titleLarge?.copyWith(fontSize: 22),
-            titleMedium: baseTextTheme.titleMedium?.copyWith(fontSize: 18),
-            bodyLarge: baseTextTheme.bodyLarge?.copyWith(fontSize: 18),
-            bodyMedium: baseTextTheme.bodyMedium?.copyWith(fontSize: 16),
-            labelLarge: baseTextTheme.labelLarge?.copyWith(fontSize: 15),
+        : base.copyWith(
+            titleLarge: base.titleLarge?.copyWith(fontSize: 22),
+            titleMedium: base.titleMedium?.copyWith(fontSize: 18),
+            bodyLarge: base.bodyLarge?.copyWith(fontSize: 18),
+            bodyMedium: base.bodyMedium?.copyWith(fontSize: 16),
+            labelLarge: base.labelLarge?.copyWith(fontSize: 15),
           );
+
+    final selectedLabel = TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.w600, color: cs.onSurface);
+    final unselectedLabel = TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.w500, color: cs.onSurfaceVariant);
 
     return ThemeData(
       useMaterial3: true,
       fontFamily: 'MuktaGurmukhi',
-      brightness: Brightness.dark,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: const Color(0xFF12181B),
+      brightness: cs.brightness,
+      colorScheme: cs,
+      scaffoldBackgroundColor: cs.surface,
       textTheme: textTheme,
+      dividerColor: cs.outlineVariant,
       appBarTheme: AppBarTheme(
         centerTitle: false,
-        backgroundColor: const Color(0xFF12181B),
-        foregroundColor: Colors.white,
+        backgroundColor: cs.surface,
+        foregroundColor: cs.onSurface,
+        iconTheme: IconThemeData(color: cs.primary),
+        actionsIconTheme: IconThemeData(color: cs.primary),
         surfaceTintColor: Colors.transparent,
         titleTextStyle: textTheme.titleLarge?.copyWith(
-          color: Colors.white,
-          fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
+          color: cs.onSurface,
+          fontWeight: isBold ? FontWeight.bold : FontWeight.w700,
           fontSize: 22,
         ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: const Color(0xFF222C32),
+        color: isDark ? cs.surfaceContainer : cs.surfaceContainerLowest,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: cs.outlineVariant),
+        ),
       ),
+      dialogTheme: DialogThemeData(backgroundColor: cs.surfaceContainerLow, surfaceTintColor: Colors.transparent),
+      drawerTheme: DrawerThemeData(backgroundColor: cs.surface, surfaceTintColor: Colors.transparent),
+      listTileTheme: ListTileThemeData(iconColor: cs.primary),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(backgroundColor: cs.primary, foregroundColor: cs.onPrimary),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(backgroundColor: cs.primary, foregroundColor: cs.onPrimary),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(foregroundColor: cs.primary, side: BorderSide(color: cs.primary)),
+      ),
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: cs.primary)),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: cs.secondary,
+        foregroundColor: cs.onSecondary,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? cs.onSecondary : null),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? cs.secondary : null),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: isDark ? cs.surfaceContainerHighest : AppPalette.surmai,
+        contentTextStyle: TextStyle(color: isDark ? cs.onSurface : Colors.white, fontSize: 15),
+        behavior: SnackBarBehavior.floating,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: cs.primary),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: const Color(0xFF12181B),
-        indicatorColor: colorScheme.secondaryContainer,
-        selectedLabelTextStyle: TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.w600, color: Colors.tealAccent),
-        unselectedLabelTextStyle: TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.w500, color: Colors.white70),
+        backgroundColor: cs.surfaceContainer,
+        indicatorColor: cs.secondaryContainer,
+        selectedIconTheme: IconThemeData(color: cs.onSecondaryContainer),
+        unselectedIconTheme: IconThemeData(color: cs.onSurfaceVariant),
+        selectedLabelTextStyle: selectedLabel,
+        unselectedLabelTextStyle: unselectedLabel,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: const Color(0xFF1A2226),
-        indicatorColor: colorScheme.secondaryContainer,
-        labelTextStyle: WidgetStateProperty.all(
-          TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.w600, color: Colors.white),
+        backgroundColor: cs.surfaceContainer,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: cs.secondaryContainer,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (s) => IconThemeData(color: s.contains(WidgetState.selected) ? cs.onSecondaryContainer : cs.onSurfaceVariant),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? selectedLabel : unselectedLabel,
         ),
       ),
     );

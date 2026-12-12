@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../settings/presentation/display_settings_notifier.dart';
 import '../domain/models/tracker_models.dart';
 import 'tracker_view_model.dart';
@@ -24,7 +25,7 @@ class TrackerListScreen extends ConsumerWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.track_changes, size: 64, color: Colors.teal.shade200),
+                  Icon(Icons.track_changes, size: 64, color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)),
                   const SizedBox(height: 16),
                   const Text('No active trackers found.', style: TextStyle(fontSize: 18, color: Colors.grey)),
                   const SizedBox(height: 24),
@@ -32,7 +33,10 @@ class TrackerListScreen extends ConsumerWidget {
                     onPressed: () => context.push('/tracker/create'),
                     icon: const Icon(Icons.add),
                     label: const Text('Start New Nitnem'),
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.teal, foregroundColor: Colors.white),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                    ),
                   ),
                 ],
               ),
@@ -72,7 +76,8 @@ class TrackerListScreen extends ConsumerWidget {
       floatingActionButton: trackersAsync.hasValue && trackersAsync.value!.isNotEmpty
           ? FloatingActionButton(
               onPressed: () => context.push('/tracker/create'),
-              backgroundColor: Colors.teal,
+              backgroundColor: Theme.of(context).colorScheme.secondary,
+              foregroundColor: Theme.of(context).colorScheme.onSecondary,
               child: const Icon(Icons.add, color: Colors.white),
             )
           : null,
@@ -152,8 +157,8 @@ class _TrackerCard extends ConsumerWidget {
                           child: LinearProgressIndicator(
                             value: status.completionPercentage / 100,
                             minHeight: 8,
-                            backgroundColor: Colors.grey.shade200,
-                            color: Colors.teal,
+                            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                            color: Theme.of(context).colorScheme.secondary,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -168,7 +173,7 @@ class _TrackerCard extends ConsumerWidget {
                               if (status.expectedPerDay != null)
                                 Text(
                                   'Expected: ${status.expectedPerDay} / day',
-                                  style: const TextStyle(fontSize: 12, color: Colors.teal, fontWeight: FontWeight.w500),
+                                  style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w500),
                                 ),
                               Text(
                                 'Avg: ${status.averagePerDay.toStringAsFixed(1)} / day',
@@ -208,7 +213,7 @@ class _TrackerCard extends ConsumerWidget {
       case TrackerTemplateType.baniCount:
         label = 'Bani';
         icon = Icons.menu_book;
-        color = Colors.teal;
+        color = AppPalette.surmaiMid;
         break;
       case TrackerTemplateType.sehajPath:
         label = 'Sehaj Path';

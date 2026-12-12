@@ -65,7 +65,7 @@ class GurbaniSettingsControl extends StatelessWidget {
             Switch.adaptive(
               value: isVisible,
               onChanged: onToggle,
-              activeTrackColor: Colors.teal,
+              activeTrackColor: Theme.of(context).colorScheme.secondary,
             ),
         ],
       ),

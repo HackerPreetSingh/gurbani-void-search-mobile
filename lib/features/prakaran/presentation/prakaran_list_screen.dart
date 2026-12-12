@@ -29,13 +29,13 @@ class PrakaranListScreen extends ConsumerWidget {
             itemBuilder: (context, index) {
               final prakaran = prakarans[index];
               return ListTile(
-                leading: const Icon(Icons.folder, color: Colors.teal),
+                leading: Icon(Icons.folder, color: Theme.of(context).colorScheme.secondary),
                 title: Text(prakaran.name, style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.edit_outlined, color: Colors.teal),
+                      icon: Icon(Icons.edit_outlined, color: Theme.of(context).colorScheme.primary),
                       onPressed: () => _showEditDialog(context, ref, prakaran),
                       tooltip: 'Edit Name',
                     ),
@@ -89,7 +89,10 @@ class PrakaranListScreen extends ConsumerWidget {
               }
               if (context.mounted) Navigator.pop(context);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.teal, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
+            ),
             child: const Text('Save'),
           ),
         ],

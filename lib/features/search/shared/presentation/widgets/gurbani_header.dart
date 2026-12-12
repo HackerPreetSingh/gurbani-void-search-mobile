@@ -27,7 +27,7 @@ class GurbaniHeader extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-      color: Colors.teal.withAlpha(isDark ? 30 : 15),
+      color: isDark ? Theme.of(context).colorScheme.surfaceContainer : Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.35),
       child: Column(
         children: [
           if (hasRaag)
