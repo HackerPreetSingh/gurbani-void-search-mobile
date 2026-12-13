@@ -101,14 +101,22 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
   DateTime? _quietSince;
   DateTime _recordStart = DateTime.now();
 
-  /// Recording stops this long after the speaker goes quiet.
-  static const _endSilence = Duration(milliseconds: 1500);
+  /// Recording stops this long after the speaker goes quiet. Long enough for the
+  /// breath / note gaps of sung Gurbani.
+  static const _endSilence = Duration(milliseconds: 2500);
+
+  /// Never stop automatically before this (singing often starts slowly).
+  static const _minRecording = Duration(seconds: 3);
 
   /// Give up when nothing is said within this time.
   static const _noSpeechTimeout = Duration(seconds: 7);
 
-  /// Hard cap for one recording (one or two Tukks).
-  static const _maxRecording = Duration(seconds: 15);
+  /// Hard cap for one recording (a sung Tukk can be long).
+  static const _maxRecording = Duration(seconds: 20);
+
+  /// The room's background level is never assumed louder than this (dBFS), so
+  /// singing that starts right away (or with harmonium) still counts as sound.
+  static const _maxNoiseFloor = -45.0;
 
   WhisperSpeechService get _whisper => ref.read(whisperSpeechServiceProvider);
 
@@ -350,8 +358,13 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
   /// clearly louder than the room's background level, measured as it goes.
   void _onLevel(double db) {
     if (!state.isListening || db.isNaN || db.isInfinite) return;
-    final floor = _noiseFloor = _noiseFloor == null ? db : (db < _noiseFloor! ? db : _noiseFloor! + 0.05);
+    final start = _noiseFloor == null ? (db < _maxNoiseFloor ? db : _maxNoiseFloor) : _noiseFloor!;
+    final floor = _noiseFloor = db < start ? db : (start + 0.05 < _maxNoiseFloor ? start + 0.05 : start);
     final now = DateTime.now();
+    if (now.difference(_recordStart) < _minRecording) {
+      if (db > floor + 15 && db > -50) _heardSpeech = true;
+      return;
+    }
     final loud = db > floor + 15 && db > -50;
     if (loud) {
       _heardSpeech = true;
@@ -384,7 +397,16 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
     String? path;
     try {
       path = await _whisper.stopRecording();
-      if (path != null) text = sanitizeTranscript(await _whisper.transcribe(path));
+      if (path != null) {
+        await WhisperSpeechService.trimStart(path); // drop tap + mic start-up noise
+        text = sanitizeTranscript(await _whisper.transcribe(path));
+        // The silence trimmer can judge singing (with music) as "no speech".
+        // If the mic clearly heard something, try once without it.
+        if (text.isEmpty && _heardSpeech) {
+          debugPrint('${AppConstants.logTag} WHISPER: nothing after silence trimming, retrying without it');
+          text = sanitizeTranscript(await _whisper.transcribe(path, trimSilence: false));
+        }
+      }
     } catch (e) {
       debugPrint('${AppConstants.logTag} WHISPER: transcription failed: $e');
       state = const VoiceSearchState(message: 'Could not recognise that. Please try again.');

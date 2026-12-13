@@ -16,7 +16,9 @@ class WhisperSpeechService {
   Stream<double> levels(Duration interval) => const Stream.empty();
   Future<String?> stopRecording() async => null;
   Future<void> cancelRecording() async {}
-  Future<String> transcribe(String wavPath) async => '';
+  Future<String> transcribe(String wavPath, {bool trimSilence = true}) async => '';
+  Future<void> primeMicrophone() async {}
+  static Future<void> trimStart(String path, {Duration cut = Duration.zero}) async {}
   Future<void> warmUp() async {}
   Future<void> releaseModel() async {}
   Future<void> dispose() async {}

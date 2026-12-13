@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -25,6 +26,9 @@ class WhisperSpeechService {
   static const modelFileName = AppConstants.voiceModelFile;
   static const _vadAsset = 'assets/models/ggml-silero-v5.1.2.bin';
   static const _vadFileName = 'ggml-silero-v5.1.2.bin';
+
+  /// 1-second synthetic "Waheguru ji" (16 kHz mono WAV) used only for warm-up.
+  static const _warmupAsset = 'assets/models/voice_warmup.wav';
   static const _modelsDirName = 'voice_models';
   static const _prompt = 'ਵਾਹਿਗੁਰੂ';
 
@@ -82,23 +86,112 @@ class WhisperSpeechService {
   /// Asks for the microphone permission if it hasn't been decided yet.
   Future<bool> hasPermission() => _rec.hasPermission();
 
+  // 16 kHz mono 16-bit WAV is exactly what whisper.cpp reads, so no conversion.
+  // Auto-gain and noise suppression off: auto-gain lifts room noise in pauses
+  // (Whisper then invents words there), noise suppression smears consonants.
+  static const _recordConfig = RecordConfig(
+    encoder: AudioEncoder.wav,
+    sampleRate: 16000,
+    numChannels: 1,
+    autoGain: false,
+    noiseSuppress: false,
+  );
+
+  bool _micPrimed = false;
+
+  /// The very first recording after the app starts came out bad on phones and
+  /// Macs (start-up noise: Whisper invented words and re-decoded for ~25 s).
+  /// A short throwaway recording gets the microphone past that. Never asks for
+  /// permission itself: without it, this does nothing.
+  Future<void> primeMicrophone() async {
+    if (_micPrimed) return;
+    try {
+      if (!await _rec.hasPermission(request: false)) return;
+      _micPrimed = true;
+      final path = p.join((await _tempDirectory()).path, 'voice_prime.wav');
+      await _rec.start(_recordConfig, path: path);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await _rec.cancel();
+      deleteQuietly(path);
+    } catch (e) {
+      debugPrint('${AppConstants.logTag} WHISPER: mic priming failed: $e');
+    }
+  }
+
   Future<void> startRecording() async {
+    await primeMicrophone(); // first use only (permission was just granted)
     final dir = await _tempDirectory();
     final path = p.join(dir.path, 'voice_${DateTime.now().millisecondsSinceEpoch}.wav');
-    // 16 kHz mono 16-bit WAV is exactly what whisper.cpp reads, so no conversion.
-    await _rec.start(
-      const RecordConfig(
-        encoder: AudioEncoder.wav,
-        sampleRate: 16000,
-        numChannels: 1,
-        // Both off: auto-gain lifts room noise in pauses (Whisper then invents
-        // words there) and noise suppression smears soft consonants.
-        autoGain: false,
-        noiseSuppress: false,
-      ),
-      path: path,
-    );
+    await _rec.start(_recordConfig, path: path);
     _recordingPath = path;
+  }
+
+  /// Rewrites a WAV with only the standard 44-byte header + audio. The plugin's
+  /// Android WAV reader assumes that layout: a WAV with extra chunks (macOS `say`
+  /// adds an "FLLR" filler) was read as noise and decoding looped for minutes.
+  /// Returns null for anything that isn't a PCM WAV.
+  static Uint8List? plainWav(Uint8List bytes) {
+    if (bytes.length < 44 || String.fromCharCodes(bytes.sublist(0, 4)) != 'RIFF') return null;
+    final h = ByteData.sublistView(bytes);
+    int? fmtAt;
+    int? dataAt;
+    int dataLen = 0;
+    var pos = 12;
+    while (pos + 8 <= bytes.length) {
+      final id = String.fromCharCodes(bytes.sublist(pos, pos + 4));
+      final len = h.getUint32(pos + 4, Endian.little);
+      if (id == 'fmt ') fmtAt = pos + 8;
+      if (id == 'data') {
+        dataAt = pos + 8;
+        dataLen = len.clamp(0, bytes.length - dataAt);
+        break;
+      }
+      pos += 8 + len + (len.isOdd ? 1 : 0);
+    }
+    if (fmtAt == null || dataAt == null) return null;
+    final out = BytesBuilder(copy: false)
+      ..add(ascii('RIFF'))
+      ..add(_u32(36 + dataLen))
+      ..add(ascii('WAVEfmt '))
+      ..add(_u32(16))
+      ..add(bytes.sublist(fmtAt, fmtAt + 16)) // format, channels, rate, byte rate, align, bits
+      ..add(ascii('data'))
+      ..add(_u32(dataLen))
+      ..add(bytes.sublist(dataAt, dataAt + dataLen));
+    return out.toBytes();
+  }
+
+  static Uint8List ascii(String s) => Uint8List.fromList(s.codeUnits);
+  static Uint8List _u32(int v) => (ByteData(4)..setUint32(0, v, Endian.little)).buffer.asUint8List();
+
+  /// Removes the first [cut] of a recording (tap sound + microphone start-up
+  /// noise), rewriting the WAV header. Leaves very short files untouched.
+  static Future<void> trimStart(String path, {Duration cut = const Duration(milliseconds: 300)}) async {
+    final file = File(path);
+    final bytes = await file.readAsBytes();
+    if (bytes.length < 44) return;
+    final h = ByteData.sublistView(bytes);
+    if (String.fromCharCodes(bytes.sublist(0, 4)) != 'RIFF') return;
+    final rate = h.getUint32(24, Endian.little);
+    final blockAlign = h.getUint16(32, Endian.little);
+    // Find the 'data' chunk (headers are not always exactly 44 bytes).
+    var pos = 12;
+    while (pos + 8 <= bytes.length && String.fromCharCodes(bytes.sublist(pos, pos + 4)) != 'data') {
+      pos += 8 + h.getUint32(pos + 4, Endian.little);
+    }
+    if (pos + 8 > bytes.length || rate == 0 || blockAlign == 0) return;
+    final dataStart = pos + 8;
+    final dataLen = bytes.length - dataStart;
+    final drop = (rate * cut.inMilliseconds ~/ 1000) * blockAlign;
+    if (dataLen <= drop * 3) return; // keep short recordings as they are
+    final out = BytesBuilder(copy: false)
+      ..add(bytes.sublist(0, dataStart))
+      ..add(bytes.sublist(dataStart + drop));
+    final result = out.toBytes();
+    final oh = ByteData.sublistView(result);
+    oh.setUint32(4, result.length - 8, Endian.little);
+    oh.setUint32(pos + 4, dataLen - drop, Endian.little);
+    await file.writeAsBytes(result, flush: true);
   }
 
   /// Loudness of the microphone in dBFS (about -60 quiet room … 0 very loud).
@@ -121,15 +214,24 @@ class WhisperSpeechService {
   // -------------------------------------------------------------- transcription
 
   /// Raw Whisper text (Gurmukhi). Empty when no speech was detected.
-  Future<String> transcribe(String wavPath) async {
+  ///
+  /// [trimSilence] runs the Silero VAD first (normal). Without it, the whole
+  /// recording is decoded: used as a retry when VAD judged sung Gurbani (with
+  /// music) as "no speech".
+  Future<String> transcribe(String wavPath, {bool trimSilence = true}) async {
     // A search right after opening the screen waits for the warm-up instead of
     // loading a second copy of the model next to it.
+    // Never wait forever: if warm-up is stuck, transcribe anyway.
     final warming = _warming;
-    if (warming != null) await warming;
-    return _transcribe(wavPath);
+    if (warming != null) {
+      await warming.timeout(const Duration(seconds: 20), onTimeout: () {
+        debugPrint('${AppConstants.logTag} WHISPER: warm-up still running, not waiting for it');
+      });
+    }
+    return _transcribe(wavPath, trimSilence: trimSilence);
   }
 
-  Future<String> _transcribe(String wavPath) async {
+  Future<String> _transcribe(String wavPath, {bool trimSilence = true}) async {
     final model = await modelFile();
     final sw = Stopwatch()..start();
     final res = await _whisper.transcribe(
@@ -150,8 +252,8 @@ class WhisperSpeechService {
         // Gurmukhi prompt brings it back (6 of 11 test clips, none worse); see
         // docs/flows/shabad/voice_search_whisper.md.
         initialPrompt: _prompt,
-        vadModelPath: await _vadModelPath(),
-        vadSpeechPadMs: 100,
+        vadModelPath: trimSilence ? await _vadModelPath() : null,
+        vadSpeechPadMs: trimSilence ? 100 : null,
       ),
       modelPath: model.path,
     );
@@ -160,9 +262,12 @@ class WhisperSpeechService {
     return res.text.trim();
   }
 
-  /// Loads the model into memory ahead of the first search, so the first
-  /// voice search doesn't pay the load time. Transcribes a short silent clip:
-  /// VAD finds no speech, so this costs only the load.
+  /// Prepares everything ahead of the first search, in the background:
+  /// * the microphone (a short throwaway recording, see [primeMicrophone]);
+  /// * the model: transcribes a bundled 1-second spoken clip. Speech (not
+  ///   silence) matters: the first real decode also prepares the model's
+  ///   weights for the CPU, which made the first search ~2x slower (20 s vs
+  ///   10 s on a Galaxy A37) when warm-up used silence.
   Future<void> warmUp() {
     if (_warm) return Future.value();
     return _warming ??= _warmUp().whenComplete(() => _warming = null);
@@ -170,18 +275,21 @@ class WhisperSpeechService {
 
   Future<void> _warmUp() async {
     if (!await isModelReady()) return;
-    final dir = await _tempDirectory();
-    final silent = File(p.join(dir.path, 'voice_warmup.wav'));
+    await primeMicrophone();
+    final clip = File(p.join((await _tempDirectory()).path, 'voice_warmup.wav'));
     try {
-      await silent.writeAsBytes(_silentWav(const Duration(milliseconds: 500)), flush: true);
+      final data = await rootBundle.load(_warmupAsset);
+      final plain = plainWav(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+      if (plain == null) return;
+      await clip.writeAsBytes(plain, flush: true);
       final sw = Stopwatch()..start();
-      await _transcribe(silent.path);
+      await _transcribe(clip.path);
       debugPrint('${AppConstants.logTag} WHISPER: model warmed up in ${sw.elapsedMilliseconds} ms');
     } catch (e) {
       _warm = false;
       debugPrint('${AppConstants.logTag} WHISPER: warm-up failed: $e');
     } finally {
-      deleteQuietly(silent.path);
+      deleteQuietly(clip.path);
     }
   }
 
@@ -213,33 +321,6 @@ class WhisperSpeechService {
       await file.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
     }
     return _vadPath = file.path;
-  }
-
-  static Uint8List _silentWav(Duration length) {
-    const rate = 16000;
-    final samples = rate * length.inMilliseconds ~/ 1000;
-    final dataBytes = samples * 2;
-    final b = ByteData(44 + dataBytes);
-    void ascii(int at, String s) {
-      for (var i = 0; i < s.length; i++) {
-        b.setUint8(at + i, s.codeUnitAt(i));
-      }
-    }
-
-    ascii(0, 'RIFF');
-    b.setUint32(4, 36 + dataBytes, Endian.little);
-    ascii(8, 'WAVE');
-    ascii(12, 'fmt ');
-    b.setUint32(16, 16, Endian.little); // PCM header size
-    b.setUint16(20, 1, Endian.little); // PCM
-    b.setUint16(22, 1, Endian.little); // mono
-    b.setUint32(24, rate, Endian.little);
-    b.setUint32(28, rate * 2, Endian.little); // byte rate
-    b.setUint16(32, 2, Endian.little); // block align
-    b.setUint16(34, 16, Endian.little); // bits per sample
-    ascii(36, 'data');
-    b.setUint32(40, dataBytes, Endian.little);
-    return b.buffer.asUint8List();
   }
 
   /// Deletes a temporary recording; never throws.
