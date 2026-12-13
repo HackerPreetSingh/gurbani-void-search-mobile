@@ -231,6 +231,20 @@ class WhisperSpeechService {
     return _transcribe(wavPath, trimSilence: trimSilence);
   }
 
+  /// Stops a transcription that is running now (the user tapped ✕). Its
+  /// [transcribe] call then fails; the caller ignores that.
+  void abort() {
+    try {
+      WhisperNativeControls.abort();
+    } catch (e) {
+      debugPrint('${AppConstants.logTag} WHISPER: abort failed: $e');
+    }
+  }
+
+  // No shorter encoder window (audio_ctx): it would be faster, but with this
+  // Gurbani fine-tune it produced garbage on a Galaxy A37 (38 s, wrong text).
+  // The native switch stays available: WhisperNativeControls.setAudioContext.
+
   Future<String> _transcribe(String wavPath, {bool trimSilence = true}) async {
     final model = await modelFile();
     final sw = Stopwatch()..start();
@@ -284,7 +298,8 @@ class WhisperSpeechService {
       await clip.writeAsBytes(plain, flush: true);
       final sw = Stopwatch()..start();
       await _transcribe(clip.path);
-      debugPrint('${AppConstants.logTag} WHISPER: model warmed up in ${sw.elapsedMilliseconds} ms');
+      debugPrint('${AppConstants.logTag} WHISPER: model warmed up in ${sw.elapsedMilliseconds} ms '
+          '(engine: ${WhisperNativeControls.engine})');
     } catch (e) {
       _warm = false;
       debugPrint('${AppConstants.logTag} WHISPER: warm-up failed: $e');

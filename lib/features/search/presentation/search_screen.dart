@@ -300,7 +300,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           },
                         ),
                       ),
-                      if (_searchController.text.isNotEmpty)
+                      // Hidden while voice search runs: then the ✕ next to
+                      // the mic cancels voice search instead.
+                      if (_searchController.text.isNotEmpty &&
+                          !ref.watch(voiceSearchProvider.select((v) => v.isActive)))
                         IconButton(
                           icon: const Icon(Icons.clear),
                           onPressed: () {

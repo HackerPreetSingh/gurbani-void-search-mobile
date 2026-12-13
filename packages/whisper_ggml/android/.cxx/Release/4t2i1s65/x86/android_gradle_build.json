@@ -1,0 +1,46 @@
+{
+  "buildFiles": [
+    "/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/src/whisper/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/Users/hempreetsingh/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/.cxx/Release/4t2i1s65/x86",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/Users/hempreetsingh/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/.cxx/Release/4t2i1s65/x86",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "whisper_core::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "x86",
+      "artifactName": "whisper_core",
+      "output": "/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/.cxx/Release/4t2i1s65/x86/libwhisper_core.a"
+    },
+    "whisper_flutter::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "x86",
+      "artifactName": "whisper_flutter",
+      "output": "/Users/hempreetsingh/flutter-projects/gurbani_voice_search/build/whisper_ggml/intermediates/cxx/Release/4t2i1s65/obj/x86/libwhisper.so",
+      "runtimeFiles": []
+    }
+  },
+  "toolchains": {
+    "toolchain": {
+      "cCompilerExecutable": "/Users/hempreetsingh/Library/Android/sdk/ndk/29.0.13113456/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang.lld",
+      "cppCompilerExecutable": "/Users/hempreetsingh/Library/Android/sdk/ndk/29.0.13113456/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++.lld"
+    }
+  },
+  "cFileExtensions": [
+    "c"
+  ],
+  "cppFileExtensions": [
+    "cpp"
+  ]
+}

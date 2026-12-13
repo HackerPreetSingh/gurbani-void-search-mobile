@@ -147,6 +147,27 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
 
   Future<void> toggle() => state.isActive ? stop() : start();
 
+  /// Bumped by [cancel]: a session started before it must not touch the UI.
+  int _session = 0;
+
+  /// The ✕ next to the mic: stops voice search right away, at any stage
+  /// (listening, or still recognising), and shows nothing.
+  Future<void> cancel() async {
+    if (!state.isActive) return;
+    _session++;
+    if (_whisperSession) {
+      _stopLevelWatch();
+      if (state.isTranscribing) {
+        _whisper.abort(); // stop the native decode; its result is ignored
+      } else {
+        await _whisper.cancelRecording();
+      }
+    } else if (_speech.isListening) {
+      await _speech.cancel();
+    }
+    state = const VoiceSearchState();
+  }
+
   Future<void> start() async {
     if (state.isActive) return;
     state = const VoiceSearchState(status: VoiceSearchStatus.initializing);
@@ -392,9 +413,12 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
     if (!state.isListening) return;
     _stopLevelWatch();
     state = state.copyWith(status: VoiceSearchStatus.transcribing);
+    final session = _session;
+    bool cancelled() => session != _session; // user tapped ✕ meanwhile
 
     String text = '';
     String? path;
+    final sw = Stopwatch()..start();
     try {
       path = await _whisper.stopRecording();
       if (path != null) {
@@ -402,18 +426,21 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
         text = sanitizeTranscript(await _whisper.transcribe(path));
         // The silence trimmer can judge singing (with music) as "no speech".
         // If the mic clearly heard something, try once without it.
-        if (text.isEmpty && _heardSpeech) {
+        if (text.isEmpty && _heardSpeech && !cancelled()) {
           debugPrint('${AppConstants.logTag} WHISPER: nothing after silence trimming, retrying without it');
           text = sanitizeTranscript(await _whisper.transcribe(path, trimSilence: false));
         }
       }
     } catch (e) {
+      if (cancelled()) return; // aborted on purpose
       debugPrint('${AppConstants.logTag} WHISPER: transcription failed: $e');
       state = const VoiceSearchState(message: 'Could not recognise that. Please try again.');
       return;
     } finally {
       WhisperSpeechService.deleteQuietly(path);
     }
+    if (cancelled()) return;
+    debugPrint('${AppConstants.logTag} VOICE_TIMING: mic stop -> text in ${sw.elapsedMilliseconds} ms');
 
     if (text.isEmpty) {
       state = const VoiceSearchState(message: "Didn't catch that. Tap the mic and speak a Gurbani Tukk.");

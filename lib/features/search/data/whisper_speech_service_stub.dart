@@ -18,6 +18,7 @@ class WhisperSpeechService {
   Future<void> cancelRecording() async {}
   Future<String> transcribe(String wavPath, {bool trimSilence = true}) async => '';
   Future<void> primeMicrophone() async {}
+  void abort() {}
   static Future<void> trimStart(String path, {Duration cut = Duration.zero}) async {}
   Future<void> warmUp() async {}
   Future<void> releaseModel() async {}

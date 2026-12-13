@@ -58,7 +58,7 @@ class _VoiceSearchButtonState extends ConsumerState<VoiceSearchButton> with Sing
       VoiceSearchStatus.idle => Icon(Icons.mic_none, color: cs.primary),
     };
 
-    return IconButton(
+    final mic = IconButton(
       icon: icon,
       tooltip: voice.isTranscribing
           ? 'Recognising…'
@@ -66,6 +66,19 @@ class _VoiceSearchButtonState extends ConsumerState<VoiceSearchButton> with Sing
               ? 'Stop listening'
               : 'Voice search',
       onPressed: () => ref.read(voiceSearchProvider.notifier).toggle(),
+    );
+    if (!voice.isActive) return mic;
+    // ✕ while voice search is busy: cancel it right away, at any stage.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.close),
+          tooltip: 'Cancel voice search',
+          onPressed: () => ref.read(voiceSearchProvider.notifier).cancel(),
+        ),
+        mic,
+      ],
     );
   }
 }

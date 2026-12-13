@@ -1,0 +1,8 @@
+/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/.cxx/Release/4t2i1s65/arm64-v8a/CMakeFiles/whisper_core.dir
+/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/.cxx/Release/4t2i1s65/arm64-v8a/CMakeFiles/whisper_flutter.dir
+/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/.cxx/Release/4t2i1s65/arm64-v8a/CMakeFiles/whisper_core_dp.dir
+/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/.cxx/Release/4t2i1s65/arm64-v8a/CMakeFiles/whisper_flutter_dp.dir
+/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/.cxx/Release/4t2i1s65/arm64-v8a/CMakeFiles/whisper_core_i8mm.dir
+/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/.cxx/Release/4t2i1s65/arm64-v8a/CMakeFiles/whisper_flutter_i8mm.dir
+/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/.cxx/Release/4t2i1s65/arm64-v8a/CMakeFiles/edit_cache.dir
+/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/.cxx/Release/4t2i1s65/arm64-v8a/CMakeFiles/rebuild_cache.dir

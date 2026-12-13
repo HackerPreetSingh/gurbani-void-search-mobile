@@ -53,7 +53,10 @@ dependencies:
   wakelock_plus: ^1.2.8
   url_launcher: ^6.3.1
   speech_to_text: ^7.5.0
-  whisper_ggml: ^2.14.1
+  # Vendored + patched copy (no FFmpeg, faster Android builds, cancel):
+  # see packages/whisper_ggml/PATCHES.md
+  whisper_ggml:
+    path: packages/whisper_ggml
   record: ^7.2.0
   crypto: ^3.0.8
 

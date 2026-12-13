@@ -1,0 +1,105 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"jsonFile" : "directory-.-Release-f5ebdc15457944623624.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.10.0"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5
+					]
+				}
+			],
+			"name" : "Release",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "whisper_flutter_library",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "whisper_core::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-whisper_core-Release-5ff1996092001596c4c2.json",
+					"name" : "whisper_core",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "whisper_core_dp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-whisper_core_dp-Release-06f692049d64be0053cc.json",
+					"name" : "whisper_core_dp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "whisper_core_i8mm::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-whisper_core_i8mm-Release-763cc00f7e41d8e1ae9b.json",
+					"name" : "whisper_core_i8mm",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "whisper_flutter::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-whisper_flutter-Release-7f5e3d697cf7f45cd058.json",
+					"name" : "whisper_flutter",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "whisper_flutter_dp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-whisper_flutter_dp-Release-3fd31baf8c40ca25d01d.json",
+					"name" : "whisper_flutter_dp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "whisper_flutter_i8mm::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-whisper_flutter_i8mm-Release-222cb961fcef3da65021.json",
+					"name" : "whisper_flutter_i8mm",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/.cxx/Release/4t2i1s65/arm64-v8a",
+		"source" : "/Users/hempreetsingh/flutter-projects/gurbani_voice_search/packages/whisper_ggml/android/src/whisper"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}
