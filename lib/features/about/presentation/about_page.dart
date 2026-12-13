@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/database/database_download_notifier.dart';
 import '../../settings/presentation/display_settings_notifier.dart';
+import '../../../poc/whisper_poc_screen.dart'; // POC branch only
 
 class AboutPage extends ConsumerStatefulWidget {
   const AboutPage({super.key});
@@ -131,6 +132,16 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
+              // POC branch only: open the on-device Whisper test screen.
+              FilledButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const WhisperPocScreen()),
+                ),
+                icon: const Icon(Icons.science_outlined),
+                label: const Text('Whisper POC (test screen)'),
+              ),
+              const SizedBox(height: 12),
               // --- 1. TOP ACTION CONTROLS (Bold & Night Mode) ---
               Card(
                 color: tintedCard,

@@ -53,6 +53,7 @@ dependencies:
   wakelock_plus: ^1.2.8
   url_launcher: ^6.3.1
   speech_to_text: ^7.5.0
+  whisper_ggml: ^2.14.1
 
 dev_dependencies:
   flutter_test:
