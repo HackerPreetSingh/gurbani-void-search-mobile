@@ -10,8 +10,13 @@ import 'schema/production_schema.dart';
 import 'schema/tracker_schema.dart';
 
 class LocalDatabase {
-  LocalDatabase({required this.dbName, this._connection})
+  LocalDatabase({required this.dbName, this.createIfMissing = true, this._connection})
       : _connectionUser = _LocalDatabaseConnectionUser();
+
+  /// false for the downloaded databases (Shabad, Nitnem): opening one whose file
+  /// is missing throws [DatabaseNotFoundException] instead of silently creating
+  /// an empty file, which would make the app think the database is there.
+  final bool createIfMissing;
 // ... (rest of the class)
 
   final String dbName;
@@ -39,12 +44,13 @@ class LocalDatabase {
     _connection = null;
     if (!kIsWeb) {
       final path = await getDatabasePath();
-      final file = File(path);
-      if (await file.exists()) {
-        print('${AppConstants.logTag} [${DateTime.now()}] DB_RESET: Deleting file at $path');
-        await file.delete();
-      } else {
-        print('${AppConstants.logTag} [${DateTime.now()}] DB_RESET: No file found at $path to delete');
+      // The database plus SQLite's side files and any unfinished download.
+      for (final f in [path, '$path-wal', '$path-shm', '$path-journal', '$path.part']) {
+        final file = File(f);
+        if (await file.exists()) {
+          print('${AppConstants.logTag} [${DateTime.now()}] DB_RESET: Deleting file at $f');
+          await file.delete();
+        }
       }
     }
   }
@@ -112,6 +118,10 @@ class LocalDatabase {
       final path = p.join(_cachedPaths[dbName]!, dbName);
       final exists = File(path).existsSync();
       print('${AppConstants.logTag} [${DateTime.now()}] DB_INIT_INTERNAL: File exists check = $exists');
+      if (!exists && !createIfMissing) {
+        _initialization = null; // allow a later attempt once it is downloaded
+        throw const DatabaseNotFoundException();
+      }
     } else {
       print('${AppConstants.logTag} [${DateTime.now()}] DB_INIT_INTERNAL: Web platform detected, using drift indexedDB');
     }

@@ -1,3 +1,7 @@
+# Offline voice model (264 MB): hosted on GitHub Releases + Vercel by
+# tool/upload_db.sh, downloaded by the app. Never commit it to git.
+/assets/voice_model/
+
 # Miscellaneous
 *.class
 *.log

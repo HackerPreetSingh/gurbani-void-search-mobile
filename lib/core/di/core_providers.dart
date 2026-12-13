@@ -12,13 +12,13 @@ final dioProvider = Provider<Dio>((Ref ref) {
 });
 
 final shabadDatabaseProvider = Provider<LocalDatabase>((Ref ref) {
-  final database = LocalDatabase(dbName: AppConstants.shabadDbFile);
+  final database = LocalDatabase(dbName: AppConstants.shabadDbFile, createIfMissing: false);
   ref.onDispose(() => database.close());
   return database;
 });
 
 final nitnemDatabaseProvider = Provider<LocalDatabase>((Ref ref) {
-  final database = LocalDatabase(dbName: AppConstants.nitnemDbFile);
+  final database = LocalDatabase(dbName: AppConstants.nitnemDbFile, createIfMissing: false);
   ref.onDispose(() => database.close());
   return database;
 });

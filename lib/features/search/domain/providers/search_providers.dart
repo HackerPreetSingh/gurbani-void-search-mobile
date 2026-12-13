@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gurbani_voice_search/core/database/user_data_migration.dart';
 import 'package:gurbani_voice_search/core/di/core_providers.dart';
 import '../../data/local_search_data_source.dart';
 import '../../data/metadata_data_source.dart';
@@ -14,7 +15,12 @@ import '../services/vishram_service.dart';
 final localSearchDataSourceProvider = Provider<LocalSearchDataSource>((ref) {
   final shabadDb = ref.watch(shabadDatabaseProvider);
   final nitnemDb = ref.watch(nitnemDatabaseProvider);
-  return LocalSearchDataSource(shabadDb, nitnemDb);
+  return LocalSearchDataSource(
+    shabadDb,
+    nitnemDb,
+    ref.watch(userTrackerDatabaseProvider),
+    ref.watch(userDataReadyProvider.future),
+  );
 });
 
 final remoteSearchDataSourceProvider = Provider<RemoteSearchDataSource>((ref) {
@@ -22,6 +28,8 @@ final remoteSearchDataSourceProvider = Provider<RemoteSearchDataSource>((ref) {
 });
 
 final metadataDataSourceProvider = Provider<MetadataDataSource>((ref) {
+  // Rebuilt (fresh cache) when the database is downloaded or removed.
+  ref.watch(databaseStatusProvider);
   final database = ref.watch(localDatabaseProvider);
   return MetadataDataSource(database);
 });
@@ -41,6 +49,8 @@ final punjabiSearchRepositoryProvider = Provider<PunjabiSearchRepository>((ref) 
 });
 
 final voiceSearchRepositoryProvider = Provider<VoiceSearchRepository>((ref) {
+  // Rebuilt (re-checks the voice index) when the database is downloaded or removed.
+  ref.watch(databaseStatusProvider);
   return VoiceSearchRepository(
     ref.watch(shabadDatabaseProvider),
     ref.watch(metadataDataSourceProvider),

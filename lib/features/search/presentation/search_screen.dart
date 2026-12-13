@@ -8,6 +8,7 @@ import '../domain/models/gurbani_search_result.dart';
 import '../domain/providers/shabad_providers.dart';
 import 'search_view_model.dart';
 import 'providers/keyboard_providers.dart';
+import 'providers/voice_model_download_provider.dart';
 import 'providers/voice_search_provider.dart';
 import 'widgets/custom_keyboard.dart';
 import 'widgets/voice_search_button.dart';
@@ -43,6 +44,27 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.dispose();
   }
 
+  /// One-time offline voice model download, started from the mic message.
+  /// Progress is shown in About; the result is reported here.
+  Future<void> _downloadVoiceModel() async {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Downloading offline voice (264 MB)… You can keep using the app. Progress is in About.'),
+      ),
+    );
+    final ok = await ref.read(voiceModelDownloadProvider.notifier).download();
+    if (!mounted) return;
+    final note = ref.read(voiceModelDownloadProvider).message;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(ok ? 'Offline voice is ready. Tap the mic to search without internet.' : note ?? 'Download failed.'),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final dbStatus = ref.watch(databaseStatusProvider);
@@ -76,8 +98,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ..showSnackBar(
             SnackBar(
               content: Text(message),
-              duration: Duration(seconds: next.offerOfflineDownload ? 8 : 4),
-              action: next.offerOfflineDownload
+              duration: Duration(
+                seconds: next.offerOfflineDownload || next.offerVoiceModelDownload ? 8 : 4,
+              ),
+              action: next.offerVoiceModelDownload
+                  ? SnackBarAction(
+                      label: 'Download',
+                      onPressed: _downloadVoiceModel,
+                    )
+                  : next.offerOfflineDownload
                   ? SnackBarAction(
                       label: 'Download',
                       onPressed: () => ref

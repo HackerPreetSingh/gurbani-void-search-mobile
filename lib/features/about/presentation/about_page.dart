@@ -1,9 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/database/database_download_notifier.dart';
+import '../../search/data/whisper_speech_service.dart';
+import '../../search/presentation/providers/voice_model_download_provider.dart';
 import '../../settings/presentation/display_settings_notifier.dart';
+import '../../settings/presentation/voice_engine_notifier.dart';
 
 class AboutPage extends ConsumerStatefulWidget {
   const AboutPage({super.key});
@@ -176,6 +181,10 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                         ref.read(themeModeSettingsProvider.notifier).toggleThemeMode();
                       },
                     ),
+                    if (WhisperSpeechService.isSupportedPlatform) ...[
+                      const Divider(height: 1),
+                      _buildVoiceEngineTile(cs, isBold),
+                    ],
                   ],
                 ),
               ),
@@ -223,6 +232,30 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                   ),
                 ),
               ),
+              if (!kIsWeb) ...[
+                const SizedBox(height: 12),
+                Card(
+                  color: cardColor,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(color: cs.outlineVariant),
+                  ),
+                  child: ListTile(
+                    leading: Icon(Icons.delete_outline, color: cs.error, size: 28),
+                    title: Text(
+                      'Remove Downloaded Data',
+                      style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.bold : FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      'Frees space: deletes the Gurbani database and offline voice. '
+                      'Settings, history, Tracker and Prakarans are kept.',
+                      style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                    ),
+                    onTap: _confirmRemoveDownloadedData,
+                  ),
+                ),
+              ],
 
               const SizedBox(height: 32),
               const Divider(),
@@ -653,6 +686,133 @@ class _AboutPageState extends ConsumerState<AboutPage> {
         ),
       ),
     );
+  }
+
+  /// Offline (Whisper) vs online (Google / Apple) voice search.
+  Widget _buildVoiceEngineTile(ColorScheme cs, bool isBold) {
+    final engine = ref.watch(voiceEngineProvider).value;
+    final modelReady = ref.watch(whisperModelReadyProvider).value ?? false;
+    final isWhisper = engine == VoiceEngine.whisper;
+    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+    final onlineName = isAndroid ? 'Google' : 'Apple';
+    final status = !isWhisper
+        ? (isAndroid && modelReady
+            ? 'Off: using Google voice recognition. Without internet, offline voice search is used automatically.'
+            : 'Off: using $onlineName voice recognition (needs internet).')
+        : modelReady
+            ? 'Recognises your voice on this device. No internet needed.'
+            : 'Offline voice is not downloaded yet, so $onlineName voice recognition is used for now.';
+    return Column(
+      children: [
+        SwitchListTile(
+          secondary: Icon(isWhisper ? Icons.mic : Icons.mic_none, size: 28, color: cs.primary),
+          title: Text(
+            'Offline Voice Search',
+            style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+          ),
+          subtitle: Text(
+            status,
+            style: TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+          ),
+          value: isWhisper,
+          onChanged: engine == null
+              ? null
+              : (on) {
+                  ref.read(voiceEngineProvider.notifier).setEngine(on ? VoiceEngine.whisper : VoiceEngine.system);
+                  ref.invalidate(whisperModelReadyProvider);
+                },
+        ),
+        _buildVoiceModelRow(cs, modelReady),
+      ],
+    );
+  }
+
+  /// Download / pause / delete the offline voice model (264 MB, one time).
+  Widget _buildVoiceModelRow(ColorScheme cs, bool modelReady) {
+    final dl = ref.watch(voiceModelDownloadProvider);
+    final notifier = ref.read(voiceModelDownloadProvider.notifier);
+    const sizeMb = AppConstants.voiceModelBytes ~/ 1000000;
+    final small = TextStyle(fontSize: 13, color: cs.onSurfaceVariant);
+
+    // Text on its own full-width line, button below it: side by side, a long
+    // message squeezed into a narrow column (one character per line on phones).
+    Widget stacked(String text, Widget button, {Widget? extra}) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(text, style: small),
+            if (extra != null) ...[const SizedBox(height: 6), extra],
+            Align(alignment: Alignment.centerRight, child: button),
+          ],
+        );
+
+    final Widget body;
+    if (dl.isDownloading) {
+      final done = dl.received ~/ 1000000;
+      body = stacked(
+        'Downloading offline voice… ${(dl.progress * 100).round()}%  ($done / $sizeMb MB)',
+        TextButton(onPressed: notifier.cancel, child: const Text('Pause')),
+        extra: LinearProgressIndicator(value: dl.progress),
+      );
+    } else if (modelReady) {
+      body = stacked(
+        'Offline voice downloaded ($sizeMb MB).',
+        TextButton(onPressed: () => _confirmDeleteVoiceModel(notifier), child: const Text('Delete')),
+      );
+    } else {
+      body = stacked(
+        dl.message ?? 'Offline voice is not downloaded. One-time download, needs internet.',
+        FilledButton.tonal(
+          onPressed: notifier.download,
+          child: Text(dl.message != null && dl.status != VoiceModelDownloadStatus.failed
+              ? 'Continue'
+              : 'Download ($sizeMb MB)'),
+        ),
+      );
+    }
+    return Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: body);
+  }
+
+  /// Deletes both downloaded databases and the offline voice model (frees ~550 MB).
+  Future<void> _confirmRemoveDownloadedData() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Remove downloaded data?'),
+        content: const Text(
+          'This deletes the offline Gurbani database and the offline voice (about 550 MB).\n\n'
+          'Your settings, search history, Tracker and Prakarans are kept.\n\n'
+          'To use the app again, download the database again (needs internet).',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Remove')),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(voiceModelDownloadProvider.notifier).deleteModel();
+    await ref.read(databaseDownloadProvider.notifier).removeDownloadedDatabases();
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Downloaded data removed. Download the database again to use the app.')),
+    );
+  }
+
+  Future<void> _confirmDeleteVoiceModel(VoiceModelDownloadNotifier notifier) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete offline voice?'),
+        content: const Text(
+          'This frees about 264 MB. Voice search will use online recognition until you download it again.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (yes == true) await notifier.deleteModel();
   }
 }
 

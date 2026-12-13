@@ -11,20 +11,45 @@ abstract final class AppConstants {
   @Deprecated('Use shabadDbFile or nitnemDbFile')
   static const String dbFileName = shabadDbFile;
   
-  /// Select the hosting provider for the database file: 'vercel' or 'github'
-  static const String downloadProvider = 'vercel';
-  // static const String downloadProvider = 'github';
+  // --- DOWNLOAD HOSTS ---
+  //
+  // Every downloadable file (both databases, the offline voice model) is hosted
+  // twice, kept in sync by tool/upload_db.sh. The app tries the first URL of
+  // each list and falls back to the next if it fails.
+  // The constants below are also read by tool/upload_db (do not rename them).
+
+  /// true = GitHub Releases first, Vercel as backup. false = Vercel first.
+  static const bool githubFirst = true;
+
+  /// GitHub release that holds the files (public repo, release tag `offline-data`).
+  static const String _githubReleaseBase =
+      'https://github.com/HackerPreetSingh/gurbani-void-search-mobile/releases/download/offline-data';
 
   static const String _vercelShabadUrl = 'https://9adxmnfutozpuzyq.public.blob.vercel-storage.com/shabads_offline.sqlite';
   static const String _vercelNitnemUrl = 'https://9adxmnfutozpuzyq.public.blob.vercel-storage.com/nitnem_offline.sqlite';
-  static const String _githubShabadUrl = 'https://github.com/HackerPreetSingh/gurbani-void-search-mobile/raw/main/assets/database/shabads_offline.sqlite';
-  static const String _githubNitnemUrl = 'https://github.com/HackerPreetSingh/gurbani-void-search-mobile/raw/main/assets/database/nitnem_offline.sqlite';
+  static const String _vercelVoiceModelUrl =
+      'https://9adxmnfutozpuzyq.public.blob.vercel-storage.com/ggml-surt-small-v3-q8_0.bin';
 
-  /// URLs for the production SQLite databases.
-  static const String shabadDownloadUrl = downloadProvider == 'vercel' ? _vercelShabadUrl : _githubShabadUrl;
-  static const String nitnemDownloadUrl = downloadProvider == 'vercel' ? _vercelNitnemUrl : _githubNitnemUrl;
+  static List<String> _hosts(String github, String vercel) => githubFirst ? [github, vercel] : [vercel, github];
 
-  static const String databaseDownloadUrl = shabadDownloadUrl;
+  /// Download URLs, in the order they are tried.
+  static final List<String> shabadDownloadUrls = _hosts('$_githubReleaseBase/$shabadDbFile', _vercelShabadUrl);
+  static final List<String> nitnemDownloadUrls = _hosts('$_githubReleaseBase/$nitnemDbFile', _vercelNitnemUrl);
+  static final List<String> voiceModelDownloadUrls =
+      _hosts('$_githubReleaseBase/$voiceModelFile', _vercelVoiceModelUrl);
+
+  /// Kept for the legacy corpus importer.
+  static const String databaseDownloadUrl = _vercelShabadUrl;
+
+  // --- OFFLINE VOICE MODEL ---
+
+  /// surt-small-v3 (Whisper small fine-tuned on Gurbani, Apache-2.0), ggml q8_0.
+  static const String voiceModelFile = 'ggml-surt-small-v3-q8_0.bin';
+
+  /// Exact size and SHA-256 of [voiceModelFile]: a download that doesn't match is
+  /// discarded. tool/upload_db refuses to upload a model that differs from these.
+  static const int voiceModelBytes = 264464624;
+  static const String voiceModelSha256 = '31146b926c69c2ae1b70e68b3dd778c24418cf623f77dc845cf2129936884780';
 
   // --- API CONSTANTS ---
 
@@ -39,6 +64,18 @@ abstract final class AppConstants {
   /// The initials path is also used automatically when the downloaded database
   /// has no voice index yet.
   static const bool useFuzzyVoiceSearch = true;
+
+  /// Default voice engine for users who never touched the About switch.
+  /// true = offline Whisper, false = the platform recognizer (the behaviour
+  /// before Whisper). Users can always switch in About; without the Whisper
+  /// model on the device the platform recognizer is used anyway.
+  ///
+  /// iOS/macOS: Whisper (Apple has no Punjabi; Hindi -> Gurmukhi makes many mistakes).
+  static const bool defaultToWhisperVoiceApple = true;
+
+  /// Android: Google Punjabi (fast, very accurate) while online. With no internet,
+  /// Whisper is used automatically if its model is on the phone.
+  static const bool defaultToWhisperVoiceAndroid = false;
 
   // --- LOGGING CONSTANTS ---
   

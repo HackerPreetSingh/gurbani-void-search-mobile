@@ -4,9 +4,16 @@ import '../domain/models/gurbani_search_result.dart';
 import '../domain/models/shabad_navigation.dart';
 
 class LocalSearchDataSource {
-  LocalSearchDataSource(this._database, this._nitnemDatabase);
+  LocalSearchDataSource(this._database, this._nitnemDatabase, this._userDatabase, this._userDataReady);
   final LocalDatabase _database;
   final LocalDatabase _nitnemDatabase;
+
+  /// user_tracker.sqlite: search history lives here, not in the downloadable
+  /// Shabad database, so a database update never erases it.
+  final LocalDatabase _userDatabase;
+
+  /// Completes once old history was moved to [_userDatabase] (UserDataMigration).
+  final Future<void> _userDataReady;
 
   Future<GurbaniCorpusSummary?> activeCorpus() async {
     try {
@@ -136,7 +143,8 @@ class LocalSearchDataSource {
   Future<void> addToHistory(GurbaniSearchResult result, String query) async {
     final sId = int.tryParse(result.shabadId ?? '');
     if (sId == null) return;
-    await _database.transaction((executor) async {
+    await _userDataReady;
+    await _userDatabase.transaction((executor) async {
       await executor.runCustom(
         'INSERT OR REPLACE INTO search_history (shabad_id, query, gurmukhi, source_name, raag_name, writer_name, ang, viewed_at_utc, verse_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [
@@ -155,13 +163,15 @@ class LocalSearchDataSource {
   }
 
   Future<List<Map<String, dynamic>>> getHistory() async {
-    return await _database.read((executor) => executor.runSelect('''
+    await _userDataReady;
+    return await _userDatabase.read((executor) => executor.runSelect('''
       SELECT * FROM search_history ORDER BY viewed_at_utc DESC
     ''', []));
   }
 
   Future<void> clearHistory() async {
-    await _database.transaction((executor) async {
+    await _userDataReady;
+    await _userDatabase.transaction((executor) async {
       await executor.runCustom('DELETE FROM search_history');
     });
   }
