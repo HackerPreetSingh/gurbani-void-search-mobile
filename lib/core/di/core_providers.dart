@@ -65,10 +65,6 @@ final databaseStatusProvider = FutureProvider<DatabaseStatus>((Ref ref) async {
   return DatabaseStatus(initializedAtUtc: DateTime.now().toUtc(), isAvailable: true);
 });
 
-final databaseExistsProvider = FutureProvider<bool>((Ref ref) {
-  return ref.watch(localDatabaseProvider).databaseFileExists();
-});
-
 final appRouterProvider = Provider<GoRouter>((Ref ref) {
   final router = createAppRouter(ref);
   ref.onDispose(router.dispose);

@@ -9,7 +9,6 @@ import '../../data/search_result_mapper.dart';
 import '../../data/sqlite_punjabi_search_repository.dart';
 import '../../data/voice_search_repository.dart';
 import '../repositories/punjabi_search_repository.dart';
-import '../services/production_ingestor.dart';
 import '../services/vishram_service.dart';
 
 final localSearchDataSourceProvider = Provider<LocalSearchDataSource>((ref) {
@@ -60,13 +59,4 @@ final voiceSearchRepositoryProvider = Provider<VoiceSearchRepository>((ref) {
 
 final vishramServiceProvider = Provider<VishramService>((ref) {
   return VishramService();
-});
-
-final activeCorpusProvider = FutureProvider((Ref ref) {
-  return ref.watch(punjabiSearchRepositoryProvider).activeCorpus();
-});
-
-final productionIngestorProvider = Provider((Ref ref) {
-  final database = ref.watch(localDatabaseProvider);
-  return ProductionIngestor(database);
 });

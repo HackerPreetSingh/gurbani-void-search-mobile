@@ -23,7 +23,6 @@ class VoiceSearchState {
     this.status = VoiceSearchStatus.idle,
     this.transcript = '',
     this.message,
-    this.offerOfflineDownload = false,
     this.offerVoiceModelDownload = false,
   });
 
@@ -35,9 +34,6 @@ class VoiceSearchState {
   /// One-shot user-facing hint/error. Reset to null when a new session starts.
   final String? message;
 
-  /// Show a "Download" action with [message] (Punjabi offline speech model, Android).
-  final bool offerOfflineDownload;
-
   /// Show a "Download" action with [message] for the offline (Whisper) voice model.
   final bool offerVoiceModelDownload;
 
@@ -45,19 +41,17 @@ class VoiceSearchState {
   bool get isListening => status == VoiceSearchStatus.listening;
   bool get isTranscribing => status == VoiceSearchStatus.transcribing;
 
-  /// The offer flags are not carried over: they only apply to the message they are set with.
+  /// The offer flag is not carried over: it only applies to the message it is set with.
   VoiceSearchState copyWith({
     VoiceSearchStatus? status,
     String? transcript,
     String? message,
-    bool offerOfflineDownload = false,
     bool offerVoiceModelDownload = false,
   }) {
     return VoiceSearchState(
       status: status ?? this.status,
       transcript: transcript ?? this.transcript,
       message: message ?? this.message,
-      offerOfflineDownload: offerOfflineDownload,
       offerVoiceModelDownload: offerVoiceModelDownload,
     );
   }
@@ -85,10 +79,8 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
   List<LocaleName>? _locales;
   bool _isPunjabiSession = true;
   bool _searchedThisSession = false;
+  /// Android only: "is there internet?" (Google's recognizer needs it).
   final OfflineSpeechService _offline = OfflineSpeechService();
-  bool _offlineTipShown = false;
-  bool _onDeviceSession = false;
-  static const _punjabiTag = 'pa-IN';
 
   // --- Whisper session state ---
   bool _whisperSession = false;
@@ -132,13 +124,6 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
     Future.microtask(() async {
       if (await _shouldUseWhisper()) await _whisper.warmUp();
     });
-    if (kDebugMode && _offline.isSupportedPlatform) {
-      // Debug builds: log what Google reports about offline Punjabi once at start.
-      Future.microtask(() async {
-        await _offline.isOnline();
-        await _offline.status(_punjabiTag);
-      });
-    }
     return const VoiceSearchState();
   }
 
@@ -211,24 +196,15 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
     // mode, which suits a recited sentence better than short search terms.
     final appleHindi = _isApple && (localeId ?? '').toLowerCase().startsWith('hi');
 
-    // Android, no internet: use Google's on-device Punjabi model if it is installed.
-    var onDevice = false;
-    if (_offline.isSupportedPlatform && _isPunjabiSession && await _offline.isOnline() == false) {
-      final st = await _offline.status(_punjabiTag);
-      // installed == null: Android 12 can't report languages -> just try on-device.
-      if (st.installed == true || (st.installed == null && st.onDeviceAvailable)) {
-        onDevice = true;
-      } else {
-        state = VoiceSearchState(
-          message: st.pending == true
-              ? 'Punjabi offline speech is still downloading. Please try again in a few minutes.'
-              : st.supported == true
-                  ? 'You are offline. Download Punjabi offline speech (once, with internet) to use voice search without internet.'
-                  : "Offline voice search isn't available for Punjabi on this phone. Please connect to the internet.",
-          offerOfflineDownload: st.supported == true && st.pending != true,
-        );
-        return;
-      }
+    // Android, no internet: Google's recognizer has no offline Punjabi. Offline
+    // voice search is Whisper, which would have been used above if its model
+    // were on the phone, so point the user to it.
+    if (_offline.isSupportedPlatform && await _offline.isOnline() == false) {
+      state = const VoiceSearchState(
+        message: 'You are offline. To search by voice without internet, download Offline Voice once '
+            '(About → Offline Voice Search → Download, needs internet).',
+      );
+      return;
     }
 
     // Give the results list the full screen while the user is speaking.
@@ -244,7 +220,6 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
           listenMode: appleHindi ? ListenMode.dictation : ListenMode.search,
           contextualPhrases: appleHindi ? VoiceHints.hindiGurbani : null,
           partialResults: true,
-          onDevice: _onDeviceSession = onDevice,
           cancelOnError: true,
           listenFor: const Duration(seconds: 30),
           pauseFor: const Duration(seconds: 3),
@@ -315,7 +290,6 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       }
     });
     ref.read(searchQueryProvider.notifier).setQuery(text);
-    if (!_whisperSession) _maybeSuggestOfflineDownload();
   }
 
   // ------------------------------------------------------------------ Whisper
@@ -451,49 +425,12 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
   }
 
 
-  /// Once per app launch, while online: suggest downloading the offline Punjabi
-  /// model if the phone supports it but it isn't installed yet.
-  Future<void> _maybeSuggestOfflineDownload() async {
-    if (_offlineTipShown || !_offline.isSupportedPlatform || !_isPunjabiSession) return;
-    _offlineTipShown = true;
-    if (await _offline.isOnline() != true) return;
-    final st = await _offline.status(_punjabiTag);
-    if (st.supported == true && st.installed == false && st.pending != true) {
-      state = state.copyWith(
-        message: 'Tip: download Punjabi offline speech so voice search also works without internet.',
-        offerOfflineDownload: true,
-      );
-    }
-  }
-
-  /// Triggered from the "Download" action next to the message.
-  Future<void> downloadOfflinePunjabi() async {
-    final started = await _offline.download(_punjabiTag);
-    state = state.copyWith(
-      message: started
-          ? 'Downloading Punjabi offline speech in the background. Voice search will work offline once it finishes.'
-          : 'Could not start the download. You can add Punjabi under Settings → Google voice typing → Offline speech recognition.',
-    );
-  }
-
   void _onError(SpeechRecognitionError error) {
     if (!error.permanent) return;
     final heardSomething = state.transcript.isNotEmpty;
-    final languageMissing =
-        error.errorMsg == 'error_language_not_supported' || error.errorMsg == 'error_language_unavailable';
-    // Offline Android session and Google has no Punjabi model on the phone yet:
-    // offer the in-app download instead of the generic message.
-    final offerDownload = languageMissing && _isPunjabiSession && _offline.isSupportedPlatform;
     state = VoiceSearchState(
       transcript: state.transcript,
-      message: heardSomething
-          ? null
-          : offerDownload
-              ? (_onDeviceSession
-                  ? 'Punjabi offline speech is not downloaded on this phone yet. Tap Download (needs internet once).'
-                  : 'Punjabi speech is not available right now. Tap Download to get the Punjabi speech model.')
-              : _messageFor(error.errorMsg),
-      offerOfflineDownload: offerDownload && !heardSomething,
+      message: heardSomething ? null : _messageFor(error.errorMsg),
     );
   }
 
@@ -511,7 +448,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       case 'error_network_timeout':
       case 'error_server':
       case 'error_server_disconnected':
-        return 'Offline speech pack not installed. Download it in device speech settings or connect to the internet.';
+        return 'Voice search needs internet. Connect to the internet, or download Offline Voice in About.';
       case 'error_permission':
       case 'error_insufficient_permissions':
         return 'Microphone permission is required for voice search. Please allow it in Settings.';

@@ -98,20 +98,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ..showSnackBar(
             SnackBar(
               content: Text(message),
-              duration: Duration(
-                seconds: next.offerOfflineDownload || next.offerVoiceModelDownload ? 8 : 4,
-              ),
+              duration: Duration(seconds: next.offerVoiceModelDownload ? 8 : 4),
               action: next.offerVoiceModelDownload
                   ? SnackBarAction(
                       label: 'Download',
                       onPressed: _downloadVoiceModel,
-                    )
-                  : next.offerOfflineDownload
-                  ? SnackBarAction(
-                      label: 'Download',
-                      onPressed: () => ref
-                          .read(voiceSearchProvider.notifier)
-                          .downloadOfflinePunjabi(),
                     )
                   : null,
             ),

@@ -154,29 +154,6 @@ class LocalDatabase {
     
     return DatabaseStatus(initializedAtUtc: DateTime.now().toUtc());
   }
-
-  Future<bool> isDatabaseEmpty() async {
-    print('${AppConstants.logTag} [${DateTime.now()}] DB_QUERY: Checking if database is empty...');
-    try {
-      final result = await read((executor) => executor.runSelect('SELECT 1 FROM verses LIMIT 1', []));
-      final isEmpty = result.isEmpty;
-      print('${AppConstants.logTag} [${DateTime.now()}] DB_QUERY: Database empty check result = $isEmpty');
-      return isEmpty;
-    } catch (e) {
-      print('${AppConstants.logTag} [${DateTime.now()}] DB_QUERY: Error during empty check (returning true): $e');
-      return true;
-    }
-  }
-
-  static void prefetchDocsPath() {
-    if (kIsWeb) return;
-    print('${AppConstants.logTag} Prefetching documents path...');
-    getApplicationDocumentsDirectory().then((dir) {
-      // Logic for prefetching paths if needed
-    }).catchError((e) {
-      print('${AppConstants.logTag} Failed to prefetch path: $e');
-    });
-  }
 }
 
 class _LocalDatabaseConnectionUser extends QueryExecutorUser {
@@ -208,10 +185,6 @@ class DatabaseStatus {
   const DatabaseStatus({required this.initializedAtUtc, this.isAvailable = true});
   final DateTime initializedAtUtc;
   final bool isAvailable;
-}
-
-class DatabaseIntegrityException implements Exception {
-  const DatabaseIntegrityException();
 }
 
 class DatabaseNotFoundException implements Exception {
