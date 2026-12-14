@@ -30,6 +30,7 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
     PunjabiSearchQuery query, {
     int limit = 500,
     CancelToken? cancelToken,
+    String? sourceId,
   }) async {
     (Object, StackTrace)? localError;
     try {
@@ -72,6 +73,7 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
             condition: 'initials_pa GLOB ?',
             parameters: ['$paQuery*'],
             limit: limit,
+            sourceId: sourceId,
           );
           addRows(prefixRows);
 
@@ -80,6 +82,7 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
             condition: 'initials_pa LIKE ?',
             parameters: ['%$paQuery%'],
             limit: limit,
+            sourceId: sourceId,
           );
           addRows(substringRows);
         }
@@ -102,6 +105,7 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
             condition: '($prefixConditions)',
             parameters: prefixParams,
             limit: limit,
+            sourceId: sourceId,
           );
           addRows(prefixRows);
 
@@ -112,6 +116,7 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
             condition: '($subConditions)',
             parameters: subParams,
             limit: limit,
+            sourceId: sourceId,
           );
           addRows(subRows);
         }
@@ -124,6 +129,7 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
           condition: queryObj['condition'],
           parameters: queryObj['parameters'],
           limit: limit,
+            sourceId: sourceId,
         );
         addRows(opRows);
       } else {
@@ -138,6 +144,7 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
           condition: bindiQuery['condition'],
           parameters: bindiQuery['parameters'],
           limit: limit,
+            sourceId: sourceId,
           orderBy: orderBy,
         );
         addRows(bindiRows);

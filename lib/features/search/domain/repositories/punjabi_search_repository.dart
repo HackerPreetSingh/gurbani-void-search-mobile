@@ -9,6 +9,8 @@ abstract interface class PunjabiSearchRepository {
     PunjabiSearchQuery query, {
     int limit = 500,
     CancelToken? cancelToken,
+    /// Only this source ('G', 'D', 'B', 'S'); null = all.
+    String? sourceId,
   });
 
   Future<List<GurbaniSearchResult>> getLocalShabad(

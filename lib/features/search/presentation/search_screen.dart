@@ -132,6 +132,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               tooltip: 'My Prakarans',
             ),
             actions: [
+              _buildSourceMenu(context),
               Builder(
                 builder: (context) => IconButton(
                   icon: const Icon(Icons.keyboard_outlined),
@@ -161,6 +162,39 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// Sources that can be searched on their own (ids in the database).
+  static const _sources = {
+    'G': 'Sri Guru Granth Sahib Ji',
+    'D': 'Dasam Bani',
+    'B': 'Bhai Gurdas Ji Vaaran',
+    'S': 'Bhai Gurdas Singh Ji Vaaran',
+  };
+
+  /// Source dropdown: All (default) or one source. Highlighted when filtering.
+  Widget _buildSourceMenu(BuildContext context) {
+    final selected = ref.watch(searchSourceProvider);
+    final cs = Theme.of(context).colorScheme;
+    return PopupMenuButton<String>(
+      tooltip: 'Search in: ${_sources[selected] ?? 'All sources'}',
+      icon: Icon(
+        selected == null ? Icons.filter_list : Icons.filter_alt,
+        color: selected == null ? null : cs.secondary,
+      ),
+      onSelected: (id) {
+        ref.read(searchSourceProvider.notifier).set(id.isEmpty ? null : id);
+        ref.read(searchViewModelProvider.notifier).refresh();
+      },
+      itemBuilder: (context) => [
+        for (final e in {'': 'All sources', ..._sources}.entries)
+          CheckedPopupMenuItem<String>(
+            value: e.key,
+            checked: (selected ?? '') == e.key,
+            child: Text(e.value),
+          ),
+      ],
     );
   }
 

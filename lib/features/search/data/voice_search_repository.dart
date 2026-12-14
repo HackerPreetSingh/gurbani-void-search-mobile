@@ -47,13 +47,16 @@ class VoiceSearchRepository {
   Future<List<GurbaniSearchResult>> search(
     String transcript, {
     List<String> alternates = const [],
-    int limit = 20,
+    // Lines repeated across a Bani (e.g. Jaap Sahib's "ਨਮਸਤੰ …") could fill a
+    // small list; 100 still loads in a few ms.
+    int limit = 100,
+    String? sourceId,
   }) async {
     final sw = Stopwatch()..start();
     final best = <int, double>{};
     var candidateTotal = 0;
     for (final guess in [transcript, ...alternates]) {
-      final scored = await _scoreGuess(guess);
+      final scored = await _scoreGuess(guess, sourceId);
       candidateTotal += scored.length;
       scored.forEach((id, score) {
         final prev = best[id];
@@ -80,7 +83,7 @@ class VoiceSearchRepository {
   }
 
   /// Stage 1 (shared 3-letter chunks) + stage 2 (fuzzy ranking) for one guess.
-  Future<Map<int, double>> _scoreGuess(String guess) async {
+  Future<Map<int, double>> _scoreGuess(String guess, String? sourceId) async {
     final qWords = VoiceText.foldWords(guess);
     if (qWords.isEmpty) return const {};
     final qKey = qWords.join(' ');
@@ -95,8 +98,9 @@ class VoiceSearchRepository {
     if (candidates.isEmpty) return const {};
 
     final keyRows = await _db.read((e) => e.runSelect(
-          'SELECT id, voice_key FROM verses WHERE id IN (${_marks(candidates.length)})',
-          candidates,
+          'SELECT id, voice_key FROM verses WHERE id IN (${_marks(candidates.length)})'
+          '${sourceId != null ? ' AND source_id = ?' : ''}',
+          [...candidates, ?sourceId],
         ));
     return {
       for (final r in keyRows)

@@ -24,7 +24,14 @@ class LocalSearchDataSource {
     required List<dynamic> parameters,
     int limit = 500,
     String? orderBy,
+    String? sourceId,
   }) async {
+    // Search screen's source dropdown: one source only (Nitnem lines are
+    // source 'Bani', so the Nitnem database then returns nothing).
+    if (sourceId != null) {
+      condition = '($condition) AND source_id = ?';
+      parameters = [...parameters, sourceId];
+    }
     // [AI_GUARD:PERMANENT_LOG] Deep logging for search query execution (Multi-DB).
     final startTime = DateTime.now();
     try {
