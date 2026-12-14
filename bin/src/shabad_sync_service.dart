@@ -23,7 +23,8 @@ class ShabadSyncService {
     print('${AppConstants.logTag} [${DateTime.now()}] [shabad_sync_service.dart] SYNC_SOURCE_START: $sName [$sId]');
     
     // Use precise book lengths to avoid thousands of wasted 404 requests
-    const sourceMaxAngs = {'G': 1430, 'D': 1428, 'B': 40, 'S': 1, 'N': 100, 'R': 50};
+    // S (Bhai Gurdas Singh Ji Vaaran) has 28 pages in BaniDB (was 1: 27 missed).
+    const sourceMaxAngs = {'G': 1430, 'D': 1428, 'B': 40, 'S': 28, 'N': 100, 'R': 50};
     final int maxAng = sourceMaxAngs[sId] ?? 5000;
     
     int currentAng = 1;
@@ -151,8 +152,21 @@ class ShabadSyncService {
     final transEn = enBdb ?? enMs;
     final transPa = paSs ?? paFt ?? paMs;
 
+    // BaniDB sends three vishram sets. An EMPTY list still counts as present,
+    // so `a ?? b` never fell back and ~6,400 SGGS lines lost their vishrams.
+    // Take the first set that actually has pauses (igurbani first, as before).
     final visData = v['visraam'] ?? v['Visraam'] ?? {};
-    final vis = jsonEncode(visData is Map ? (visData['igurbani'] ?? visData['sttm2'] ?? visData['sttm'] ?? []) : []);
+    var visList = const [];
+    if (visData is Map) {
+      for (final key in const ['igurbani', 'sttm', 'sttm2']) {
+        final list = visData[key];
+        if (list is List && list.isNotEmpty) {
+          visList = list;
+          break;
+        }
+      }
+    }
+    final vis = jsonEncode(visList);
 
     final rId = _toInt(v['raag']?['raagId'] ?? v['RaagID'] ?? info?['raag']?['raagId']);
     final wId = _toInt(v['writer']?['writerId'] ?? v['WriterID'] ?? info?['writer']?['writerId']);
