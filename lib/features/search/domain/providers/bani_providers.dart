@@ -4,6 +4,7 @@ import '../../../../core/di/core_providers.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../models/bani.dart';
 import 'search_providers.dart';
+import '../../../settings/data/sources/settings_data_source.dart';
 
 final banisListProvider = AsyncNotifierProvider<BanisNotifier, List<Bani>>(() {
   return BanisNotifier();
@@ -47,7 +48,7 @@ class BanisNotifier extends AsyncNotifier<List<Bani>> {
     }
 
     final db = ref.watch(nitnemDatabaseProvider);
-    final rows = await db.read((executor) => executor.runSelect('SELECT * FROM banis ORDER BY user_order ASC, id ASC', []));
+    final rows = await db.read((executor) => executor.runSelect('SELECT * FROM banis ORDER BY id ASC', []));
     print('${AppConstants.logTag} [${DateTime.now()}] PROVIDER_RESULT: Found ${rows.length} banis in Nitnem database');
     
     final dbBanis = rows.map((r) => Bani.fromMap(r)).toList();
@@ -62,17 +63,19 @@ class BanisNotifier extends AsyncNotifier<List<Bani>> {
       ));
     }
 
+    // The user's own order (dragged in the list, kept in user_tracker.sqlite so
+    // a database update never resets it) comes first; Banis it doesn't know yet
+    // follow in the default liturgical order, then by id.
+    final saved = await ref.read(settingsDataSourceProvider).getBaniOrder() ?? const <int>[];
     final defaultOrder = AppConstants.defaultBaniOrder;
-    dbBanis.sort((a, b) {
-      final indexA = defaultOrder.indexOf(a.id);
-      final indexB = defaultOrder.indexOf(b.id);
-      
-      if (indexA != -1 && indexB != -1) return indexA.compareTo(indexB);
-      if (indexA != -1) return -1;
-      if (indexB != -1) return 1;
-      return a.id.compareTo(b.id);
-    });
+    int rank(int id) {
+      final s = saved.indexOf(id);
+      if (s != -1) return s;
+      final d = defaultOrder.indexOf(id);
+      return d != -1 ? 100000 + d : 200000 + id;
+    }
 
+    dbBanis.sort((a, b) => rank(a.id).compareTo(rank(b.id)));
     return dbBanis;
   }
 
@@ -95,18 +98,10 @@ class BanisNotifier extends AsyncNotifier<List<Bani>> {
     // [AI_GUARD:PERMANENT_LOG] Optimistically update UI
     state = AsyncData(updatedList);
 
-    // Save to Nitnem DB
-    final db = ref.read(nitnemDatabaseProvider);
+    // Saved with the user's settings, not in the downloadable Nitnem database.
     try {
-      await db.transaction((executor) async {
-        for (int i = 0; i < updatedList.length; i++) {
-          await executor.runCustom(
-            'UPDATE banis SET user_order = ? WHERE id = ?',
-            [i, updatedList[i].id],
-          );
-        }
-      });
-      print('${AppConstants.logTag} [${DateTime.now()}] BANI_REORDER_SUCCESS: New order saved to Nitnem DB');
+      await ref.read(settingsDataSourceProvider).saveBaniOrder([for (final b in updatedList) b.id]);
+      print('${AppConstants.logTag} [${DateTime.now()}] BANI_REORDER_SUCCESS: New order saved');
     } catch (e) {
       print('${AppConstants.logTag} [${DateTime.now()}] BANI_REORDER_ERROR: $e');
       // [AI_GUARD:PERMANENT_LOG] Rollback UI on error

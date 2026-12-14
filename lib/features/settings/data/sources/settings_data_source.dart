@@ -15,6 +15,7 @@ class SettingsDataSource {
   static const themeModeKey = 'app_theme_mode';
   static const sukhmaniAshtapadiKey = 'sukhmani_ashtapadi_index';
   static const voiceEngineKey = 'voice_engine';
+  static const baniOrderKey = 'bani_order';
 
   SettingsDataSource(this._database, this._ready);
 
@@ -70,6 +71,19 @@ class SettingsDataSource {
   Future<int> getSukhmaniAshtapadiIndex() async => int.tryParse(await _get(sukhmaniAshtapadiKey) ?? '') ?? 0;
 
   Future<void> saveSukhmaniAshtapadiIndex(int index) => _set(sukhmaniAshtapadiKey, index.toString());
+
+  /// Nitnem list order chosen by dragging (Bani ids), or null if never changed.
+  Future<List<int>?> getBaniOrder() async {
+    final value = await _get(baniOrderKey);
+    if (value == null) return null;
+    try {
+      return [for (final id in jsonDecode(value) as List) (id as num).toInt()];
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveBaniOrder(List<int> ids) => _set(baniOrderKey, jsonEncode(ids));
 }
 
 /// Settings live in user_tracker.sqlite (with Tracker and Prakarans), not in

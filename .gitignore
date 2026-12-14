@@ -2,6 +2,9 @@
 # tool/upload_db.sh, downloaded by the app. Never commit it to git.
 /assets/voice_model/
 
+# Native (CMake) build cache of the vendored whisper_ggml plugin.
+.cxx/
+
 # Miscellaneous
 *.class
 *.log
