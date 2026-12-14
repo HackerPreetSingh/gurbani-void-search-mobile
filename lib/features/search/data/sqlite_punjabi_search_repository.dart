@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import '../domain/models/gurbani_corpus.dart';
+import 'package:flutter/foundation.dart';
 import '../domain/models/gurbani_search_result.dart';
 import '../domain/models/punjabi_search_query.dart';
 import '../domain/models/shabad_navigation.dart';
@@ -26,22 +26,12 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
   final SearchResultMapper _mapper;
 
   @override
-  Future<GurbaniCorpusSummary?> activeCorpus() => _localDataSource.activeCorpus();
-
-  @override
-  Future<CorpusImportReport> replaceCorpus({
-    required GurbaniCorpusManifest manifest,
-    required Iterable<GurbaniLineDraft> lines,
-  }) {
-    throw UnimplementedError();
-  }
-
-  @override
   Future<PunjabiSearchResponse> search(
     PunjabiSearchQuery query, {
     int limit = 500,
     CancelToken? cancelToken,
   }) async {
+    (Object, StackTrace)? localError;
     try {
       await _metadataDataSource.ensureMetadataCached();
       
@@ -76,10 +66,11 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
       if (isPunjabiQuery) {
         final paQuery = GurmukhiProcessor.extractPunjabiInitials(query.raw);
         if (paQuery.isNotEmpty) {
-          // Prefix matches on initials_pa (TOP PRIORITY)
+          // Prefix matches on initials_pa (TOP PRIORITY). GLOB, not LIKE: SQLite
+          // can only use the column's index for a GLOB prefix (~300x faster).
           final prefixRows = await _localDataSource.search(
-            condition: 'initials_pa LIKE ?',
-            parameters: ['$paQuery%'],
+            condition: 'initials_pa GLOB ?',
+            parameters: ['$paQuery*'],
             limit: limit,
           );
           addRows(prefixRows);
@@ -96,12 +87,17 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
 
       // 2. Primary English Phonetic Prefix & Substring Search (for Roman/English Queries)
       if (!isPunjabiQuery) {
-        final variations = GurmukhiProcessor.generatePhoneticVariations(raw);
+        // initials_en is stored in lowercase, so upper-case spelling variants
+        // (s/S, k/K, ...) are duplicates: LIKE already ignored case.
+        final variations = {
+          for (final v in GurmukhiProcessor.generatePhoneticVariations(raw)) v.toLowerCase(),
+        }.toList();
 
         if (variations.isNotEmpty) {
-          // A. Combined Prefix Query for ALL Variations (1 Single Query, ~15ms)
-          final prefixConditions = variations.map((_) => 'initials_en LIKE ?').join(' OR ');
-          final prefixParams = variations.map((v) => '$v%').toList();
+          // A. Combined Prefix Query for ALL Variations. GLOB uses the index
+          // (LIKE scanned every line).
+          final prefixConditions = variations.map((_) => 'initials_en GLOB ?').join(' OR ');
+          final prefixParams = variations.map((v) => '$v*').toList();
           final prefixRows = await _localDataSource.search(
             condition: '($prefixConditions)',
             parameters: prefixParams,
@@ -160,8 +156,11 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
           source: 'Local',
         );
       }
-    } catch (e) {
-       // Log handled by calling side or specific logger
+    } catch (e, st) {
+      // Try BaniDB below; if that fails too, report this error instead of
+      // a misleading "No results found".
+      localError = (e, st);
+      debugPrint('[GURBANI_LOG] LOCAL_SEARCH_ERROR: $e');
     }
 
     if (cancelToken?.isCancelled == true) {
@@ -177,6 +176,7 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
         source: 'BaniDB',
       );
     } catch (e) {
+      if (localError != null) Error.throwWithStackTrace(localError.$1, localError.$2);
       return PunjabiSearchResponse(status: PunjabiSearchStatus.complete, query: query, results: [], source: 'BaniDB');
     }
   }

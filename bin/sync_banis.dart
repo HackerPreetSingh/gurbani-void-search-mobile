@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:gurbani_voice_search/core/constants/app_constants.dart';
-import 'package:gurbani_voice_search/features/search/domain/services/bani_sync_service.dart';
+import 'src/bani_sync_service.dart';
 
 void main() async {
   // [AI_GUARD:PERMANENT_LOG] Entry point for Bani Sync Utility
@@ -29,6 +29,7 @@ void main() async {
   db.execute('CREATE INDEX idx_verses_sid ON verses (shabad_id)');
   db.execute('CREATE INDEX idx_shabads_src ON shabads (source_id)');
   db.execute('CREATE INDEX idx_verses_initials_en ON verses (initials_en)');
+  db.execute('CREATE INDEX idx_verses_initials_pa ON verses (initials_pa)');
   db.execute('CREATE INDEX idx_bani_verses_bani ON bani_verses (bani_id)');
 
   final dio = Dio(BaseOptions(

@@ -11,7 +11,7 @@ import 'schema/tracker_schema.dart';
 
 class LocalDatabase {
   LocalDatabase({required this.dbName, this.createIfMissing = true, this._connection})
-      : _connectionUser = _LocalDatabaseConnectionUser();
+      : _connectionUser = _LocalDatabaseConnectionUser(downloaded: !createIfMissing);
 
   /// false for the downloaded databases (Shabad, Nitnem): opening one whose file
   /// is missing throws [DatabaseNotFoundException] instead of silently creating
@@ -157,6 +157,12 @@ class LocalDatabase {
 }
 
 class _LocalDatabaseConnectionUser extends QueryExecutorUser {
+  _LocalDatabaseConnectionUser({required this.downloaded});
+
+  /// true: a downloaded Gurbani database (Shabad / Nitnem). false: the user's
+  /// own database (settings, history, Tracker, Prakarans).
+  final bool downloaded;
+
   @override
   int get schemaVersion => 1;
 
@@ -164,19 +170,22 @@ class _LocalDatabaseConnectionUser extends QueryExecutorUser {
   Future<void> beforeOpen(QueryExecutor executor, OpeningDetails details) async {
     await executor.ensureOpen(this);
     await executor.runCustom('PRAGMA foreign_keys = ON');
-    
-    // Create auxiliary tables if they don't exist
+
+    if (downloaded && !kIsWeb) {
+      // Arrives complete (built by bin/sync_*.dart): no tables or extra
+      // indexes are created on the phone, only gaps in older files are filled.
+      await ProductionSchema.ensureColumns(executor);
+      await ProductionSchema.ensureSearchIndexes(executor);
+      return;
+    }
+    if (downloaded) {
+      // Web: an empty local store (search uses the BaniDB API).
+      await ProductionSchema.create(executor);
+      return;
+    }
     await MetadataSchema.create(executor);
-    
-    // Ensure core production schema
-    await ProductionSchema.create(executor);
-    
-    // Create tracker schema
     await TrackerSchema.create(executor);
-    
-    // Column integrity checks
     await MetadataSchema.ensureColumns(executor);
-    await ProductionSchema.ensureColumns(executor);
     await TrackerSchema.ensureColumns(executor);
   }
 }

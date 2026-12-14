@@ -7,9 +7,6 @@ abstract final class AppConstants {
   static const String shabadDbFile = 'shabads_offline.sqlite';
   static const String nitnemDbFile = 'nitnem_offline.sqlite';
   static const String userTrackerDbFile = 'user_tracker.sqlite';
-
-  @Deprecated('Use shabadDbFile or nitnemDbFile')
-  static const String dbFileName = shabadDbFile;
   
   // --- DOWNLOAD HOSTS ---
   //
@@ -38,8 +35,11 @@ abstract final class AppConstants {
   static final List<String> voiceModelDownloadUrls =
       _hosts('$_githubReleaseBase/$voiceModelFile', _vercelVoiceModelUrl);
 
-  /// Kept for the legacy corpus importer.
-  static const String databaseDownloadUrl = _vercelShabadUrl;
+  /// db_version.json (written by tool/upload_db): size and SHA-256 of every file.
+  static final List<String> manifestUrls = _hosts(
+    '$_githubReleaseBase/db_version.json',
+    'https://9adxmnfutozpuzyq.public.blob.vercel-storage.com/db_version.json',
+  );
 
   // --- OFFLINE VOICE MODEL ---
 

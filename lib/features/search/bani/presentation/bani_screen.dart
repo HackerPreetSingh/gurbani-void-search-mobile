@@ -10,7 +10,7 @@ import '../../../settings/data/sources/settings_data_source.dart';
 import '../../shared/presentation/widgets/gurbani_header.dart';
 import '../../shared/presentation/widgets/gurbani_verse_view.dart';
 import '../../shared/presentation/widgets/pinch_to_zoom_wrapper.dart';
-import 'widgets/bani_settings_dialog.dart';
+import '../../shared/presentation/widgets/display_settings_dialog.dart';
 import 'widgets/bani_paragraph_view.dart';
 
 class BaniScreen extends ConsumerStatefulWidget {
@@ -445,8 +445,9 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
   void _showSettingsDialog(BuildContext context, DisplaySettings settings) {
     showDialog(
       context: context,
-      builder: (context) => BaniSettingsDialog(
+      builder: (context) => DisplaySettingsDialog(
         initialSettings: settings,
+        isBani: true,
         baniId: widget.baniId,
       ),
     );

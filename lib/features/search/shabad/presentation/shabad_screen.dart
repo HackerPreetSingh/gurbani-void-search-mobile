@@ -10,7 +10,7 @@ import '../../shared/presentation/widgets/gurbani_header.dart';
 import '../../shared/presentation/widgets/gurbani_verse_view.dart';
 import '../../shared/presentation/widgets/pinch_to_zoom_wrapper.dart';
 import '../../../../features/prakaran/presentation/widgets/add_to_prakaran_dialog.dart';
-import 'widgets/shabad_settings_dialog.dart';
+import '../../shared/presentation/widgets/display_settings_dialog.dart';
 
 class ShabadScreen extends ConsumerStatefulWidget {
   final String shabadId;
@@ -240,7 +240,7 @@ class _ShabadScreenState extends ConsumerState<ShabadScreen> {
   void _showSettingsDialog(BuildContext context, DisplaySettings settings) {
     showDialog(
       context: context,
-      builder: (context) => ShabadSettingsDialog(initialSettings: settings),
+      builder: (context) => DisplaySettingsDialog(initialSettings: settings),
     );
   }
 

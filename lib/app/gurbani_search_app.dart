@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/di/core_providers.dart';
 import '../features/settings/presentation/display_settings_notifier.dart';
 import 'theme/app_theme.dart';
+import 'welcome/welcome_overlay.dart';
 
 class GurbaniSearchApp extends ConsumerWidget {
   const GurbaniSearchApp({super.key});
@@ -20,6 +21,8 @@ class GurbaniSearchApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(isBold: isBold),
       themeMode: themeMode,
       routerConfig: ref.watch(appRouterProvider),
+      // The welcome screen covers the app while it loads, then fades away.
+      builder: (context, child) => WelcomeOverlay(child: child ?? const SizedBox.shrink()),
     );
   }
 }

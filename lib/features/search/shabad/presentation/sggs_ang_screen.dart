@@ -7,7 +7,7 @@ import '../../../settings/domain/models/display_settings.dart';
 import '../../../settings/presentation/display_settings_notifier.dart';
 import '../../shared/presentation/widgets/gurbani_verse_view.dart';
 import '../../shared/presentation/widgets/pinch_to_zoom_wrapper.dart';
-import 'widgets/shabad_settings_dialog.dart';
+import '../../shared/presentation/widgets/display_settings_dialog.dart';
 
 class SggsAngScreen extends ConsumerStatefulWidget {
   final int initialAng;
@@ -176,7 +176,7 @@ class _SggsAngScreenState extends ConsumerState<SggsAngScreen> {
   void _showSettingsDialog(BuildContext context, DisplaySettings settings) {
     showDialog(
       context: context,
-      builder: (context) => ShabadSettingsDialog(initialSettings: settings),
+      builder: (context) => DisplaySettingsDialog(initialSettings: settings),
     );
   }
 }

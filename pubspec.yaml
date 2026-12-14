@@ -98,6 +98,8 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
+    # Khanda shown on the welcome screen.
+    - assets/images/khanda.png
     # Silero voice-activity model (~0.9 MB, MIT) used by offline Whisper voice search.
     - assets/models/ggml-silero-v5.1.2.bin
     # 1-second synthetic "Waheguru ji" (40 KB): warms Whisper up before the first search.

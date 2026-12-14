@@ -393,7 +393,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     return ListTile(
       onTap: () async {
         if (result.shabadId != null) {
-          await ref.read(searchViewModelProvider.notifier).addToHistory(result);
+          // Saving to history runs in the background: opening the Shabad
+          // doesn't wait for it.
+          ref.read(searchViewModelProvider.notifier).addToHistory(result).ignore();
           await ref.read(shabadDetailsProvider(result.shabadId!).future);
 
           if (context.mounted) {

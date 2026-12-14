@@ -29,8 +29,6 @@ final userTrackerDatabaseProvider = Provider<LocalDatabase>((Ref ref) {
   return database;
 });
 
-final localDatabaseProvider = shabadDatabaseProvider;
-
 final databaseStatusProvider = FutureProvider<DatabaseStatus>((Ref ref) async {
   final start = DateTime.now();
   print('${AppConstants.logTag} [$start] START: databaseStatusProvider check (Multi-DB)');

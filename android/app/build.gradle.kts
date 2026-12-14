@@ -16,7 +16,8 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.gurbani.search"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // whisper_ggml (offline voice) needs NDK 29; NDKs are backward compatible.
+    ndkVersion = "29.0.13113456"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

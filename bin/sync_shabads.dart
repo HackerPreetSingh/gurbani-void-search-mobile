@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:gurbani_voice_search/core/constants/app_constants.dart';
-import 'package:gurbani_voice_search/features/search/domain/services/shabad_sync_service.dart';
+import 'src/shabad_sync_service.dart';
 
 void main() async {
   // [AI_GUARD:PERMANENT_LOG] Entry point for Shabad Sync Utility

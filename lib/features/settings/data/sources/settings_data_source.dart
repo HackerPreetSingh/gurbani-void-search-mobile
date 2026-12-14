@@ -6,6 +6,7 @@ import '../../../../core/database/user_data_migration.dart';
 import '../../../../core/di/core_providers.dart';
 import '../../domain/models/display_settings.dart';
 
+/// Settings are key/value rows in the `app_metadata` table.
 class SettingsDataSource {
   final LocalDatabase _database;
   static const shabadKey = 'display_settings_shabad';
@@ -20,18 +21,28 @@ class SettingsDataSource {
   /// Completes once old settings were moved here (see UserDataMigration).
   final Future<void> _ready;
 
-  Future<DisplaySettings> getDisplaySettings(String key) async {
+  /// The stored value for [key], or null if it was never saved.
+  Future<String?> _get(String key) async {
     await _ready;
     final rows = await _database.read((executor) => executor.runSelect(
           'SELECT value FROM app_metadata WHERE key = ?',
           [key],
         ));
+    return rows.isEmpty ? null : rows.first['value'] as String;
+  }
 
-    if (rows.isEmpty) {
-      return DisplaySettings.defaults();
-    }
+  Future<void> _set(String key, String value) async {
+    final now = DateTime.now().toUtc().toIso8601String();
+    await _ready;
+    await _database.transaction((executor) => executor.runCustom(
+          'INSERT OR REPLACE INTO app_metadata (key, value, updated_at_utc) VALUES (?, ?, ?)',
+          [key, value, now],
+        ));
+  }
 
-    final value = rows.first['value'] as String;
+  Future<DisplaySettings> getDisplaySettings(String key) async {
+    final value = await _get(key);
+    if (value == null) return DisplaySettings.defaults();
     try {
       return DisplaySettings.fromJson(jsonDecode(value));
     } catch (_) {
@@ -39,122 +50,26 @@ class SettingsDataSource {
     }
   }
 
-  Future<void> saveDisplaySettings(String key, DisplaySettings settings) async {
-    final value = jsonEncode(settings.toJson());
-    final now = DateTime.now().toUtc().toIso8601String();
+  Future<void> saveDisplaySettings(String key, DisplaySettings settings) =>
+      _set(key, jsonEncode(settings.toJson()));
 
-    await _ready;
-    await _database.transaction((executor) async {
-      await executor.runCustom(
-        'INSERT OR REPLACE INTO app_metadata (key, value, updated_at_utc) VALUES (?, ?, ?)',
-        [key, value, now],
-      );
-    });
-  }
+  Future<bool> getBoldTextSettings() async => await _get(boldTextKey) == 'true';
 
-  Future<bool> getBoldTextSettings() async {
-    await _ready;
-    final rows = await _database.read((executor) => executor.runSelect(
-          'SELECT value FROM app_metadata WHERE key = ?',
-          [boldTextKey],
-        ));
+  Future<void> saveBoldTextSettings(bool isBold) => _set(boldTextKey, isBold.toString());
 
-    if (rows.isEmpty) {
-      return false;
-    }
+  Future<ThemeMode> getThemeMode() async =>
+      await _get(themeModeKey) == 'dark' ? ThemeMode.dark : ThemeMode.light;
 
-    final value = rows.first['value'] as String;
-    return value == 'true';
-  }
-
-  Future<void> saveBoldTextSettings(bool isBold) async {
-    final now = DateTime.now().toUtc().toIso8601String();
-
-    await _ready;
-    await _database.transaction((executor) async {
-      await executor.runCustom(
-        'INSERT OR REPLACE INTO app_metadata (key, value, updated_at_utc) VALUES (?, ?, ?)',
-        [boldTextKey, isBold.toString(), now],
-      );
-    });
-  }
-
-  Future<ThemeMode> getThemeMode() async {
-    await _ready;
-    final rows = await _database.read((executor) => executor.runSelect(
-          'SELECT value FROM app_metadata WHERE key = ?',
-          [themeModeKey],
-        ));
-
-    if (rows.isEmpty) {
-      return ThemeMode.light;
-    }
-
-    final value = rows.first['value'] as String;
-    return value == 'dark' ? ThemeMode.dark : ThemeMode.light;
-  }
-
-  Future<void> saveThemeMode(ThemeMode mode) async {
-    final now = DateTime.now().toUtc().toIso8601String();
-    final value = mode == ThemeMode.dark ? 'dark' : 'light';
-
-    await _ready;
-    await _database.transaction((executor) async {
-      await executor.runCustom(
-        'INSERT OR REPLACE INTO app_metadata (key, value, updated_at_utc) VALUES (?, ?, ?)',
-        [themeModeKey, value, now],
-      );
-    });
-  }
+  Future<void> saveThemeMode(ThemeMode mode) => _set(themeModeKey, mode == ThemeMode.dark ? 'dark' : 'light');
 
   /// Stored voice engine name ('whisper' / 'system'), or null if never chosen.
-  Future<String?> getVoiceEngine() async {
-    await _ready;
-    final rows = await _database.read((executor) => executor.runSelect(
-          'SELECT value FROM app_metadata WHERE key = ?',
-          [voiceEngineKey],
-        ));
-    return rows.isEmpty ? null : rows.first['value'] as String;
-  }
+  Future<String?> getVoiceEngine() => _get(voiceEngineKey);
 
-  Future<void> saveVoiceEngine(String value) async {
-    final now = DateTime.now().toUtc().toIso8601String();
+  Future<void> saveVoiceEngine(String value) => _set(voiceEngineKey, value);
 
-    await _ready;
-    await _database.transaction((executor) async {
-      await executor.runCustom(
-        'INSERT OR REPLACE INTO app_metadata (key, value, updated_at_utc) VALUES (?, ?, ?)',
-        [voiceEngineKey, value, now],
-      );
-    });
-  }
+  Future<int> getSukhmaniAshtapadiIndex() async => int.tryParse(await _get(sukhmaniAshtapadiKey) ?? '') ?? 0;
 
-  Future<int> getSukhmaniAshtapadiIndex() async {
-    await _ready;
-    final rows = await _database.read((executor) => executor.runSelect(
-          'SELECT value FROM app_metadata WHERE key = ?',
-          [sukhmaniAshtapadiKey],
-        ));
-
-    if (rows.isEmpty) {
-      return 0;
-    }
-
-    final value = rows.first['value'] as String;
-    return int.tryParse(value) ?? 0;
-  }
-
-  Future<void> saveSukhmaniAshtapadiIndex(int index) async {
-    final now = DateTime.now().toUtc().toIso8601String();
-
-    await _ready;
-    await _database.transaction((executor) async {
-      await executor.runCustom(
-        'INSERT OR REPLACE INTO app_metadata (key, value, updated_at_utc) VALUES (?, ?, ?)',
-        [sukhmaniAshtapadiKey, index.toString(), now],
-      );
-    });
-  }
+  Future<void> saveSukhmaniAshtapadiIndex(int index) => _set(sukhmaniAshtapadiKey, index.toString());
 }
 
 /// Settings live in user_tracker.sqlite (with Tracker and Prakarans), not in

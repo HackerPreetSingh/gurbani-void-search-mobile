@@ -1,9 +1,13 @@
 import '../../../core/database/local_database.dart';
-import '../domain/models/gurbani_corpus.dart';
 import '../domain/models/gurbani_search_result.dart';
 import '../domain/models/shabad_navigation.dart';
 
 class LocalSearchDataSource {
+  /// Columns the search results list needs. The translations (~9 texts per
+  /// line) are loaded only when a Shabad is opened.
+  static const _resultColumns =
+      'id, shabad_id, gurmukhi, source_id, writer_id, raag_id, ang, verse_order';
+
   LocalSearchDataSource(this._database, this._nitnemDatabase, this._userDatabase, this._userDataReady);
   final LocalDatabase _database;
   final LocalDatabase _nitnemDatabase;
@@ -14,23 +18,6 @@ class LocalSearchDataSource {
 
   /// Completes once old history was moved to [_userDatabase] (UserDataMigration).
   final Future<void> _userDataReady;
-
-  Future<GurbaniCorpusSummary?> activeCorpus() async {
-    try {
-      final rows = await _database.read((executor) => executor.runSelect('SELECT COUNT(*) as c FROM verses', []));
-      final count = rows.first['c'] as int;
-      return GurbaniCorpusSummary(
-        id: 'offline-production',
-        displayName: 'Hybrid Engine',
-        version: '1.3.0',
-        lineCount: count,
-        attribution: 'BaniDB',
-        importedAtUtc: DateTime.now(),
-      );
-    } catch (e) {
-      return null;
-    }
-  }
 
   Future<List<Map<String, dynamic>>> search({
     required String condition,
@@ -48,7 +35,7 @@ class LocalSearchDataSource {
 
       // 1. Search Primary Shabad DB
       final shabadResults = await _database.read((executor) => executor.runSelect('''
-        SELECT *
+        SELECT $_resultColumns
         FROM verses
         WHERE $condition
         ORDER BY $orderClause
@@ -57,7 +44,7 @@ class LocalSearchDataSource {
       
       // 2. Search Nitnem DB
       final nitnemResults = await _nitnemDatabase.read((executor) => executor.runSelect('''
-        SELECT *
+        SELECT $_resultColumns
         FROM verses
         WHERE $condition
         ORDER BY $orderClause
@@ -76,7 +63,9 @@ class LocalSearchDataSource {
       return all;
     } catch (e) {
       print('[GURBANI_LOG] [${DateTime.now()}] [local_search_data_source.dart] DB_SEARCH_ERROR: $e');
-      return [];
+      // Reported by the repository (after trying BaniDB) instead of looking
+      // like "no results".
+      rethrow;
     }
   }
 

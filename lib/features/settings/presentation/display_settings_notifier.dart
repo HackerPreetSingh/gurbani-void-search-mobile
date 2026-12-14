@@ -16,119 +16,13 @@ abstract class DisplaySettingsBaseNotifier extends AsyncNotifier<DisplaySettings
     await ref.read(settingsDataSourceProvider).saveDisplaySettings(storageKey, settings);
   }
 
-  Future<void> toggleEnglishMeaning() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showEnglishMeaning: !current.showEnglishMeaning);
-    await updateSettings(updated);
-  }
+  /// Applies one change to the current settings and saves them, e.g.
+  /// `change((s) => s.copyWith(showVishrams: !s.showVishrams))`.
+  Future<void> change(DisplaySettings Function(DisplaySettings current) edit) =>
+      updateSettings(edit(state.value ?? DisplaySettings.defaults()));
 
-  Future<void> togglePunjabiMeaning() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showPunjabiMeaning: !current.showPunjabiMeaning);
-    await updateSettings(updated);
-  }
-
-  Future<void> updatePunjabiTeekaSource(PunjabiTeekaSource source) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(punjabiTeekaSource: source);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateEnglishTranslationSource(EnglishTranslationSource source) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(englishTranslationSource: source);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleSpanish() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showSpanish: !current.showSpanish);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleUrduTransliteration() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showUrduTransliteration: !current.showUrduTransliteration);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleTransliteration() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showTransliteration: !current.showTransliteration);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleHindiMeaning() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showHindiMeaning: !current.showHindiMeaning);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleHindi() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showHindi: !current.showHindi);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleVishrams() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showVishrams: !current.showVishrams);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleLarivaar() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showLarivaar: !current.showLarivaar);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleJaapSahibParagraphView() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showJaapSahibParagraphView: !current.showJaapSahibParagraphView);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateFontSizeGurmukhi(double size) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(fontSizeGurmukhi: size);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateFontSizeHindi(double size) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(fontSizeHindi: size);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateFontSizeEnglish(double size) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(fontSizeEnglish: size);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateFontSizeMeaning(double size) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(fontSizeMeaning: size);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateFontSizePunjabiMeaning(double size) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(fontSizePunjabiMeaning: size);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateFontSizeHindiMeaning(double size) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(fontSizeHindiMeaning: size);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateMaryada(BaniMaryada maryada) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(maryada: maryada);
-    await updateSettings(updated);
-  }
+  /// Gurmukhi text size (settings slider and pinch-to-zoom).
+  Future<void> updateFontSizeGurmukhi(double size) => change((s) => s.copyWith(fontSizeGurmukhi: size));
 }
 
 class ShabadDisplaySettingsNotifier extends DisplaySettingsBaseNotifier {

@@ -124,7 +124,6 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     final tintedCard = isDark ? cs.surfaceContainer : cs.primaryContainer.withValues(alpha: 0.45);
 
     final walkthroughData = _isPunjabiLanguage ? _walkthroughPunjabi : _walkthroughEnglish;
-    final featureKeys = ["search", "reading", "prakaran", "nitnem", "sggs", "tracker"];
 
     return Scaffold(
       appBar: AppBar(
@@ -313,11 +312,10 @@ class _AboutPageState extends ConsumerState<AboutPage> {
 
               // Accordion List
               Column(
-                children: List.generate(featureKeys.length, (index) {
-                  final key = featureKeys[index];
-                  final item = walkthroughData[key]!;
+                children: List.generate(_featureKeys.length, (index) {
+                  final item = walkthroughData[_featureKeys[index]]!;
                   final isExpanded = _expandedIndex == index;
-                  final IconData icon = _getFeatureIcon(index);
+                  final icon = _featureIcons[index];
 
                   return Card(
                     margin: const EdgeInsets.only(bottom: 12),
@@ -431,28 +429,11 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       const SizedBox(height: 16),
                       InkWell(
                         onTap: () async {
-                          final uri = Uri.parse('https://gurbani-voice-searcher.web.app');
+                          var launched = false;
                           try {
-                            final launched = await launchUrl(
-                              uri,
-                              mode: LaunchMode.externalApplication,
-                            );
-                            if (!launched) {
-                              await Clipboard.setData(const ClipboardData(text: 'https://gurbani-voice-searcher.web.app'));
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Link copied to clipboard: https://gurbani-voice-searcher.web.app')),
-                                );
-                              }
-                            }
-                          } catch (_) {
-                            await Clipboard.setData(const ClipboardData(text: 'https://gurbani-voice-searcher.web.app'));
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Link copied to clipboard: https://gurbani-voice-searcher.web.app')),
-                              );
-                            }
-                          }
+                            launched = await launchUrl(Uri.parse(_webAppUrl), mode: LaunchMode.externalApplication);
+                          } catch (_) {}
+                          if (!launched) await _copy(_webAppUrl, 'Link copied to clipboard: $_webAppUrl');
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -511,11 +492,14 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                         children: [
                           Icon(Icons.email_outlined, color: cs.primary, size: 28),
                           const SizedBox(width: 12),
-                          Text(
-                            'Feedback & Suggestions',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                          // Expanded: on narrow phones the title wraps instead of overflowing.
+                          Expanded(
+                            child: Text(
+                              'Feedback & Suggestions',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -532,20 +516,15 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                         children: [
                           ElevatedButton.icon(
                             onPressed: () async {
-                              final Uri emailUri = Uri(
+                              final emailUri = Uri(
                                 scheme: 'mailto',
-                                path: 'hempreetsingh001@gmail.com',
+                                path: _email,
                                 queryParameters: {'subject': 'Gurbani Sagar Feedback'},
                               );
                               if (await canLaunchUrl(emailUri)) {
                                 await launchUrl(emailUri);
                               } else {
-                                await Clipboard.setData(const ClipboardData(text: 'hempreetsingh001@gmail.com'));
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Email copied to clipboard: hempreetsingh001@gmail.com')),
-                                  );
-                                }
+                                await _copy(_email, 'Email copied to clipboard: $_email');
                               }
                             },
                             icon: const Icon(Icons.send),
@@ -556,14 +535,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                             ),
                           ),
                           OutlinedButton.icon(
-                            onPressed: () async {
-                              await Clipboard.setData(const ClipboardData(text: 'hempreetsingh001@gmail.com'));
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Email copied: hempreetsingh001@gmail.com')),
-                                );
-                              }
-                            },
+                            onPressed: () => _copy(_email, 'Email copied: $_email'),
                             icon: const Icon(Icons.copy),
                             label: const Text('Copy Email'),
                           ),
@@ -638,16 +610,24 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     );
   }
 
-  IconData _getFeatureIcon(int index) {
-    switch (index) {
-      case 0: return Icons.search;
-      case 1: return Icons.menu_book;
-      case 2: return Icons.folder_special;
-      case 3: return Icons.auto_stories;
-      case 4: return Icons.import_contacts;
-      case 5: return Icons.track_changes;
-      default: return Icons.help_outline;
-    }
+  static const _webAppUrl = 'https://gurbani-voice-searcher.web.app';
+  static const _email = 'hempreetsingh001@gmail.com';
+
+  /// Guide sections in display order, with their icons.
+  static const _featureKeys = ['search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker'];
+  static const _featureIcons = [
+    Icons.search,
+    Icons.menu_book,
+    Icons.folder_special,
+    Icons.auto_stories,
+    Icons.import_contacts,
+    Icons.track_changes,
+  ];
+
+  /// Copies [text] and confirms it in a SnackBar.
+  Future<void> _copy(String text, String message) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showDownloadDialog(BuildContext context) {
@@ -706,12 +686,27 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       children: [
         SwitchListTile(
           secondary: Icon(isWhisper ? Icons.mic : Icons.mic_none, size: 28, color: cs.primary),
-          title: Text(
-            'Offline Voice Search',
-            style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+          title: Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                'Offline Voice Search',
+                style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(color: cs.secondary, borderRadius: BorderRadius.circular(6)),
+                child: Text(
+                  'BETA',
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: cs.onSecondary),
+                ),
+              ),
+            ],
           ),
           subtitle: Text(
-            status,
+            '$status\nBeta: offline voice search is slower and may sometimes mishear. '
+            'Online voice search is more reliable.',
             style: TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
           ),
           value: isWhisper,

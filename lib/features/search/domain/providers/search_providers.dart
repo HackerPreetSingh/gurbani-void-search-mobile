@@ -29,7 +29,7 @@ final remoteSearchDataSourceProvider = Provider<RemoteSearchDataSource>((ref) {
 final metadataDataSourceProvider = Provider<MetadataDataSource>((ref) {
   // Rebuilt (fresh cache) when the database is downloaded or removed.
   ref.watch(databaseStatusProvider);
-  final database = ref.watch(localDatabaseProvider);
+  final database = ref.watch(shabadDatabaseProvider);
   return MetadataDataSource(database);
 });
 

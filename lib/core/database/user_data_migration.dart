@@ -25,8 +25,11 @@ class UserDataMigration {
       // Fresh install (no Shabad database yet): nothing to move. Checking first
       // also avoids creating an empty Shabad database file by opening it.
       if (await shabadDb.databaseFileExists()) {
-        final settings = await shabadDb.read((e) => e.runSelect('SELECT * FROM app_metadata', []));
-        final history = await shabadDb.read((e) => e.runSelect('SELECT * FROM search_history', []));
+        // A freshly downloaded database has neither table: nothing to move.
+        Future<List<Map<String, Object?>>> rowsOf(String table) =>
+            shabadDb.read((e) => e.runSelect('SELECT * FROM $table', [])).catchError((_) => <Map<String, Object?>>[]);
+        final settings = await rowsOf('app_metadata');
+        final history = await rowsOf('search_history');
         await userDb.transaction((e) async {
           for (final r in settings) {
             await e.runCustom(
