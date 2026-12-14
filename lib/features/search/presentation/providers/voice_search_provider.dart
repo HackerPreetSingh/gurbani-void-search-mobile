@@ -175,6 +175,8 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
 
     if (!_initialized) {
       try {
+        // To see whether Google's final result arrives, add debugLogging: true
+        // (logcat tag SpeechToTextPlugin; very chatty).
         _initialized = await _speech.initialize(onError: _onError, onStatus: _onStatus);
       } catch (_) {
         _initialized = false;
@@ -217,7 +219,11 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
         onResult: _onResult,
         listenOptions: SpeechListenOptions(
           localeId: localeId,
-          listenMode: appleHindi ? ListenMode.dictation : ListenMode.search,
+          // Dictation (free-form speech), not search (short web query): on
+          // Android, Google's short-query path (experiment "S3ExperimentalShort",
+          // Dec 2026) returns an EMPTY final result, leaving only the rough
+          // partial text with words missing. A Tukk is a sentence anyway.
+          listenMode: (appleHindi || !_isApple) ? ListenMode.dictation : ListenMode.search,
           contextualPhrases: appleHindi ? VoiceHints.hindiGurbani : null,
           partialResults: true,
           cancelOnError: true,
