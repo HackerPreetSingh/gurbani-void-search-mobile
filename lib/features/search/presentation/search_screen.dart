@@ -172,6 +172,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     'B': 'Bhai Gurdas Ji Vaaran',
     'S': 'Bhai Gurdas Singh Ji Vaaran',
     'N': 'Bhai Nand Lal Ji',
+    'A': 'Amrit Keertan',
   };
 
   /// Source dropdown: All (default) or one source. Highlighted when filtering.

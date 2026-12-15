@@ -98,11 +98,18 @@ class VoiceSearchRepository {
     if (candidates.isEmpty) return const {};
 
     final hideHeadings = await _hasHeadingColumn();
+    // Amrit Keertan ('A') is a Shabad collection, not a source_id (see LocalSearchDataSource).
+    final String sourceFilter;
+    if (sourceId == 'A') {
+      sourceFilter = await _hasAmritKeertan() ? ' AND shabad_id IN (SELECT shabad_id FROM amrit_keertan)' : ' AND 0';
+    } else {
+      sourceFilter = sourceId != null ? ' AND source_id = ?' : '';
+    }
     final keyRows = await _db.read((e) => e.runSelect(
           'SELECT id, voice_key FROM verses WHERE id IN (${_marks(candidates.length)})'
-          '${sourceId != null ? ' AND source_id = ?' : ''}'
+          '$sourceFilter'
           '${hideHeadings ? ' AND is_heading = 0' : ''}',
-          [...candidates, ?sourceId],
+          [...candidates, if (sourceId != null && sourceId != 'A') sourceId],
         ));
     return {
       for (final r in keyRows)
@@ -114,6 +121,18 @@ class VoiceSearchRepository {
     if (_candidates != null) return _candidates!;
     final rows = await _db.read((e) => e.runSelect("SELECT data FROM voice_blobs WHERE name = 'tri_counts'", []));
     return _candidates = VoiceCandidates(ByteData.sublistView(rows.first['data'] as Uint8List));
+  }
+
+  bool? _amritKeertan;
+
+  Future<bool> _hasAmritKeertan() async {
+    if (_amritKeertan != null) return _amritKeertan!;
+    try {
+      final rows = await _db.read((e) => e.runSelect("SELECT 1 FROM sqlite_master WHERE name = 'amrit_keertan'", []));
+      return _amritKeertan = rows.isNotEmpty;
+    } catch (_) {
+      return _amritKeertan = false;
+    }
   }
 
   bool? _headingColumn;

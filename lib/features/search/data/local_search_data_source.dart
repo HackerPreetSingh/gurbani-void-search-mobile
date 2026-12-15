@@ -26,9 +26,14 @@ class LocalSearchDataSource {
     String? orderBy,
     String? sourceId,
   }) async {
-    // Search screen's source dropdown: one source only (Nitnem lines are
-    // source 'Bani', so the Nitnem database then returns nothing).
-    if (sourceId != null) {
+    // Search screen's source dropdown: one source only (the Nitnem database is
+    // then skipped). Amrit Keertan ('A') is a collection of Shabads from other
+    // sources: matched through the amrit_keertan table (built by sync_shabads).
+    if (sourceId == 'A') {
+      condition = await _hasAmritKeertan()
+          ? '($condition) AND shabad_id IN (SELECT shabad_id FROM amrit_keertan)'
+          : '0';
+    } else if (sourceId != null) {
       condition = '($condition) AND source_id = ?';
       parameters = [...parameters, sourceId];
     }
@@ -54,7 +59,7 @@ class LocalSearchDataSource {
       ''', [...parameters, limit]));
       
       // 2. Search Nitnem DB
-      final nitnemResults = await _nitnemDatabase.read((executor) => executor.runSelect('''
+      final nitnemResults = sourceId != null ? const <Map<String, Object?>>[] : await _nitnemDatabase.read((executor) => executor.runSelect('''
         SELECT $_resultColumns
         FROM verses
         WHERE ($condition)$hideN
@@ -79,6 +84,14 @@ class LocalSearchDataSource {
       rethrow;
     }
   }
+
+  Future<bool>? _amritKeertan;
+
+  /// Older databases have no amrit_keertan table.
+  Future<bool> _hasAmritKeertan() => _amritKeertan ??= _database
+      .read((e) => e.runSelect("SELECT 1 FROM sqlite_master WHERE name = 'amrit_keertan'", []))
+      .then((rows) => rows.isNotEmpty)
+      .catchError((_) => false);
 
   final _headingColumn = <LocalDatabase, Future<bool>>{};
 

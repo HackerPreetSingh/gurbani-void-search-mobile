@@ -24,6 +24,10 @@ void main() async {
   db.execute('CREATE TABLE shabads (id INTEGER PRIMARY KEY, source_id TEXT, writer_id INTEGER, raag_id INTEGER, ang INTEGER)');
   db.execute('CREATE TABLE verses (id INTEGER PRIMARY KEY, shabad_id INTEGER, verse_order INTEGER, gurmukhi TEXT, transliteration TEXT, transliteration_hi TEXT, transliteration_ur TEXT, translation TEXT, translation_pa TEXT, translation_pa_ss TEXT, translation_pa_ft TEXT, translation_pa_ms TEXT, translation_en_bdb TEXT, translation_en_ms TEXT, translation_es TEXT, translation_hi TEXT, first_letter_str TEXT, initials_en TEXT, initials_pa TEXT, main_letters TEXT, visraams TEXT, source_id TEXT, raag_id INTEGER, writer_id INTEGER, ang INTEGER)');
   
+  // Amrit Keertan is a collection (mostly SGGS Shabads): which Shabads are in it,
+  // per section. Lets search filter to it.
+  db.execute('CREATE TABLE amrit_keertan (header_id INTEGER, shabad_id INTEGER, PRIMARY KEY (header_id, shabad_id))');
+  db.execute('CREATE INDEX idx_ak_shabad ON amrit_keertan (shabad_id)');
   db.execute('CREATE INDEX idx_verses_sid ON verses (shabad_id)');
   db.execute('CREATE INDEX idx_shabads_src ON shabads (source_id)');
   db.execute('CREATE INDEX idx_verses_initials_en ON verses (initials_en)');
@@ -89,6 +93,9 @@ Future<void> _syncSourceALegacy(Database db, Dio dio, String baseUrl, String sId
       final indexRes = await dio.get('$baseUrl/amritkeertan/index/$headerId');
       final shabads = indexRes.data['index'] as List;
       final allShabadIds = shabads.map((s) => s['ShabadID']).where((id) => id != null).toList();
+      for (final id in allShabadIds) {
+        db.execute('INSERT OR IGNORE INTO amrit_keertan VALUES (?, ?)', [headerId, _toInt(id)]);
+      }
       
       const shabadBatchSize = 40;
       for (int i = 0; i < allShabadIds.length; i += shabadBatchSize) {
