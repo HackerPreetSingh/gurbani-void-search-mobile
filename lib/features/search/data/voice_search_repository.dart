@@ -106,15 +106,38 @@ class VoiceSearchRepository {
       sourceFilter = sourceId != null ? ' AND source_id = ?' : '';
     }
     final keyRows = await _db.read((e) => e.runSelect(
-          'SELECT id, voice_key FROM verses WHERE id IN (${_marks(candidates.length)})'
+          'SELECT id, shabad_id, voice_key FROM verses WHERE id IN (${_marks(candidates.length)})'
           '$sourceFilter'
           '${hideHeadings ? ' AND is_heading = 0' : ''}',
           [...candidates, if (sourceId != null && sourceId != 'A') sourceId],
         ));
-    return {
-      for (final r in keyRows)
-        r['id'] as int: VoiceScorer.score(qKey, qWords, (r['voice_key'] as String?) ?? ''),
-    };
+
+    // Two-line matching: a recited Tukk often runs from one line into the
+    // next. Each line is also scored joined with the following line of the same
+    // Shabad, and keeps the better score (the result opens at the first line).
+    final nextIds = [for (final r in keyRows) (r['id'] as int) + 1];
+    final nextRows = nextIds.isEmpty
+        ? const <Map<String, Object?>>[]
+        : await _db.read((e) => e.runSelect(
+              'SELECT id, shabad_id, voice_key FROM verses WHERE id IN (${_marks(nextIds.length)})',
+              nextIds,
+            ));
+    final next = {for (final r in nextRows) r['id'] as int: r};
+
+    final scores = <int, double>{};
+    for (final r in keyRows) {
+      final id = r['id'] as int;
+      final key = (r['voice_key'] as String?) ?? '';
+      var s = VoiceScorer.score(qKey, qWords, key);
+      final n = next[id + 1];
+      final nKey = (n?['voice_key'] as String?) ?? '';
+      if (n != null && n['shabad_id'] == r['shabad_id'] && nKey.isNotEmpty && key.isNotEmpty) {
+        final pair = VoiceScorer.score(qKey, qWords, '$key $nKey');
+        if (pair > s) s = pair;
+      }
+      scores[id] = s;
+    }
+    return scores;
   }
 
   Future<VoiceCandidates> _ensureCandidates() async {
