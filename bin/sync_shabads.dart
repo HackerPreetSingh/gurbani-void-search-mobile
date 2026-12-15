@@ -54,6 +54,18 @@ void main() async {
       continue;
     }
 
+    if (sId == 'R') {
+      // Rehatnamas are prose chapters (BaniDB /rehats), not paged Gurbani: not searched.
+      print('\n⏭  Skipping $sName [$sId]');
+      continue;
+    }
+    if (sId == 'N') {
+      // Bhai Nand Lal Ji has no pages in BaniDB, only Shabads (ids from 30000).
+      print('\n📥 SYNCING: $sName [$sId] by Shabad id...');
+      await _syncByShabadIds(db, dio, baseUrl, sId, 30000, (count) => totalSynced += count, dbPath);
+      continue;
+    }
+
     print('\n📥 SYNCING: $sName [$sId]');
     await syncService.syncStandardSource(sId, sName, totalSynced, (count) => totalSynced += count);
     print('\n✨ Source $sId complete. Global total: $totalSynced');
@@ -103,6 +115,40 @@ Future<void> _syncSourceALegacy(Database db, Dio dio, String baseUrl, String sId
   } catch (e) {
     print('  ❌ FAIL: Source A failed: $e');
   }
+}
+
+/// Fetches Shabads one by one from [firstId] while they belong to [sId]; stops
+/// after 15 ids in a row that are missing or from another source.
+Future<void> _syncByShabadIds(Database db, Dio dio, String baseUrl, String sId, int firstId,
+    Function(int) onSynced, String dbPath) async {
+  final shabadSync = ShabadSyncService(db: db, dio: dio, baseUrl: baseUrl, dbPath: dbPath);
+  var misses = 0, shabads = 0;
+  for (var id = firstId; misses < 15; id++) {
+    Map<String, dynamic>? data;
+    for (var attempt = 0; attempt < 3 && data == null; attempt++) {
+      try {
+        final res = await dio.get('$baseUrl/shabads/$id');
+        if (res.statusCode == 404) break;
+        if (res.statusCode == 200 && res.data is Map) data = res.data as Map<String, dynamic>;
+      } catch (_) {
+        await Future.delayed(const Duration(seconds: 1));
+      }
+    }
+    final info = data?['shabadInfo'];
+    if (info is! Map || info['source']?['sourceId'] != sId) {
+      misses++;
+      continue;
+    }
+    misses = 0;
+    db.execute('BEGIN TRANSACTION');
+    for (final v in (data!['verses'] as List? ?? const [])) {
+      await shabadSync.processVerse(v, sId, id, info: info);
+      onSynced(1);
+    }
+    db.execute('COMMIT');
+    shabads++;
+  }
+  print('  ✅ $sId: $shabads Shabads');
 }
 
 Future<Map<String, dynamic>?> _fetchWithRetry(Dio dio, String url) async {
