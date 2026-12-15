@@ -40,11 +40,15 @@ class LocalSearchDataSource {
           id ASC
       ''';
 
+      // Headings ("ਆਸਾ ਮਹਲਾ ੫ ॥") never show in search (bin/mark_headings.dart).
+      final hideS = await _noHeadings(_database);
+      final hideN = await _noHeadings(_nitnemDatabase);
+
       // 1. Search Primary Shabad DB
       final shabadResults = await _database.read((executor) => executor.runSelect('''
         SELECT $_resultColumns
         FROM verses
-        WHERE $condition
+        WHERE ($condition)$hideS
         ORDER BY $orderClause
         LIMIT ?
       ''', [...parameters, limit]));
@@ -53,7 +57,7 @@ class LocalSearchDataSource {
       final nitnemResults = await _nitnemDatabase.read((executor) => executor.runSelect('''
         SELECT $_resultColumns
         FROM verses
-        WHERE $condition
+        WHERE ($condition)$hideN
         ORDER BY $orderClause
         LIMIT ?
       ''', [...parameters, limit]));
@@ -74,6 +78,17 @@ class LocalSearchDataSource {
       // like "no results".
       rethrow;
     }
+  }
+
+  final _headingColumn = <LocalDatabase, Future<bool>>{};
+
+  /// ' AND is_heading = 0' when the database marks headings (older ones don't).
+  Future<String> _noHeadings(LocalDatabase db) async {
+    final has = await (_headingColumn[db] ??= db
+        .read((e) => e.runSelect('PRAGMA table_info(verses)', []))
+        .then((cols) => cols.any((c) => c['name'] == 'is_heading'))
+        .catchError((_) => false));
+    return has ? ' AND is_heading = 0' : '';
   }
 
   Future<List<Map<String, dynamic>>> getLocalShabad(String shabadId) async {

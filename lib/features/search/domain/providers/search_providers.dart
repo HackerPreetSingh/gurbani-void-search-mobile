@@ -12,6 +12,8 @@ import '../repositories/punjabi_search_repository.dart';
 import '../services/vishram_service.dart';
 
 final localSearchDataSourceProvider = Provider<LocalSearchDataSource>((ref) {
+  // Rebuilt (fresh database checks) when the database is downloaded or removed.
+  ref.watch(databaseStatusProvider);
   final shabadDb = ref.watch(shabadDatabaseProvider);
   final nitnemDb = ref.watch(nitnemDatabaseProvider);
   return LocalSearchDataSource(

@@ -97,9 +97,11 @@ class VoiceSearchRepository {
     final candidates = selector.select(postingRows.map((r) => r['ids'] as Uint8List), codes.length);
     if (candidates.isEmpty) return const {};
 
+    final hideHeadings = await _hasHeadingColumn();
     final keyRows = await _db.read((e) => e.runSelect(
           'SELECT id, voice_key FROM verses WHERE id IN (${_marks(candidates.length)})'
-          '${sourceId != null ? ' AND source_id = ?' : ''}',
+          '${sourceId != null ? ' AND source_id = ?' : ''}'
+          '${hideHeadings ? ' AND is_heading = 0' : ''}',
           [...candidates, ?sourceId],
         ));
     return {
@@ -112,6 +114,19 @@ class VoiceSearchRepository {
     if (_candidates != null) return _candidates!;
     final rows = await _db.read((e) => e.runSelect("SELECT data FROM voice_blobs WHERE name = 'tri_counts'", []));
     return _candidates = VoiceCandidates(ByteData.sublistView(rows.first['data'] as Uint8List));
+  }
+
+  bool? _headingColumn;
+
+  /// Databases marked by bin/mark_headings.dart: headings never show in search.
+  Future<bool> _hasHeadingColumn() async {
+    if (_headingColumn != null) return _headingColumn!;
+    try {
+      final cols = await _db.read((e) => e.runSelect('PRAGMA table_info(verses)', []));
+      return _headingColumn = cols.any((c) => c['name'] == 'is_heading');
+    } catch (_) {
+      return _headingColumn = false;
+    }
   }
 
   static String _marks(int n) => List.filled(n, '?').join(',');
