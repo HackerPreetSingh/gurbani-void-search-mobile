@@ -341,7 +341,9 @@ function checkLocal(key) {
 // ---------------------------------------------------------------- main
 
 async function main() {
-  const targets = await chooseFromMenu();
+  // A menu number as argument skips the menu (used by ../upload_db.sh after a build).
+  const preset = MENU[Number(process.argv[2]) - 1];
+  const targets = preset ? preset[1] : await chooseFromMenu();
   if (!targets) {
     log('Cancelled. Nothing was uploaded.');
     return;
