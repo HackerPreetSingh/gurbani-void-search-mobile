@@ -139,18 +139,28 @@ class ShabadSyncService {
     final ur = extractTranslation(v['transliteration']?['ur'], ['text', 'ur']);
 
     // Multi-Language & Multi-Interpretation Translations
-    final paSs = extractTranslation(v['translation']?['pu'] ?? v['punjabi'] ?? v['pu'], ['ss', 'text', 'ft', 'ms']);
-    final paFt = extractTranslation(v['translation']?['pu']?['ft'], ['ft']);
-    final paMs = extractTranslation(v['translation']?['pu']?['ms'], ['ms']);
+    // Each translator's column holds only that translator's text (before, a
+    // missing one was filled with another translator's). The general columns
+    // (translation_pa / translation) keep "best available", which the reading
+    // screen falls back to, e.g. Bhai Gurdas Ji Vaaran has only BaniDB Punjabi.
+    final puT = v['translation']?['pu'];
+    final enT = v['translation']?['en'];
+    String? only(dynamic m, String key) => m is Map ? _val(m[key]) : null;
 
-    final enBdb = extractTranslation(v['translation']?['en'] ?? v['english'] ?? v['en'], ['bdb', 'text', 'combined', 'ms', 'ssk']);
-    final enMs = extractTranslation(v['translation']?['en']?['ms'] ?? v['translation']?['en']?['ssk'], ['ms', 'ssk']);
+    final paSs = only(puT, 'ss');
+    final paFt = only(puT, 'ft');
+    final paMs = only(puT, 'ms');
+    final paAny = extractTranslation(puT ?? v['punjabi'] ?? v['pu'], ['ss', 'ft', 'ms', 'bdb', 'text']);
+
+    final enBdb = only(enT, 'bdb');
+    final enMs = only(enT, 'ms') ?? only(enT, 'ssk');
+    final enAny = extractTranslation(enT ?? v['english'] ?? v['en'], ['bdb', 'text', 'combined', 'ms', 'ssk']);
 
     final esSn = extractTranslation(v['translation']?['es'] ?? v['spanish'] ?? v['es'], ['sn', 'text']);
     final hiSs = extractTranslation(v['translation']?['hi'] ?? v['hindi'] ?? v['hi'], ['ss', 'sts', 'text', 'hindi', 'hi']);
 
-    final transEn = enBdb ?? enMs;
-    final transPa = paSs ?? paFt ?? paMs;
+    final transEn = enAny;
+    final transPa = paAny;
 
     // BaniDB sends three vishram sets. An EMPTY list still counts as present,
     // so `a ?? b` never fell back and ~6,400 SGGS lines lost their vishrams.
