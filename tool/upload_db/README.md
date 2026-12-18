@@ -10,6 +10,13 @@ why Vercel is always updated too.
 | Shabads database | `shabads_offline.sqlite` | `assets/database/` |
 | Nitnem database | `nitnem_offline.sqlite` | `assets/database/` |
 | Offline voice model | `ggml-surt-small-v3-q8_0.bin` (264 MB) | `assets/voice_model/` (git-ignored) |
+| Collections (predefined Prakarans) | `predefined_prakarans.json` | `assets/prakarans/` |
+
+**Collections in one step:** `./tool/upload_db.sh 8` checks the JSON
+(`bin/check_prakarans.dart`: every Shabad against the Shabads DB, titles filled in,
+next version set when it differs from the online copy) and uploads it. Nothing
+changed → nothing is uploaded. Option 9 first imports the Mac app's Collections tab
+(optional).
 
 ## One-time setup
 
@@ -25,8 +32,11 @@ why Vercel is always updated too.
 From the repo root:
 
 ```bash
-./tool/upload_db.sh
+./tool/upload_db.sh        # menu: build / upload / publish Collections
+./tool/upload_db.sh 8      # skip the menu (here: publish Collections)
 ```
+
+Menu 7 (upload only) shows:
 
 ```
 Upload to GitHub Releases + Vercel
@@ -35,7 +45,8 @@ Upload to GitHub Releases + Vercel
   3  Both databases
   4  Offline voice model     (ggml-surt-small-v3-q8_0.bin, 264 MB)
   5  Everything
-  6  Cancel
+  6  Predefined Prakarans    (predefined_prakarans.json)
+  7  Cancel
 ```
 
 Press a number and Enter. Everything else happens by itself.
@@ -50,7 +61,8 @@ Press a number and Enter. Everything else happens by itself.
    release (`offline-data`) is created on first use.
 2. **Upload** to GitHub (under a temporary name, swapped in when complete, so
    the old file stays downloadable meanwhile), then to Vercel (60-second cache).
-3. **Verify** by downloading each file back from both and comparing SHA-256.
+3. **Verify** by downloading each file back from both and comparing SHA-256
+   (GitHub can answer 404 for a minute after the rename; the check retries).
 4. **Update `db_version.json`** on both (sha256, size, time, voice index
    version) — for the app's future "new data available" check.
 

@@ -35,15 +35,9 @@ This document describes how Nitnem Banis are loaded, reordered, filtered by Mary
 
 ---
 
-## 4. Sukhmani Sahib Ashtapadi Suite (`baniId == 31`)
-* **24-Ashtapadi Pagination**: `_prepareSections()` splits Sukhmani Sahib into 24 distinct Ashtapadis.
-* **Salok Body Styling**: Salok body verses are styled in **Dark Blue** (`#0D47A1` in Light Mode, `Colors.lightBlueAccent` in Dark Mode).
-* **Ashtapadi Position Memory**: Automatically restores and saves the last read Ashtapadi index (`0` to `23`) in SQLite `app_metadata` (`sukhmani_ashtapadi_index`).
-* **Ashtapadi Jump List Modal (`_showAshtapadiJumpDialog`)**:
-  * Tapping `Ashtapadi X ▾` in the AppBar or the bottom navigation button opens a 24-item `ListView.separated`.
-  * Subtitle displays `Ashtapadi X : <First Line of Ashtapadi Body>` (skipping header tokens like `"ਸਲੋਕੁ ॥"`).
-* **Scroll-Aware Auto-Hiding Navigation Bar**:
-  * Listens to `UserScrollNotification`:
-    * **Scroll DOWN**: Center `Ashtapadi X / 24` pill button smoothly fades out (`AnimatedOpacity` = `0.0`).
-    * **Scroll UP**: Center button fades back in (`1.0`).
-  * Previous (`<`) and Next (`>`) floating action buttons stay permanently visible.
+## 4. Navigation inside a Bani ("Jump to")
+Every Bani is one continuous list, titled with the Bani's name. The list icon opens
+"Jump to" (sections and Pauris built from the Nitnem DB): Sukhmani Sahib = 24 Ashtapadis
+(Saloks in dark blue, reopens at the last one read), Asa di Vaar = Chant 1–24, Jaap Sahib =
+its Chhands, Vaars = Pauris with their Saloks. Details: [bani_navigation.md](bani_navigation.md).
+(The old Sukhmani page-per-Ashtapadi view with arrows was removed on 2026-12-18.)

@@ -23,8 +23,8 @@ Folders can hold folders (`parent_id`) and Shabads, at any depth. Everything is 
   `{id, name, folders, shabads: [{shabad_id, verse_id, title}]}` with a `version`.
 - Contents (version 5): Prakash Purab (10 Gurus + Guru Granth Sahib Ji), Gurta Gaddi,
   Joti Jot, Shaheedi Purab, Festivals, Bhagto Ke Dihaare (not "Jayanti"), Life Events,
-  Sangrand (Barah Maha,
-  12 months), Themes (19). Every `verse_id` was checked against `shabads_offline.sqlite`.
+  Sangrand (Barah Maha, 12 months), Themes (19). Every `verse_id` is checked against
+  `shabads_offline.sqlite` before publishing.
   A Shabad may appear only once per folder (items are keyed `folderId/shabadId`).
 - `prakaranPresetsReadyProvider` (once per app run, before any folder list): applies the
   built-in copy, then fetches the online copy in the background; lists refresh if it was newer.
@@ -41,14 +41,18 @@ Folders can hold folders (`parent_id`) and Shabads, at any depth. Everything is 
 - Tests: `test/features/prakaran/prakaran_sync_test.dart`.
 
 ## Publishing an update (maintainer)
-1. Open the Mac app from Finder, edit the **Collections** tab (add/rename/delete folders and
-   Shabads like a normal user), then quit the app.
-2. `./tool/upload_db.sh` → **8 Publish Predefined Prakarans**:
-   `bin/export_prakarans.dart` reads the Mac app's `user_tracker.sqlite`
-   (`~/Library/Containers/com.example.gurbaniVoiceSearch/Data/Documents/`), checks every
-   Shabad exists in `assets/database/shabads_offline.sqlite`, shows what changed, asks, writes
-   the JSON with the next version, then uploads it to both hosts and verifies them.
-3. Phones get it the next time Prakarans is opened. Commit `assets/prakarans/` so new
-   installs start with it.
-   Note: if the JSON was edited by hand (as for versions 4 and 5), open the Mac app once first so it
-   applies the new version; then the export starts from it.
+The JSON file is the single source of truth (version 5 published 2026-12-18).
+1. **Edit** `assets/prakarans/predefined_prakarans.json` (or ask the coding assistant:
+   "add <Shabad> to <folder>"). A Shabad entry only needs `"verse_id"` (verses.id of the line
+   to open at); `shabad_id` and `title` are filled in. Keep folder `id`s as they are (phones
+   remember them); a new folder needs a new unique `id`.
+2. **Publish**: `./tool/upload_db.sh 8`. `bin/check_prakarans.dart` checks every entry
+   against `assets/database/shabads_offline.sqlite` (and the same Shabad only once per
+   folder), compares with the copy online and sets the next `version` if anything changed;
+   then it is uploaded to both hosts and verified. Nothing changed → nothing uploaded.
+3. **Commit** `assets/prakarans/` so new installs start with it. Phones get the update the
+   next time Prakarans is opened.
+
+Optional: editing in the Mac app's **Collections** tab still works: quit the app, then
+`./tool/upload_db.sh 9` (`bin/export_prakarans.dart` writes the JSON from the Mac app's
+`user_tracker.sqlite`, then step 2 runs).

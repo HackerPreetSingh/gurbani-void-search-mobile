@@ -133,10 +133,16 @@ async function sha256OfStream(stream) {
   return hash.digest('hex');
 }
 
+/** GitHub can answer 404 for a minute or two after an asset is renamed: retry then. */
 async function sha256OfUrl(url, headers = {}) {
-  const res = await fetch(url, { cache: 'no-store', redirect: 'follow', headers });
-  if (!res.ok) throw new Error(`HTTP ${res.status} downloading ${url}`);
-  return sha256OfStream(res.body);
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(url, { cache: 'no-store', redirect: 'follow', headers });
+    if (res.ok) return sha256OfStream(res.body);
+    if (res.status !== 404 || attempt >= 18) throw new Error(`HTTP ${res.status} downloading ${url}`);
+    await res.body?.cancel();
+    process.stdout.write(`\r  ${'(waiting)'.padEnd(16)}not visible yet, retry ${attempt}/17…`);
+    await new Promise((r) => setTimeout(r, 10000));
+  }
 }
 
 const bust = (url) => `${url}?check=${Date.now()}`;

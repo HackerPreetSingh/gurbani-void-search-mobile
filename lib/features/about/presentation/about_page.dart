@@ -704,9 +704,18 @@ class _AboutPageState extends ConsumerState<AboutPage> {
               ),
             ],
           ),
-          subtitle: Text(
-            '$status\nBeta: offline voice search is slower and may sometimes mishear. '
-            'Online voice search is more reliable.',
+          subtitle: Text.rich(
+            TextSpan(
+              text: '$status\n',
+              children: const [
+                // The Beta note is always bold, so it stands out.
+                TextSpan(
+                  text: 'Beta: offline voice search is slower and may sometimes mishear. '
+                      'Online voice search is more reliable.',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
             style: TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
           ),
           value: isWhisper,

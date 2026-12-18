@@ -462,167 +462,291 @@
       "id": "sangrand",
       "name": "Sangrand (Barah Maha)",
       "folders": [
-        { "id": "sangrand_chet", "name": "Chet", "shabads": [
-          { "shabad_id": "358", "verse_id": "5434", "title": "ਚੇਤਿ ਗੋਵਿੰਦੁ ਅਰਾਧੀਐ ਹੋਵੈ ਅਨੰਦੁ ਘਣਾ" },
-          { "shabad_id": "3979", "verse_id": "47354", "title": "ਚੇਤੁ ਬਸੰਤੁ ਭਲਾ ਭਵਰ ਸੁਹਾਵੜੇ" }
-        ] },
-        { "id": "sangrand_vaisakh", "name": "Vaisakh", "shabads": [
-          { "shabad_id": "358", "verse_id": "5443", "title": "ਵੈਸਾਖਿ ਧੀਰਨਿ ਕਿਉ ਵਾਢੀਆ ਜਿਨਾ ਪ੍ਰੇਮ ਬਿਛੋਹੁ" },
-          { "shabad_id": "3980", "verse_id": "47360", "title": "ਵੈਸਾਖੁ ਭਲਾ ਸਾਖਾ ਵੇਸ ਕਰੇ" }
-        ] },
-        { "id": "sangrand_jeth", "name": "Jeth", "shabads": [
-          { "shabad_id": "358", "verse_id": "5452", "title": "ਹਰਿ ਜੇਠਿ ਜੁੜੰਦਾ ਲੋੜੀਐ ਜਿਸੁ ਅਗੈ ਸਭਿ ਨਿਵੰਨਿ" },
-          { "shabad_id": "3981", "verse_id": "47366", "title": "ਮਾਹੁ ਜੇਠੁ ਭਲਾ ਪ੍ਰੀਤਮੁ ਕਿਉ ਬਿਸਰੈ" }
-        ] },
-        { "id": "sangrand_harh", "name": "Harh (Asarh)", "shabads": [
-          { "shabad_id": "358", "verse_id": "5461", "title": "ਆਸਾੜੁ ਤਪੰਦਾ ਤਿਸੁ ਲਗੈ ਹਰਿ ਨਾਹੁ ਨ ਜਿੰਨਾ ਪਾਸਿ" },
-          { "shabad_id": "3982", "verse_id": "47372", "title": "ਆਸਾੜੁ ਭਲਾ ਸੂਰਜੁ ਗਗਨਿ ਤਪੈ" }
-        ] },
-        { "id": "sangrand_sawan", "name": "Sawan", "shabads": [
-          { "shabad_id": "358", "verse_id": "5470", "title": "ਸਾਵਣਿ ਸਰਸੀ ਕਾਮਣੀ ਚਰਨ ਕਮਲ ਸਿਉ ਪਿਆਰੁ" },
-          { "shabad_id": "3983", "verse_id": "47378", "title": "ਸਾਵਣਿ ਸਰਸ ਮਨਾ ਘਣ ਵਰਸਹਿ ਰੁਤਿ ਆਏ" }
-        ] },
-        { "id": "sangrand_bhadon", "name": "Bhadon", "shabads": [
-          { "shabad_id": "358", "verse_id": "5479", "title": "ਭਾਦੁਇ ਭਰਮਿ ਭੁਲਾਣੀਆ ਦੂਜੈ ਲਗਾ ਹੇਤੁ" },
-          { "shabad_id": "3984", "verse_id": "47384", "title": "ਭਾਦਉ ਭਰਮਿ ਭੁਲੀ ਭਰਿ ਜੋਬਨਿ ਪਛੁਤਾਣੀ" }
-        ] },
-        { "id": "sangrand_assu", "name": "Assu", "shabads": [
-          { "shabad_id": "358", "verse_id": "5488", "title": "ਅਸੁਨਿ ਪ੍ਰੇਮ ਉਮਾਹੜਾ ਕਿਉ ਮਿਲੀਐ ਹਰਿ ਜਾਇ" },
-          { "shabad_id": "3985", "verse_id": "47390", "title": "ਅਸੁਨਿ ਆਉ ਪਿਰਾ ਸਾ ਧਨ ਝੂਰਿ ਮੁਈ" }
-        ] },
-        { "id": "sangrand_katak", "name": "Katak", "shabads": [
-          { "shabad_id": "358", "verse_id": "5497", "title": "ਕਤਿਕਿ ਕਰਮ ਕਮਾਵਣੇ ਦੋਸੁ ਨ ਕਾਹੂ ਜੋਗੁ" },
-          { "shabad_id": "3986", "verse_id": "47396", "title": "ਕਤਕਿ ਕਿਰਤੁ ਪਇਆ ਜੋ ਪ੍ਰਭ ਭਾਇਆ" }
-        ] },
-        { "id": "sangrand_maghar", "name": "Maghar", "shabads": [
-          { "shabad_id": "358", "verse_id": "5506", "title": "ਮੰਘਿਰਿ ਮਾਹਿ ਸੋਹੰਦੀਆ ਹਰਿ ਪਿਰ ਸੰਗਿ ਬੈਠੜੀਆਹ" },
-          { "shabad_id": "3987", "verse_id": "47402", "title": "ਮੰਘਰ ਮਾਹੁ ਭਲਾ ਹਰਿ ਗੁਣ ਅੰਕਿ ਸਮਾਵਏ" }
-        ] },
-        { "id": "sangrand_poh", "name": "Poh", "shabads": [
-          { "shabad_id": "358", "verse_id": "5515", "title": "ਪੋਖਿ ਤੁਖਾਰੁ ਨ ਵਿਆਪਈ ਕੰਠਿ ਮਿਲਿਆ ਹਰਿ ਨਾਹੁ" },
-          { "shabad_id": "3988", "verse_id": "47408", "title": "ਪੋਖਿ ਤੁਖਾਰੁ ਪੜੈ ਵਣੁ ਤ੍ਰਿਣੁ ਰਸੁ ਸੋਖੈ" }
-        ] },
-        { "id": "sangrand_magh", "name": "Magh", "shabads": [
-          { "shabad_id": "358", "verse_id": "5524", "title": "ਮਾਘਿ ਮਜਨੁ ਸੰਗਿ ਸਾਧੂਆ ਧੂੜੀ ਕਰਿ ਇਸਨਾਨੁ" },
-          { "shabad_id": "3989", "verse_id": "47414", "title": "ਮਾਘਿ ਪੁਨੀਤ ਭਈ ਤੀਰਥੁ ਅੰਤਰਿ ਜਾਨਿਆ" }
-        ] },
-        { "id": "sangrand_phagun", "name": "Phagun", "shabads": [
-          { "shabad_id": "358", "verse_id": "5533", "title": "ਫਲਗੁਣਿ ਅਨੰਦ ਉਪਾਰਜਨਾ ਹਰਿ ਸਜਣ ਪ੍ਰਗਟੇ ਆਇ" },
-          { "shabad_id": "3990", "verse_id": "47419", "title": "ਫਲਗੁਨਿ ਮਨਿ ਰਹਸੀ ਪ੍ਰੇਮੁ ਸੁਭਾਇਆ" }
-        ] }
+        {
+          "id": "sangrand_chet",
+          "name": "Chet",
+          "shabads": [
+            { "shabad_id": "358", "verse_id": "5434", "title": "ਚੇਤਿ ਗੋਵਿੰਦੁ ਅਰਾਧੀਐ ਹੋਵੈ ਅਨੰਦੁ ਘਣਾ" },
+            { "shabad_id": "3979", "verse_id": "47354", "title": "ਚੇਤੁ ਬਸੰਤੁ ਭਲਾ ਭਵਰ ਸੁਹਾਵੜੇ" }
+          ]
+        },
+        {
+          "id": "sangrand_vaisakh",
+          "name": "Vaisakh",
+          "shabads": [
+            { "shabad_id": "358", "verse_id": "5443", "title": "ਵੈਸਾਖਿ ਧੀਰਨਿ ਕਿਉ ਵਾਢੀਆ ਜਿਨਾ ਪ੍ਰੇਮ ਬਿਛੋਹੁ" },
+            { "shabad_id": "3980", "verse_id": "47360", "title": "ਵੈਸਾਖੁ ਭਲਾ ਸਾਖਾ ਵੇਸ ਕਰੇ" }
+          ]
+        },
+        {
+          "id": "sangrand_jeth",
+          "name": "Jeth",
+          "shabads": [
+            { "shabad_id": "358", "verse_id": "5452", "title": "ਹਰਿ ਜੇਠਿ ਜੁੜੰਦਾ ਲੋੜੀਐ ਜਿਸੁ ਅਗੈ ਸਭਿ ਨਿਵੰਨਿ" },
+            { "shabad_id": "3981", "verse_id": "47366", "title": "ਮਾਹੁ ਜੇਠੁ ਭਲਾ ਪ੍ਰੀਤਮੁ ਕਿਉ ਬਿਸਰੈ" }
+          ]
+        },
+        {
+          "id": "sangrand_harh",
+          "name": "Harh (Asarh)",
+          "shabads": [
+            { "shabad_id": "358", "verse_id": "5461", "title": "ਆਸਾੜੁ ਤਪੰਦਾ ਤਿਸੁ ਲਗੈ ਹਰਿ ਨਾਹੁ ਨ ਜਿੰਨਾ ਪਾਸਿ" },
+            { "shabad_id": "3982", "verse_id": "47372", "title": "ਆਸਾੜੁ ਭਲਾ ਸੂਰਜੁ ਗਗਨਿ ਤਪੈ" }
+          ]
+        },
+        {
+          "id": "sangrand_sawan",
+          "name": "Sawan",
+          "shabads": [
+            { "shabad_id": "358", "verse_id": "5470", "title": "ਸਾਵਣਿ ਸਰਸੀ ਕਾਮਣੀ ਚਰਨ ਕਮਲ ਸਿਉ ਪਿਆਰੁ" },
+            { "shabad_id": "3983", "verse_id": "47378", "title": "ਸਾਵਣਿ ਸਰਸ ਮਨਾ ਘਣ ਵਰਸਹਿ ਰੁਤਿ ਆਏ" }
+          ]
+        },
+        {
+          "id": "sangrand_bhadon",
+          "name": "Bhadon",
+          "shabads": [
+            { "shabad_id": "358", "verse_id": "5479", "title": "ਭਾਦੁਇ ਭਰਮਿ ਭੁਲਾਣੀਆ ਦੂਜੈ ਲਗਾ ਹੇਤੁ" },
+            { "shabad_id": "3984", "verse_id": "47384", "title": "ਭਾਦਉ ਭਰਮਿ ਭੁਲੀ ਭਰਿ ਜੋਬਨਿ ਪਛੁਤਾਣੀ" }
+          ]
+        },
+        {
+          "id": "sangrand_assu",
+          "name": "Assu",
+          "shabads": [
+            { "shabad_id": "358", "verse_id": "5488", "title": "ਅਸੁਨਿ ਪ੍ਰੇਮ ਉਮਾਹੜਾ ਕਿਉ ਮਿਲੀਐ ਹਰਿ ਜਾਇ" },
+            { "shabad_id": "3985", "verse_id": "47390", "title": "ਅਸੁਨਿ ਆਉ ਪਿਰਾ ਸਾ ਧਨ ਝੂਰਿ ਮੁਈ" }
+          ]
+        },
+        {
+          "id": "sangrand_katak",
+          "name": "Katak",
+          "shabads": [
+            { "shabad_id": "358", "verse_id": "5497", "title": "ਕਤਿਕਿ ਕਰਮ ਕਮਾਵਣੇ ਦੋਸੁ ਨ ਕਾਹੂ ਜੋਗੁ" },
+            { "shabad_id": "3986", "verse_id": "47396", "title": "ਕਤਕਿ ਕਿਰਤੁ ਪਇਆ ਜੋ ਪ੍ਰਭ ਭਾਇਆ" }
+          ]
+        },
+        {
+          "id": "sangrand_maghar",
+          "name": "Maghar",
+          "shabads": [
+            { "shabad_id": "358", "verse_id": "5506", "title": "ਮੰਘਿਰਿ ਮਾਹਿ ਸੋਹੰਦੀਆ ਹਰਿ ਪਿਰ ਸੰਗਿ ਬੈਠੜੀਆਹ" },
+            { "shabad_id": "3987", "verse_id": "47402", "title": "ਮੰਘਰ ਮਾਹੁ ਭਲਾ ਹਰਿ ਗੁਣ ਅੰਕਿ ਸਮਾਵਏ" }
+          ]
+        },
+        {
+          "id": "sangrand_poh",
+          "name": "Poh",
+          "shabads": [
+            { "shabad_id": "358", "verse_id": "5515", "title": "ਪੋਖਿ ਤੁਖਾਰੁ ਨ ਵਿਆਪਈ ਕੰਠਿ ਮਿਲਿਆ ਹਰਿ ਨਾਹੁ" },
+            { "shabad_id": "3988", "verse_id": "47408", "title": "ਪੋਖਿ ਤੁਖਾਰੁ ਪੜੈ ਵਣੁ ਤ੍ਰਿਣੁ ਰਸੁ ਸੋਖੈ" }
+          ]
+        },
+        {
+          "id": "sangrand_magh",
+          "name": "Magh",
+          "shabads": [
+            { "shabad_id": "358", "verse_id": "5524", "title": "ਮਾਘਿ ਮਜਨੁ ਸੰਗਿ ਸਾਧੂਆ ਧੂੜੀ ਕਰਿ ਇਸਨਾਨੁ" },
+            { "shabad_id": "3989", "verse_id": "47414", "title": "ਮਾਘਿ ਪੁਨੀਤ ਭਈ ਤੀਰਥੁ ਅੰਤਰਿ ਜਾਨਿਆ" }
+          ]
+        },
+        {
+          "id": "sangrand_phagun",
+          "name": "Phagun",
+          "shabads": [
+            { "shabad_id": "358", "verse_id": "5533", "title": "ਫਲਗੁਣਿ ਅਨੰਦ ਉਪਾਰਜਨਾ ਹਰਿ ਸਜਣ ਪ੍ਰਗਟੇ ਆਇ" },
+            { "shabad_id": "3990", "verse_id": "47419", "title": "ਫਲਗੁਨਿ ਮਨਿ ਰਹਸੀ ਪ੍ਰੇਮੁ ਸੁਭਾਇਆ" }
+          ]
+        }
       ]
     },
     {
       "id": "themes",
       "name": "Themes",
       "folders": [
-        { "id": "theme_naam_simran", "name": "Naam Simran", "shabads": [
-          { "shabad_id": "2554", "verse_id": "28969", "title": "ਜਪਿ ਮਨ ਸਤਿ ਨਾਮੁ ਸਦਾ ਸਤਿ ਨਾਮੁ" },
-          { "shabad_id": "875", "verse_id": "11534", "title": "ਪ੍ਰਭ ਕਾ ਸਿਮਰਨੁ ਸਭ ਤੇ ਊਚਾ" },
-          { "shabad_id": "872", "verse_id": "11502", "title": "ਸਿਮਰਉ ਸਿਮਰਿ ਸਿਮਰਿ ਸੁਖੁ ਪਾਵਉ" }
-        ] },
-        { "id": "theme_ardas", "name": "Ardas", "shabads": [
-          { "shabad_id": "906", "verse_id": "11825", "title": "ਤੂ ਠਾਕੁਰੁ ਤੁਮ ਪਹਿ ਅਰਦਾਸਿ" },
-          { "shabad_id": "2808", "verse_id": "31458", "title": "ਦੁਇ ਕਰ ਜੋੜਿ ਕਰਉ ਅਰਦਾਸਿ" },
-          { "shabad_id": "261", "verse_id": "3646", "title": "ਕੀਤਾ ਲੋੜੀਐ ਕੰਮੁ ਸੁ ਹਰਿ ਪਹਿ ਆਖੀਐ" },
-          { "shabad_id": "12794", "verse_id": "140035", "title": "ਹਮਰੀ ਕਰੋ ਹਾਥ ਦੈ ਰੱਛਾ" }
-        ] },
-        { "id": "theme_hukam", "name": "Hukam (Bhana)", "shabads": [
-          { "shabad_id": "2", "verse_id": "11", "title": "ਹੁਕਮੀ ਹੋਵਨਿ ਆਕਾਰ ਹੁਕਮੁ ਨ ਕਹਿਆ ਜਾਈ" },
-          { "shabad_id": "1", "verse_id": "10", "title": "ਹੁਕਮਿ ਰਜਾਈ ਚਲਣਾ ਨਾਨਕ ਲਿਖਿਆ ਨਾਲਿ" },
-          { "shabad_id": "1528", "verse_id": "18011", "title": "ਤੇਰਾ ਕੀਆ ਮੀਠਾ ਲਾਗੈ" },
-          { "shabad_id": "25", "verse_id": "234", "title": "ਬੰਦਿ ਖਲਾਸੀ ਭਾਣੈ ਹੋਇ" }
-        ] },
-        { "id": "theme_guru_mahima", "name": "Guru Mahima", "shabads": [
-          { "shabad_id": "3235", "verse_id": "36597", "title": "ਗੁਰੁ ਮੇਰੀ ਪੂਜਾ ਗੁਰੁ ਗੋਬਿੰਦੁ" },
-          { "shabad_id": "1685", "verse_id": "20760", "title": "ਬਲਿਹਾਰੀ ਗੁਰ ਆਪਣੇ ਦਿਉਹਾੜੀ ਸਦ ਵਾਰ" },
-          { "shabad_id": "1686", "verse_id": "20763", "title": "ਜੇ ਸਉ ਚੰਦਾ ਉਗਵਹਿ ਸੂਰਜ ਚੜਹਿ ਹਜਾਰ" },
-          { "shabad_id": "277", "verse_id": "3834", "title": "ਮੇਰਾ ਮਨੁ ਲੋਚੈ ਗੁਰ ਦਰਸਨ ਤਾਈ" }
-        ] },
-        { "id": "theme_sewa", "name": "Sewa", "shabads": [
-          { "shabad_id": "86", "verse_id": "1081", "title": "ਵਿਚਿ ਦੁਨੀਆ ਸੇਵ ਕਮਾਈਐ" },
-          { "shabad_id": "1026", "verse_id": "12947", "title": "ਸੇਵਾ ਕਰਤ ਹੋਇ ਨਿਹਕਾਮੀ" },
-          { "shabad_id": "2431", "verse_id": "27869", "title": "ਸਤਿਗੁਰ ਕੀ ਸੇਵਾ ਸਫਲੁ ਹੈ ਜੇ ਕੋ ਕਰੇ ਚਿਤੁ ਲਾਇ" }
-        ] },
-        { "id": "theme_sangat", "name": "Sangat", "shabads": [
-          { "shabad_id": "182", "verse_id": "2893", "title": "ਸਤਸੰਗਤਿ ਕੈਸੀ ਜਾਣੀਐ" },
-          { "shabad_id": "271", "verse_id": "3760", "title": "ਮਿਲਿ ਸਤਸੰਗਤਿ ਖੋਜੁ ਦਸਾਈ ਵਿਚਿ ਸੰਗਤਿ ਹਰਿ ਪ੍ਰਭੁ ਵਸੈ ਜੀਉ" },
-          { "shabad_id": "4713", "verse_id": "55528", "title": "ਬਿਸਰਿ ਗਈ ਸਭ ਤਾਤਿ ਪਰਾਈ" }
-        ] },
-        { "id": "theme_nimrata", "name": "Nimrata (Humility)", "shabads": [
-          { "shabad_id": "1729", "verse_id": "21143", "title": "ਮਿਠਤੁ ਨੀਵੀ ਨਾਨਕਾ ਗੁਣ ਚੰਗਿਆਈਆ ਤਤੁ" },
-          { "shabad_id": "895", "verse_id": "11724", "title": "ਆਪਸ ਕਉ ਜੋ ਜਾਣੈ ਨੀਚਾ" },
-          { "shabad_id": "4975", "verse_id": "58057", "title": "ਕਬੀਰ ਸਭ ਤੇ ਹਮ ਬੁਰੇ ਹਮ ਤਜਿ ਭਲੋ ਸਭੁ ਕੋਇ" }
-        ] },
-        { "id": "theme_prem", "name": "Prem (Love)", "shabads": [
-          { "shabad_id": "5475", "verse_id": "59691", "title": "ਜਉ ਤਉ ਪ੍ਰੇਮ ਖੇਲਣ ਕਾ ਚਾਉ" },
-          { "shabad_id": "7426", "verse_id": "75146", "title": "ਸਾਚੁ ਕਹੋਂ ਸੁਨ ਲੇਹੁ ਸਭੈ ਜਿਨ ਪ੍ਰੇਮ ਕੀਓ ਤਿਨ ਹੀ ਪ੍ਰਭੁ ਪਾਇਓ" },
-          { "shabad_id": "164", "verse_id": "2416", "title": "ਰੇ ਮਨ ਐਸੀ ਹਰਿ ਸਿਉ ਪ੍ਰੀਤਿ ਕਰਿ ਜੈਸੀ ਜਲ ਕਮਲੇਹਿ" }
-        ] },
-        { "id": "theme_vairag", "name": "Vairag (Detachment)", "shabads": [
-          { "shabad_id": "2062", "verse_id": "23769", "title": "ਜਗਤ ਮੈ ਝੂਠੀ ਦੇਖੀ ਪ੍ਰੀਤਿ" },
-          { "shabad_id": "2402", "verse_id": "27461", "title": "ਇਹ ਜਗਿ ਮੀਤੁ ਨ ਦੇਖਿਓ ਕੋਈ" },
-          { "shabad_id": "2614", "verse_id": "29516", "title": "ਕਾਹੇ ਰੇ ਬਨ ਖੋਜਨ ਜਾਈ" },
-          { "shabad_id": "5530", "verse_id": "60314", "title": "ਰਾਮੁ ਗਇਓ ਰਾਵਨੁ ਗਇਓ ਜਾ ਕਉ ਬਹੁ ਪਰਵਾਰੁ" }
-        ] },
-        { "id": "theme_anand", "name": "Anand (Bliss)", "shabads": [
-          { "shabad_id": "333375", "verse_id": "39130", "title": "ਅਨੰਦੁ ਭਇਆ ਮੇਰੀ ਮਾਏ ਸਤਿਗੁਰੂ ਮੈ ਪਾਇਆ" },
-          { "shabad_id": "3375", "verse_id": "39161", "title": "ਆਨੰਦੁ ਆਨੰਦੁ ਸਭੁ ਕੋ ਕਹੈ ਆਨੰਦੁ ਗੁਰੂ ਤੇ ਜਾਣਿਆ" },
-          { "shabad_id": "129", "verse_id": "1786", "title": "ਲਖ ਖੁਸੀਆ ਪਾਤਿਸਾਹੀਆ ਜੇ ਸਤਿਗੁਰੁ ਨਦਰਿ ਕਰੇਇ" }
-        ] },
-        { "id": "theme_shanti", "name": "Shanti (Peace)", "shabads": [
-          { "shabad_id": "3027", "verse_id": "34282", "title": "ਸਾਂਤਿ ਪਾਈ ਗੁਰਿ ਸਤਿਗੁਰਿ ਪੂਰੇ" },
-          { "shabad_id": "873", "verse_id": "11512", "title": "ਸੁਖਮਨੀ ਸੁਖ ਅੰਮ੍ਰਿਤ ਪ੍ਰਭ ਨਾਮੁ" },
-          { "shabad_id": "2355", "verse_id": "26928", "title": "ਠਾਢਿ ਪਾਈ ਕਰਤਾਰੇ" }
-        ] },
-        { "id": "theme_rakhya", "name": "Rakhya (Protection)", "shabads": [
-          { "shabad_id": "12794", "verse_id": "140035", "title": "ਹਮਰੀ ਕਰੋ ਹਾਥ ਦੈ ਰੱਛਾ" },
-          { "shabad_id": "3085", "verse_id": "34821", "title": "ਤਾਤੀ ਵਾਉ ਨ ਲਗਈ ਪਾਰਬ੍ਰਹਮ ਸਰਣਾਈ" },
-          { "shabad_id": "2367", "verse_id": "27113", "title": "ਗੁਰ ਕਾ ਸਬਦੁ ਰਖਵਾਰੇ" },
-          { "shabad_id": "4064", "verse_id": "48377", "title": "ਰਾਖਾ ਏਕੁ ਹਮਾਰਾ ਸੁਆਮੀ" },
-          { "shabad_id": "2863", "verse_id": "32076", "title": "ਜਿਸ ਕੇ ਸਿਰ ਊਪਰਿ ਤੂੰ ਸੁਆਮੀ ਸੋ ਦੁਖੁ ਕੈਸਾ ਪਾਵੈ" }
-        ] },
-        { "id": "theme_bakhshish", "name": "Bakhshish (Forgiveness)", "shabads": [
-          { "shabad_id": "5478", "verse_id": "59850", "title": "ਅਸੀ ਖਤੇ ਬਹੁਤੁ ਕਮਾਵਦੇ ਅੰਤੁ ਨ ਪਾਰਾਵਾਰੁ" },
-          { "shabad_id": "2316", "verse_id": "26551", "title": "ਹਮ ਮੈਲੇ ਤੁਮ ਊਜਲ ਕਰਤੇ ਹਮ ਨਿਰਗੁਨ ਤੂ ਦਾਤਾ" },
-          { "shabad_id": "2361", "verse_id": "27041", "title": "ਜੈਸਾ ਬਾਲਕੁ ਭਾਇ ਸੁਭਾਈ ਲਖ ਅਪਰਾਧ ਕਮਾਵੈ" }
-        ] },
-        { "id": "theme_panj_vikar", "name": "Panj Vikar (Kaam, Krodh, Lobh, Moh, Ahankar)", "shabads": [
-          { "shabad_id": "4945", "verse_id": "57792", "title": "ਹੇ ਕਾਮੰ ਨਰਕ ਬਿਸ੍ਰਾਮੰ ਬਹੁ ਜੋਨੀ ਭ੍ਰਮਾਵਣਹ" },
-          { "shabad_id": "4946", "verse_id": "57796", "title": "ਹੇ ਕਲਿ ਮੂਲ ਕ੍ਰੋਧੰ ਕਦੰਚ ਕਰੁਣਾ ਨ ਉਪਰਜਤੇ" },
-          { "shabad_id": "4947", "verse_id": "57800", "title": "ਹੇ ਲੋਭਾ ਲੰਪਟ ਸੰਗ ਸਿਰਮੋਰਹ ਅਨਿਕ ਲਹਰੀ ਕਲੋਲਤੇ" },
-          { "shabad_id": "4944", "verse_id": "57789", "title": "ਹੇ ਅਜਿਤ ਸੂਰ ਸੰਗ੍ਰਾਮੰ ਅਤਿ ਬਲਨਾ ਬਹੁ ਮਰਦਨਹ" },
-          { "shabad_id": "4948", "verse_id": "57805", "title": "ਹੇ ਜਨਮ ਮਰਣ ਮੂਲੰ ਅਹੰਕਾਰੰ ਪਾਪਾਤਮਾ" }
-        ] },
-        { "id": "theme_maya", "name": "Maya", "shabads": [
-          { "shabad_id": "2425", "verse_id": "27834", "title": "ਮਾਇਆ ਮਮਤਾ ਮੋਹਣੀ ਜਿਨਿ ਵਿਣੁ ਦੰਤਾ ਜਗੁ ਖਾਇਆ" },
-          { "shabad_id": "3375", "verse_id": "39279", "title": "ਏਹ ਮਾਇਆ ਜਿਤੁ ਹਰਿ ਵਿਸਰੈ ਮੋਹੁ ਉਪਜੈ ਭਾਉ ਦੂਜਾ ਲਾਇਆ" },
-          { "shabad_id": "56", "verse_id": "623", "title": "ਬਾਬਾ ਮਾਇਆ ਰਚਨਾ ਧੋਹੁ" }
-        ] },
-        { "id": "theme_maut", "name": "Maut (Death)", "shabads": [
-          { "shabad_id": "2195", "verse_id": "25338", "title": "ਮਰਣੁ ਨ ਮੰਦਾ ਲੋਕਾ ਆਖੀਐ ਜੇ ਮਰਿ ਜਾਣੈ ਐਸਾ ਕੋਇ" },
-          { "shabad_id": "4990", "verse_id": "58087", "title": "ਕਬੀਰ ਜਿਸੁ ਮਰਨੇ ਤੇ ਜਗੁ ਡਰੈ ਮੇਰੇ ਮਨਿ ਆਨੰਦੁ" },
-          { "shabad_id": "5505", "verse_id": "60264", "title": "ਜੈਸੇ ਜਲ ਤੇ ਬੁਦਬੁਦਾ ਉਪਜੈ ਬਿਨਸੈ ਨੀਤ" },
-          { "shabad_id": "71", "verse_id": "855", "title": "ਮਰਣੈ ਕੀ ਚਿੰਤਾ ਨਹੀ ਜੀਵਣ ਕੀ ਨਹੀ ਆਸ" }
-        ] },
-        { "id": "theme_kudrat", "name": "Kudrat (Nature)", "shabads": [
-          { "shabad_id": "1721", "verse_id": "21092", "title": "ਬਲਿਹਾਰੀ ਕੁਦਰਤਿ ਵਸਿਆ" },
-          { "shabad_id": "1693", "verse_id": "20812", "title": "ਵਿਸਮਾਦੁ ਨਾਦ ਵਿਸਮਾਦੁ ਵੇਦ" },
-          { "shabad_id": "1694", "verse_id": "20829", "title": "ਕੁਦਰਤਿ ਦਿਸੈ ਕੁਦਰਤਿ ਸੁਣੀਐ ਕੁਦਰਤਿ ਭਉ ਸੁਖ ਸਾਰੁ" },
-          { "shabad_id": "2533", "verse_id": "28687", "title": "ਗਗਨ ਮੈ ਥਾਲੁ ਰਵਿ ਚੰਦੁ ਦੀਪਕ ਬਨੇ ਤਾਰਿਕਾ ਮੰਡਲ ਜਨਕ ਮੋਤੀ" }
-        ] },
-        { "id": "theme_kirat", "name": "Kirat (Honest Work)", "shabads": [
-          { "shabad_id": "4480", "verse_id": "53371", "title": "ਘਾਲਿ ਖਾਇ ਕਿਛੁ ਹਥਹੁ ਦੇਇ" },
-          { "shabad_id": "1991", "verse_id": "23250", "title": "ਉਦਮੁ ਕਰੇਦਿਆ ਜੀਉ ਤੂੰ ਕਮਾਵਦਿਆ ਸੁਖ ਭੁੰਚੁ" },
-          { "shabad_id": "5180", "verse_id": "58472", "title": "ਹਾਥ ਪਾਉ ਕਰਿ ਕਾਮੁ ਸਭੁ ਚੀਤੁ ਨਿਰੰਜਨ ਨਾਲਿ" },
-          { "shabad_id": "380", "verse_id": "5739", "title": "ਹਕੁ ਪਰਾਇਆ ਨਾਨਕਾ ਉਸੁ ਸੂਅਰ ਉਸੁ ਗਾਇ" }
-        ] },
-        { "id": "theme_sach", "name": "Sach (Truth)", "shabads": [
-          { "shabad_id": "167", "verse_id": "2522", "title": "ਸਚਹੁ ਓਰੈ ਸਭੁ ਕੋ ਉਪਰਿ ਸਚੁ ਆਚਾਰੁ" },
-          { "shabad_id": "1715", "verse_id": "21042", "title": "ਸਚੁ ਤਾ ਪਰੁ ਜਾਣੀਐ ਜਾ ਰਿਦੈ ਸਚਾ ਹੋਇ" },
-          { "shabad_id": "1", "verse_id": "3", "title": "ਆਦਿ ਸਚੁ ਜੁਗਾਦਿ ਸਚੁ" },
-          { "shabad_id": "3489", "verse_id": "40726", "title": "ਕੂੜ ਨਿਖੁਟੇ ਨਾਨਕਾ ਓੜਕਿ ਸਚਿ ਰਹੀ" }
-        ] }
+        {
+          "id": "theme_naam_simran",
+          "name": "Naam Simran",
+          "shabads": [
+            { "shabad_id": "2554", "verse_id": "28969", "title": "ਜਪਿ ਮਨ ਸਤਿ ਨਾਮੁ ਸਦਾ ਸਤਿ ਨਾਮੁ" },
+            { "shabad_id": "875", "verse_id": "11534", "title": "ਪ੍ਰਭ ਕਾ ਸਿਮਰਨੁ ਸਭ ਤੇ ਊਚਾ" },
+            { "shabad_id": "872", "verse_id": "11502", "title": "ਸਿਮਰਉ ਸਿਮਰਿ ਸਿਮਰਿ ਸੁਖੁ ਪਾਵਉ" }
+          ]
+        },
+        {
+          "id": "theme_ardas",
+          "name": "Ardas",
+          "shabads": [
+            { "shabad_id": "906", "verse_id": "11825", "title": "ਤੂ ਠਾਕੁਰੁ ਤੁਮ ਪਹਿ ਅਰਦਾਸਿ" },
+            { "shabad_id": "2808", "verse_id": "31458", "title": "ਦੁਇ ਕਰ ਜੋੜਿ ਕਰਉ ਅਰਦਾਸਿ" },
+            { "shabad_id": "261", "verse_id": "3646", "title": "ਕੀਤਾ ਲੋੜੀਐ ਕੰਮੁ ਸੁ ਹਰਿ ਪਹਿ ਆਖੀਐ" },
+            { "shabad_id": "12794", "verse_id": "140035", "title": "ਹਮਰੀ ਕਰੋ ਹਾਥ ਦੈ ਰੱਛਾ" }
+          ]
+        },
+        {
+          "id": "theme_hukam",
+          "name": "Hukam (Bhana)",
+          "shabads": [
+            { "shabad_id": "2", "verse_id": "11", "title": "ਹੁਕਮੀ ਹੋਵਨਿ ਆਕਾਰ ਹੁਕਮੁ ਨ ਕਹਿਆ ਜਾਈ" },
+            { "shabad_id": "1", "verse_id": "10", "title": "ਹੁਕਮਿ ਰਜਾਈ ਚਲਣਾ ਨਾਨਕ ਲਿਖਿਆ ਨਾਲਿ" },
+            { "shabad_id": "1528", "verse_id": "18011", "title": "ਤੇਰਾ ਕੀਆ ਮੀਠਾ ਲਾਗੈ" },
+            { "shabad_id": "25", "verse_id": "234", "title": "ਬੰਦਿ ਖਲਾਸੀ ਭਾਣੈ ਹੋਇ" }
+          ]
+        },
+        {
+          "id": "theme_guru_mahima",
+          "name": "Guru Mahima",
+          "shabads": [
+            { "shabad_id": "3235", "verse_id": "36597", "title": "ਗੁਰੁ ਮੇਰੀ ਪੂਜਾ ਗੁਰੁ ਗੋਬਿੰਦੁ" },
+            { "shabad_id": "1685", "verse_id": "20760", "title": "ਬਲਿਹਾਰੀ ਗੁਰ ਆਪਣੇ ਦਿਉਹਾੜੀ ਸਦ ਵਾਰ" },
+            { "shabad_id": "1686", "verse_id": "20763", "title": "ਜੇ ਸਉ ਚੰਦਾ ਉਗਵਹਿ ਸੂਰਜ ਚੜਹਿ ਹਜਾਰ" },
+            { "shabad_id": "277", "verse_id": "3834", "title": "ਮੇਰਾ ਮਨੁ ਲੋਚੈ ਗੁਰ ਦਰਸਨ ਤਾਈ" }
+          ]
+        },
+        {
+          "id": "theme_sewa",
+          "name": "Sewa",
+          "shabads": [
+            { "shabad_id": "86", "verse_id": "1081", "title": "ਵਿਚਿ ਦੁਨੀਆ ਸੇਵ ਕਮਾਈਐ" },
+            { "shabad_id": "1026", "verse_id": "12947", "title": "ਸੇਵਾ ਕਰਤ ਹੋਇ ਨਿਹਕਾਮੀ" },
+            { "shabad_id": "2431", "verse_id": "27869", "title": "ਸਤਿਗੁਰ ਕੀ ਸੇਵਾ ਸਫਲੁ ਹੈ ਜੇ ਕੋ ਕਰੇ ਚਿਤੁ ਲਾਇ" }
+          ]
+        },
+        {
+          "id": "theme_sangat",
+          "name": "Sangat",
+          "shabads": [
+            { "shabad_id": "182", "verse_id": "2893", "title": "ਸਤਸੰਗਤਿ ਕੈਸੀ ਜਾਣੀਐ" },
+            { "shabad_id": "271", "verse_id": "3760", "title": "ਮਿਲਿ ਸਤਸੰਗਤਿ ਖੋਜੁ ਦਸਾਈ ਵਿਚਿ ਸੰਗਤਿ ਹਰਿ ਪ੍ਰਭੁ ਵਸੈ ਜੀਉ" },
+            { "shabad_id": "4713", "verse_id": "55528", "title": "ਬਿਸਰਿ ਗਈ ਸਭ ਤਾਤਿ ਪਰਾਈ" }
+          ]
+        },
+        {
+          "id": "theme_nimrata",
+          "name": "Nimrata (Humility)",
+          "shabads": [
+            { "shabad_id": "1729", "verse_id": "21143", "title": "ਮਿਠਤੁ ਨੀਵੀ ਨਾਨਕਾ ਗੁਣ ਚੰਗਿਆਈਆ ਤਤੁ" },
+            { "shabad_id": "895", "verse_id": "11724", "title": "ਆਪਸ ਕਉ ਜੋ ਜਾਣੈ ਨੀਚਾ" },
+            { "shabad_id": "4975", "verse_id": "58057", "title": "ਕਬੀਰ ਸਭ ਤੇ ਹਮ ਬੁਰੇ ਹਮ ਤਜਿ ਭਲੋ ਸਭੁ ਕੋਇ" }
+          ]
+        },
+        {
+          "id": "theme_prem",
+          "name": "Prem (Love)",
+          "shabads": [
+            { "shabad_id": "5475", "verse_id": "59691", "title": "ਜਉ ਤਉ ਪ੍ਰੇਮ ਖੇਲਣ ਕਾ ਚਾਉ" },
+            { "shabad_id": "7426", "verse_id": "75146", "title": "ਸਾਚੁ ਕਹੋਂ ਸੁਨ ਲੇਹੁ ਸਭੈ ਜਿਨ ਪ੍ਰੇਮ ਕੀਓ ਤਿਨ ਹੀ ਪ੍ਰਭੁ ਪਾਇਓ" },
+            { "shabad_id": "164", "verse_id": "2416", "title": "ਰੇ ਮਨ ਐਸੀ ਹਰਿ ਸਿਉ ਪ੍ਰੀਤਿ ਕਰਿ ਜੈਸੀ ਜਲ ਕਮਲੇਹਿ" }
+          ]
+        },
+        {
+          "id": "theme_vairag",
+          "name": "Vairag (Detachment)",
+          "shabads": [
+            { "shabad_id": "2062", "verse_id": "23769", "title": "ਜਗਤ ਮੈ ਝੂਠੀ ਦੇਖੀ ਪ੍ਰੀਤਿ" },
+            { "shabad_id": "2402", "verse_id": "27461", "title": "ਇਹ ਜਗਿ ਮੀਤੁ ਨ ਦੇਖਿਓ ਕੋਈ" },
+            { "shabad_id": "2614", "verse_id": "29516", "title": "ਕਾਹੇ ਰੇ ਬਨ ਖੋਜਨ ਜਾਈ" },
+            { "shabad_id": "5530", "verse_id": "60314", "title": "ਰਾਮੁ ਗਇਓ ਰਾਵਨੁ ਗਇਓ ਜਾ ਕਉ ਬਹੁ ਪਰਵਾਰੁ" }
+          ]
+        },
+        {
+          "id": "theme_anand",
+          "name": "Anand (Bliss)",
+          "shabads": [
+            { "shabad_id": "333375", "verse_id": "39130", "title": "ਅਨੰਦੁ ਭਇਆ ਮੇਰੀ ਮਾਏ ਸਤਿਗੁਰੂ ਮੈ ਪਾਇਆ" },
+            { "shabad_id": "3375", "verse_id": "39161", "title": "ਆਨੰਦੁ ਆਨੰਦੁ ਸਭੁ ਕੋ ਕਹੈ ਆਨੰਦੁ ਗੁਰੂ ਤੇ ਜਾਣਿਆ" },
+            { "shabad_id": "129", "verse_id": "1786", "title": "ਲਖ ਖੁਸੀਆ ਪਾਤਿਸਾਹੀਆ ਜੇ ਸਤਿਗੁਰੁ ਨਦਰਿ ਕਰੇਇ" }
+          ]
+        },
+        {
+          "id": "theme_shanti",
+          "name": "Shanti (Peace)",
+          "shabads": [
+            { "shabad_id": "3027", "verse_id": "34282", "title": "ਸਾਂਤਿ ਪਾਈ ਗੁਰਿ ਸਤਿਗੁਰਿ ਪੂਰੇ" },
+            { "shabad_id": "873", "verse_id": "11512", "title": "ਸੁਖਮਨੀ ਸੁਖ ਅੰਮ੍ਰਿਤ ਪ੍ਰਭ ਨਾਮੁ" },
+            { "shabad_id": "2355", "verse_id": "26928", "title": "ਠਾਢਿ ਪਾਈ ਕਰਤਾਰੇ" }
+          ]
+        },
+        {
+          "id": "theme_rakhya",
+          "name": "Rakhya (Protection)",
+          "shabads": [
+            { "shabad_id": "12794", "verse_id": "140035", "title": "ਹਮਰੀ ਕਰੋ ਹਾਥ ਦੈ ਰੱਛਾ" },
+            { "shabad_id": "3085", "verse_id": "34821", "title": "ਤਾਤੀ ਵਾਉ ਨ ਲਗਈ ਪਾਰਬ੍ਰਹਮ ਸਰਣਾਈ" },
+            { "shabad_id": "2367", "verse_id": "27113", "title": "ਗੁਰ ਕਾ ਸਬਦੁ ਰਖਵਾਰੇ" },
+            { "shabad_id": "4064", "verse_id": "48377", "title": "ਰਾਖਾ ਏਕੁ ਹਮਾਰਾ ਸੁਆਮੀ" },
+            { "shabad_id": "2863", "verse_id": "32076", "title": "ਜਿਸ ਕੇ ਸਿਰ ਊਪਰਿ ਤੂੰ ਸੁਆਮੀ ਸੋ ਦੁਖੁ ਕੈਸਾ ਪਾਵੈ" }
+          ]
+        },
+        {
+          "id": "theme_bakhshish",
+          "name": "Bakhshish (Forgiveness)",
+          "shabads": [
+            { "shabad_id": "5478", "verse_id": "59850", "title": "ਅਸੀ ਖਤੇ ਬਹੁਤੁ ਕਮਾਵਦੇ ਅੰਤੁ ਨ ਪਾਰਾਵਾਰੁ" },
+            { "shabad_id": "2316", "verse_id": "26551", "title": "ਹਮ ਮੈਲੇ ਤੁਮ ਊਜਲ ਕਰਤੇ ਹਮ ਨਿਰਗੁਨ ਤੂ ਦਾਤਾ" },
+            { "shabad_id": "2361", "verse_id": "27041", "title": "ਜੈਸਾ ਬਾਲਕੁ ਭਾਇ ਸੁਭਾਈ ਲਖ ਅਪਰਾਧ ਕਮਾਵੈ" }
+          ]
+        },
+        {
+          "id": "theme_panj_vikar",
+          "name": "Panj Vikar (Kaam, Krodh, Lobh, Moh, Ahankar)",
+          "shabads": [
+            { "shabad_id": "4945", "verse_id": "57792", "title": "ਹੇ ਕਾਮੰ ਨਰਕ ਬਿਸ੍ਰਾਮੰ ਬਹੁ ਜੋਨੀ ਭ੍ਰਮਾਵਣਹ" },
+            { "shabad_id": "4946", "verse_id": "57796", "title": "ਹੇ ਕਲਿ ਮੂਲ ਕ੍ਰੋਧੰ ਕਦੰਚ ਕਰੁਣਾ ਨ ਉਪਰਜਤੇ" },
+            { "shabad_id": "4947", "verse_id": "57800", "title": "ਹੇ ਲੋਭਾ ਲੰਪਟ ਸੰਗ ਸਿਰਮੋਰਹ ਅਨਿਕ ਲਹਰੀ ਕਲੋਲਤੇ" },
+            { "shabad_id": "4944", "verse_id": "57789", "title": "ਹੇ ਅਜਿਤ ਸੂਰ ਸੰਗ੍ਰਾਮੰ ਅਤਿ ਬਲਨਾ ਬਹੁ ਮਰਦਨਹ" },
+            { "shabad_id": "4948", "verse_id": "57805", "title": "ਹੇ ਜਨਮ ਮਰਣ ਮੂਲੰ ਅਹੰਕਾਰੰ ਪਾਪਾਤਮਾ" }
+          ]
+        },
+        {
+          "id": "theme_maya",
+          "name": "Maya",
+          "shabads": [
+            { "shabad_id": "2425", "verse_id": "27834", "title": "ਮਾਇਆ ਮਮਤਾ ਮੋਹਣੀ ਜਿਨਿ ਵਿਣੁ ਦੰਤਾ ਜਗੁ ਖਾਇਆ" },
+            { "shabad_id": "3375", "verse_id": "39279", "title": "ਏਹ ਮਾਇਆ ਜਿਤੁ ਹਰਿ ਵਿਸਰੈ ਮੋਹੁ ਉਪਜੈ ਭਾਉ ਦੂਜਾ ਲਾਇਆ" },
+            { "shabad_id": "56", "verse_id": "623", "title": "ਬਾਬਾ ਮਾਇਆ ਰਚਨਾ ਧੋਹੁ" }
+          ]
+        },
+        {
+          "id": "theme_maut",
+          "name": "Maut (Death)",
+          "shabads": [
+            { "shabad_id": "2195", "verse_id": "25338", "title": "ਮਰਣੁ ਨ ਮੰਦਾ ਲੋਕਾ ਆਖੀਐ ਜੇ ਮਰਿ ਜਾਣੈ ਐਸਾ ਕੋਇ" },
+            { "shabad_id": "4990", "verse_id": "58087", "title": "ਕਬੀਰ ਜਿਸੁ ਮਰਨੇ ਤੇ ਜਗੁ ਡਰੈ ਮੇਰੇ ਮਨਿ ਆਨੰਦੁ" },
+            { "shabad_id": "5505", "verse_id": "60264", "title": "ਜੈਸੇ ਜਲ ਤੇ ਬੁਦਬੁਦਾ ਉਪਜੈ ਬਿਨਸੈ ਨੀਤ" },
+            { "shabad_id": "71", "verse_id": "855", "title": "ਮਰਣੈ ਕੀ ਚਿੰਤਾ ਨਹੀ ਜੀਵਣ ਕੀ ਨਹੀ ਆਸ" }
+          ]
+        },
+        {
+          "id": "theme_kudrat",
+          "name": "Kudrat (Nature)",
+          "shabads": [
+            { "shabad_id": "1721", "verse_id": "21092", "title": "ਬਲਿਹਾਰੀ ਕੁਦਰਤਿ ਵਸਿਆ" },
+            { "shabad_id": "1693", "verse_id": "20812", "title": "ਵਿਸਮਾਦੁ ਨਾਦ ਵਿਸਮਾਦੁ ਵੇਦ" },
+            { "shabad_id": "1694", "verse_id": "20829", "title": "ਕੁਦਰਤਿ ਦਿਸੈ ਕੁਦਰਤਿ ਸੁਣੀਐ ਕੁਦਰਤਿ ਭਉ ਸੁਖ ਸਾਰੁ" },
+            { "shabad_id": "2533", "verse_id": "28687", "title": "ਗਗਨ ਮੈ ਥਾਲੁ ਰਵਿ ਚੰਦੁ ਦੀਪਕ ਬਨੇ ਤਾਰਿਕਾ ਮੰਡਲ ਜਨਕ ਮੋਤੀ" }
+          ]
+        },
+        {
+          "id": "theme_kirat",
+          "name": "Kirat (Honest Work)",
+          "shabads": [
+            { "shabad_id": "4480", "verse_id": "53371", "title": "ਘਾਲਿ ਖਾਇ ਕਿਛੁ ਹਥਹੁ ਦੇਇ" },
+            { "shabad_id": "1991", "verse_id": "23250", "title": "ਉਦਮੁ ਕਰੇਦਿਆ ਜੀਉ ਤੂੰ ਕਮਾਵਦਿਆ ਸੁਖ ਭੁੰਚੁ" },
+            { "shabad_id": "5180", "verse_id": "58472", "title": "ਹਾਥ ਪਾਉ ਕਰਿ ਕਾਮੁ ਸਭੁ ਚੀਤੁ ਨਿਰੰਜਨ ਨਾਲਿ" },
+            { "shabad_id": "380", "verse_id": "5739", "title": "ਹਕੁ ਪਰਾਇਆ ਨਾਨਕਾ ਉਸੁ ਸੂਅਰ ਉਸੁ ਗਾਇ" }
+          ]
+        },
+        {
+          "id": "theme_sach",
+          "name": "Sach (Truth)",
+          "shabads": [
+            { "shabad_id": "167", "verse_id": "2522", "title": "ਸਚਹੁ ਓਰੈ ਸਭੁ ਕੋ ਉਪਰਿ ਸਚੁ ਆਚਾਰੁ" },
+            { "shabad_id": "1715", "verse_id": "21042", "title": "ਸਚੁ ਤਾ ਪਰੁ ਜਾਣੀਐ ਜਾ ਰਿਦੈ ਸਚਾ ਹੋਇ" },
+            { "shabad_id": "1", "verse_id": "3", "title": "ਆਦਿ ਸਚੁ ਜੁਗਾਦਿ ਸਚੁ" },
+            { "shabad_id": "3489", "verse_id": "40726", "title": "ਕੂੜ ਨਿਖੁਟੇ ਨਾਨਕਾ ਓੜਕਿ ਸਚਿ ਰਹੀ" }
+          ]
+        }
       ]
     }
   ]

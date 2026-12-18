@@ -53,7 +53,8 @@ This document maps every single feature, service, provider, screen, widget, sche
 ### **Presentation & UI**
 * **Shabad Reading Screen**: `lib/features/search/shabad/presentation/shabad_screen.dart`
 * **Shabad Settings Dialog**: `lib/features/search/shabad/presentation/widgets/shabad_settings_dialog.dart`
-* **Bani Reading Screen**: `lib/features/search/bani/presentation/bani_screen.dart` (Sukhmani Ashtapadi pagination, position memory & jump list modal)
+* **Bani Reading Screen**: `lib/features/search/bani/presentation/bani_screen.dart` (one list per Bani, titled with its name; Sukhmani position memory)
+* **Bani "Jump to" list**: `lib/features/search/bani/domain/bani_outline.dart` (sections + Pauris from the Nitnem DB; Asa di Vaar Chant 1–24) and `lib/features/search/bani/presentation/widgets/bani_jump_sheet.dart`
 * **Bani Settings Dialog**: `lib/features/search/bani/presentation/widgets/bani_settings_dialog.dart` (Multi-Maryada selector)
 * **Jaap Sahib Paragraph View**: `lib/features/search/bani/presentation/widgets/bani_paragraph_view.dart`
 * **Whole SGGS 1430 Ang Reader**: `lib/features/search/shabad/presentation/sggs_ang_screen.dart`
@@ -87,6 +88,8 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **Prakaran Models**: `lib/features/prakaran/domain/models/prakaran_models.dart`
 * **Folder List Screen**: `lib/features/prakaran/presentation/prakaran_list_screen.dart` (Folder rename/delete actions)
 * **Folder Details Screen**: `lib/features/prakaran/presentation/prakaran_details_screen.dart` (Deep-linked verse scrolling & highlighting)
+* **Add to Prakaran picker**: `lib/features/prakaran/presentation/widgets/add_to_prakaran_dialog.dart` (Collections folded)
+* **Collections (predefined)**: `assets/prakarans/predefined_prakarans.json` (source of truth), checked by `bin/check_prakarans.dart`, published by `./tool/upload_db.sh 8`; flow: `docs/flows/shabad/prakaran.md`
 
 ---
 
@@ -104,3 +107,6 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **PowerShell Build Menu**: `menu.ps1` (Windows interactive build script)
 * **Bani Sync Script**: `bin/sync_banis.dart`
 * **Shabad Sync Script**: `bin/sync_shabads.dart`
+* **Build / upload menu**: `tool/upload_db.sh` (databases, voice model, Collections: `./tool/upload_db.sh 8`)
+* **Collections check**: `bin/check_prakarans.dart`; optional Mac-app import: `bin/export_prakarans.dart`
+* **Scroll performance test (device)**: `integration_test/scroll_perf_test.dart` + `test_driver/perf_driver.dart` (run with `--keep-app-running`)

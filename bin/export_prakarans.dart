@@ -1,7 +1,8 @@
 // Writes assets/prakarans/predefined_prakarans.json from the Collections tab of the
 // Mac app (its user_tracker.sqlite): every folder, sub-folder and Shabad there,
-// in the app's order, with the next version number. Used by tool/upload_db.sh
-// ("Publish Predefined Prakarans"), which then uploads the file.
+// in the app's order, with the next version number. Optional path: used by
+// tool/upload_db.sh option 9 ("Import Collections from the Mac app"), which then runs
+// bin/check_prakarans.dart and uploads. Normally the JSON is edited directly (option 8).
 //
 //   dart run bin/export_prakarans.dart [path/to/user_tracker.sqlite]
 //

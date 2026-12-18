@@ -11,8 +11,6 @@
 // raster times, missed frames per screen, Vishrams on and off) are written to
 // build/integration_response_data.json. The user's display settings and saved Sukhmani
 // Ashtapadi are restored at the end.
-import 'dart:ui' show FrameTiming;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
