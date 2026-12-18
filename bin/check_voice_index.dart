@@ -4,6 +4,7 @@
 //   dart run bin/check_voice_index.dart [path/to/shabads_offline.sqlite]
 import 'dart:typed_data';
 
+import 'package:gurbani_voice_search/features/search/domain/services/roman_to_gurmukhi.dart';
 import 'package:gurbani_voice_search/features/search/domain/services/voice_match/voice_candidates.dart';
 import 'package:gurbani_voice_search/features/search/domain/services/voice_match/voice_scorer.dart';
 import 'package:gurbani_voice_search/features/search/domain/services/voice_match/voice_text.dart';
@@ -11,7 +12,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 /// [what the recognizer wrote, expected line(s) separated by |]
 /// Collected from the Android phone (Punjabi) and the Mac (Hindi -> Gurmukhi), 2026-12-12.
-const cases = [
+const _cases = [
   ['ਸੁਣੀ ਪੁਕਾਰ ਦਾਤਾਰ', 'ਸੁਣੀ ਪੁਕਾਰਿ ਦਾਤਾਰ ਪ੍ਰਭੁ ਗੁਰੁ ਨਾਨਕ ਜਗ ਮਾਹਿ ਪਠਾਇਆ।'],
   ['ਮਿੱਤਰ ਪਿਆਰੇ ਨੂੰ ਹਾਲ ਮੁਰੀਦਾ ਦਾ ਕਹਿਣਾ', 'ਮਿਤ੍ਰ ਪਿਆਰੇ ਨੂੰ ਹਾਲੁ ਮੁਰੀਦਾਂ ਦਾ ਕਹਣਾ ॥'],
   ['ਦੇਹ ਸ਼ਿਵਾ ਬਰਮੋਹਿ ਇਹੈ ਸ਼ੁਭ ਕਰਮਨ ਤੇ ਕਬਹੂ ਨ ਡਰੋ', 'ਦੇਹ ਸਿਵਾ ਬਰੁ ਮੋਹਿ ਇਹੈ ਸੁਭ ਕਰਮਨ ਤੇ ਕਬਹੂੰ ਨ ਟਰੋ ॥'],
@@ -40,8 +41,26 @@ const cases = [
   ['ਮੈਂ ਤੇਰੀ ਟੇਕ ਕੇ', 'ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ਮੇਰੇ ਪਿਆਰੇ ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ॥'],
 ];
 
+/// `--apple`: the 11 test clips (~/whisper_poc/audio) transcribed on the Mac by Apple's
+/// SpeechTranscriber (pa-IN, on-device, macOS 26+; writes romanized text), 2026-12-18.
+/// Romanized text goes through [RomanToGurmukhi] first, as the app would do.
+/// ("charan sharan gur ek painda…" is left out: Kabit Savaiye are not in the database.)
+const appleCases = [
+  ['balehari kudrat vaseya tera ant na jayi', 'ਬਲਿਹਾਰੀ ਕੁਦਰਤਿ ਵਸਿਆ ॥'],
+  ['Dukhdaru, Sukh Rog Paya, Ja Sukhtam na Hui.', 'ਦੁਖੁ ਦਾਰੂ ਸੁਖੁ ਰੋਗੁ ਭਇਆ ਜਾ ਸੁਖੁ ਤਾਮਿ ਨ ਹੋਈ ॥'],
+  ['Hamri karo Haath der Raksha', 'ਹਮਰੀ ਕਰੋ ਹਾਥ ਦੈ ਰੱਛਾ ॥'],
+  ['Mango Ram te Ikk daan', 'ਮਾਂਗਉ ਰਾਮ ਤੇ ਇਕੁ ਦਾਨੁ ॥'],
+  ['Maemon teri Tek pyare', 'ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ਮੇਰੇ ਪਿਆਰੇ ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ॥'],
+  ['mere man Ekas seonchit laye', 'ਮੇਰੇ ਮਨ ਏਕਸ ਸਿਉ ਚਿਤੁ ਲਾਇ ॥'],
+  ['Namastwang Akaale', 'ਨਮਸਤ੍ਵੰ ਅਕਾਲੇ ॥'],
+  ['sochiaa soch na hove je Sochi lakh var', 'ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥'],
+  ['taati vaao na lag gayee.', 'ਤਾਤੀ ਵਾਉ ਨ ਲਗਈ ਪਾਰਬ੍ਰਹਮ ਸਰਣਾਈ ॥'],
+  ['wah wah Gobind Singh aape gurchela.', 'ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੧॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੨॥'],
+];
+
 void main(List<String> args) {
   final files = args.where((a) => !a.startsWith('--'));
+  final cases = args.contains('--apple') ? appleCases : _cases;
   final path = files.isNotEmpty ? files.first : 'assets/database/shabads_offline.sqlite';
   final db = sqlite3.open(path, mode: OpenMode.readOnly);
   final blob = db.select("SELECT data FROM voice_blobs WHERE name = 'tri_counts'").first['data'] as Uint8List;
@@ -54,7 +73,8 @@ void main(List<String> args) {
   final times = <int>[];
   for (final c in cases) {
     final sw = Stopwatch()..start();
-    final qWords = VoiceText.foldWords(c[0]);
+    final heard = RomanToGurmukhi.isRoman(c[0]) ? RomanToGurmukhi.convert(c[0]) : c[0];
+    final qWords = VoiceText.foldWords(heard);
     final qKey = qWords.join(' ');
     final codes = VoiceText.trigramCodes(qKey);
     final rows = db.select('SELECT ids FROM voice_trigrams WHERE code IN (${List.filled(codes.length, '?').join(',')})', codes);
@@ -78,7 +98,8 @@ void main(List<String> args) {
     if (rank == 1) top1++;
     if (rank >= 1 && rank <= 5) top5++;
     final mark = rank == 1 ? '✅' : (rank > 0 ? '⚠️ #$rank' : '❌');
-    print('$mark  ${c[0]}${rank == 1 ? '' : '\n     got: ${scored.isEmpty ? '-' : scored.first.$3}'}');
+    final shown = heard == c[0] ? c[0] : '${c[0]}  →  $heard';
+    print('$mark  $shown${rank == 1 ? '' : '\n     got: ${scored.isEmpty ? '-' : scored.first.$3}'}');
   }
   times.sort();
   print('\n#1: $top1/${cases.length}   top5: $top5/${cases.length}   '
