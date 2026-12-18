@@ -33,6 +33,11 @@ class _MemDb implements LocalDatabase {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _Banis extends BanisNotifier {
+  @override
+  Future<List<Bani>> build() async => [Bani(id: 31, namePa: 'ਸੁਖਮਨੀ ਸਾਹਿਬ', nameEn: 'Sukhmani Sahib', userOrder: 0)];
+}
+
 /// Opens the real Sukhmani Sahib (from the Nitnem DB, when present), uses "Jump to"
 /// and checks the chosen Ashtapadi is on screen.
 void main() {
@@ -80,6 +85,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         baniDetailsProvider(31).overrideWith((ref) async => verses!),
+        banisListProvider.overrideWith(_Banis.new),
         settingsDataSourceProvider.overrideWithValue(SettingsDataSource(_MemDb(userDb), Future.value())),
       ],
       child: const MaterialApp(home: BaniScreen(baniId: 31)),
@@ -89,6 +95,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.byTooltip('Jump to'), findsOneWidget);
+    expect(find.text('ਸੁਖਮਨੀ ਸਾਹਿਬ'), findsOneWidget); // title = the Bani's name
 
     await tester.tap(find.byTooltip('Jump to'));
     await tester.pumpAndSettle();
@@ -100,9 +107,12 @@ void main() {
     // Ashtapadi 20's Salok is on screen...
     final salok = buildBaniOutline(verses!)[19].stanzas.first.firstLine.split(' ').take(3).join(' ');
     expect(find.textContaining(salok, findRichText: true), findsWidgets);
-    // ...and the (floating) title, shown again by a small scroll up, names it.
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, 60));
+    // ...and "Jump to" (its floating app bar shown again by a small scroll up) now
+    // marks Ashtapadi 20 as the current one.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 40));
     await tester.pumpAndSettle();
-    expect(find.text('ਅਸਟਪਦੀ ੨੦'), findsOneWidget);
+    await tester.tap(find.byTooltip('Jump to'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ListTile>(find.widgetWithText(ListTile, 'ਅਸਟਪਦੀ ੨੦')).selected, isTrue);
   }, skip: !dbFile.existsSync());
 }

@@ -38,6 +38,24 @@ class _JumpListState extends State<_JumpList> {
     for (var i = 0; i < widget.outline.length; i++)
       if (!_folded || widget.outline[i].title == null) i,
   };
+  final _currentKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    // Open at the part being read: jump near it (folded rows are ~72 px), then reveal it.
+    final current = widget.currentSection;
+    if (!_folded || current == null || current < 3) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = widget.scrollController;
+      if (!mounted || !c.hasClients) return;
+      c.jumpTo((current * 72.0 - 120).clamp(0, c.position.maxScrollExtent));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _currentKey.currentContext;
+        if (mounted && ctx != null) Scrollable.ensureVisible(ctx, alignment: 0.3);
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +72,7 @@ class _JumpListState extends State<_JumpList> {
       final current = i == widget.currentSection;
       if (section.title != null) {
         rows.add(ListTile(
+          key: current ? _currentKey : null,
           selected: current,
           selectedTileColor: theme.colorScheme.secondaryContainer.withValues(alpha: 0.5),
           title: Text(section.title!, style: const TextStyle(fontWeight: FontWeight.w600)),

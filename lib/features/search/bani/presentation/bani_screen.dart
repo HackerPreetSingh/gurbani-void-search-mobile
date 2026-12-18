@@ -18,7 +18,7 @@ import 'widgets/bani_paragraph_view.dart';
 const _sukhmaniSahibId = 31;
 const _jaapSahibId = 4;
 
-/// One Bani as a single scrolling list. The list icon (or the section name in the title)
+/// One Bani as a single scrolling list, titled with the Bani's name. The list icon
 /// opens "Jump to": every section and Pauri, built from the Nitnem DB by
 /// [buildBaniOutline]. Sukhmani Sahib reopens at the last Ashtapadi read.
 class BaniScreen extends ConsumerStatefulWidget {
@@ -126,14 +126,15 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
     super.dispose();
   }
 
-  /// Keeps [_currentSection] = the section at the top of the screen.
+  /// Keeps [_currentSection] = the section being read: the one at the row a third down
+  /// the screen (the top row may be the end of the previous part). Marked in "Jump to",
+  /// saved for Sukhmani Sahib. No rebuild while scrolling.
   void _trackSection() {
     final prepared = _prepared;
     if (prepared == null || prepared.outline.length < 2 || !_listController.isAttached) return;
     final range = _listController.visibleRange;
     if (range == null) return;
-    final section = prepared.sectionAt(prepared.verseFor(range.$1));
-    if (section != _currentSection) setState(() => _currentSection = section);
+    _currentSection = prepared.sectionAt(prepared.verseFor(range.$1 + (range.$2 - range.$1) ~/ 3));
   }
 
   _Prepared _prepare(List<BaniVerse> rawVerses, DisplaySettings settings, bool isDark) {
@@ -186,7 +187,7 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
       alignment: alignment,
     );
     final section = prepared.sectionAt(verseIndex);
-    setState(() => _currentSection = section);
+    _currentSection = section;
     if (_isSukhmani) _settingsSource.saveSukhmaniAshtapadiIndex(section);
   }
 
@@ -224,9 +225,8 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
               final firstVerse = prepared.verses.first.verse;
               final outline = prepared.outline;
               final canJump = outline.fold(0, (n, s) => n + s.stanzas.length) > 1;
-              final sectionTitle = outline.length > 1 && _currentSection < outline.length
-                  ? outline[_currentSection].title
-                  : null;
+              final baniName = ref.watch(banisListProvider.select(
+                  (banis) => banis.value?.where((b) => b.id == widget.baniId).firstOrNull?.namePa));
 
               return CustomScrollView(
                 key: ValueKey('data_${widget.baniId}'),
@@ -235,23 +235,10 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
                 cacheExtent: 2000.0,
                 slivers: [
                   SliverAppBar(
-                    title: sectionTitle != null
-                        ? InkWell(
-                            onTap: _openJumpSheet,
-                            borderRadius: BorderRadius.circular(8),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(child: Text(sectionTitle, overflow: TextOverflow.ellipsis)),
-                                  const SizedBox(width: 4),
-                                  const Icon(Icons.arrow_drop_down, size: 22),
-                                ],
-                              ),
-                            ),
-                          )
-                        : Text(firstVerse.gurmukhi.length > 20 ? 'Bani View' : firstVerse.gurmukhi),
+                    title: Text(
+                      baniName ?? (firstVerse.gurmukhi.length > 20 ? 'Bani View' : firstVerse.gurmukhi),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     floating: true,
                     snap: true,
                     pinned: false,

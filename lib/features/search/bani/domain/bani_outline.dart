@@ -27,7 +27,8 @@ class BaniSection {
 /// * a heading with no stanza of its own (e.g. ਗਉੜੀ ਸੁਖਮਨੀ ਮਃ ੫) joins the next part;
 /// * a repeated heading with one stanza that leads into another repeated heading joins
 ///   it (Sukhmani: ਸਲੋਕੁ + ਅਸਟਪਦੀ = one Ashtapadi; Vaars: Saloks + ਪਉੜੀ = one Pauri);
-/// * titles repeated 5+ times are numbered (ਅਸਟਪਦੀ ੧ … ੨੪, ਪਉੜੀ ੧ …).
+/// * titles repeated 5+ times are numbered (ਅਸਟਪਦੀ ੧ … ੨੪, ਪਉੜੀ ੧ …);
+/// * Asa di Vaar is listed by its 24 Chhants (see below).
 ///
 /// [verses] must be the list the screen shows (after the Maryada filter), so the
 /// indexes match its rows.
@@ -71,6 +72,28 @@ List<BaniSection> buildBaniOutline(List<BaniVerse> verses) {
       number: _number.firstMatch(verses[j].verse.gurmukhi)?.group(1),
     ));
     i = j + 1;
+  }
+
+  // Asa di Vaar: BaniDB marks each Chhant (Chhakka) sung between the Pauris with a
+  // ❁ row. Then the list is the 24 Chhants (Chant 1 = from the start, Chant N = after
+  // the (N-1)th ❁; the last ❁ closes the Bani), each with its Saloks and Pauri.
+  final markers = [
+    for (var k = 0; k < verses.length; k++)
+      if (verses[k].header > 0 && verses[k].verse.gurmukhi.trim() == '❁') k,
+  ];
+  if (markers.length >= 5) {
+    final stanzas = [for (final s in raw) ...s.stanzas];
+    final starts = [0, ...markers.where((m) => stanzas.any((s) => s.index >= m))];
+    return [
+      for (var k = 0; k < starts.length; k++)
+        BaniSection(
+          index: starts[k],
+          title: 'Chant ${k + 1}',
+          stanzas: stanzas
+              .where((s) => s.index >= starts[k] && (k + 1 == starts.length || s.index < starts[k + 1]))
+              .toList(),
+        ),
+    ];
   }
 
   final counts = <String?, int>{};

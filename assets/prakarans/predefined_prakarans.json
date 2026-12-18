@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "folders": [
     {
       "id": "prakash_purab",
@@ -270,11 +270,11 @@
       ]
     },
     {
-      "id": "bhagat_jayanti",
-      "name": "Bhagat Jayanti",
+      "id": "bhagto_ke_dihaare",
+      "name": "Bhagto Ke Dihaare",
       "folders": [
         {
-          "id": "bhagat_jayanti_ravidas_ji",
+          "id": "bhagat_dihara_ravidas_ji",
           "name": "Bhagat Ravidas Ji",
           "shabads": [
             { "shabad_id": "1364", "verse_id": "15729", "title": "ਬੇਗਮ ਪੁਰਾ ਸਹਰ ਕੋ ਨਾਉ" },
@@ -284,7 +284,7 @@
           ]
         },
         {
-          "id": "bhagat_jayanti_kabir_ji",
+          "id": "bhagat_dihara_kabir_ji",
           "name": "Bhagat Kabir Ji",
           "shabads": [
             { "shabad_id": "4892", "verse_id": "57488", "title": "ਅਵਲਿ ਅਲਹ ਨੂਰੁ ਉਪਾਇਆ ਕੁਦਰਤਿ ਕੇ ਸਭ ਬੰਦੇ" },
@@ -293,7 +293,7 @@
           ]
         },
         {
-          "id": "bhagat_jayanti_namdev_ji",
+          "id": "bhagat_dihara_namdev_ji",
           "name": "Bhagat Namdev Ji",
           "shabads": [
             { "shabad_id": "4155", "verse_id": "49929", "title": "ਸੁਲਤਾਨੁ ਪੂਛੈ ਸੁਨੁ ਬੇ ਨਾਮਾ" },
@@ -302,7 +302,7 @@
           ]
         },
         {
-          "id": "bhagat_jayanti_sheikh_farid_ji",
+          "id": "bhagat_dihara_sheikh_farid_ji",
           "name": "Baba Sheikh Farid Ji",
           "shabads": [
             { "shabad_id": "2989", "verse_id": "33777", "title": "ਬੇੜਾ ਬੰਧਿ ਨ ਸਕਿਓ ਬੰਧਨ ਕੀ ਵੇਲਾ" },
@@ -310,7 +310,7 @@
           ]
         },
         {
-          "id": "bhagat_jayanti_dhanna_ji",
+          "id": "bhagat_dihara_dhanna_ji",
           "name": "Bhagat Dhanna Ji",
           "shabads": [
             { "shabad_id": "2642", "verse_id": "29938", "title": "ਗੋਪਾਲ ਤੇਰਾ ਆਰਤਾ" },
@@ -318,7 +318,7 @@
           ]
         },
         {
-          "id": "bhagat_jayanti_sain_ji",
+          "id": "bhagat_dihara_sain_ji",
           "name": "Bhagat Sain Ji",
           "shabads": [
             { "shabad_id": "2640", "verse_id": "29921", "title": "ਧੂਪ ਦੀਪ ਘ੍ਰਿਤ ਸਾਜਿ ਆਰਤੀ" }

@@ -21,8 +21,9 @@ Folders can hold folders (`parent_id`) and Shabads, at any depth. Everything is 
 - Data: `assets/prakarans/predefined_prakarans.json` (built into the app) and the same file
   online (GitHub Releases + Vercel, `AppConstants.prakaransDownloadUrls`). A tree of
   `{id, name, folders, shabads: [{shabad_id, verse_id, title}]}` with a `version`.
-- Contents (version 4): Prakash Purab (10 Gurus + Guru Granth Sahib Ji), Gurta Gaddi,
-  Joti Jot, Shaheedi Purab, Festivals, Bhagat Jayanti, Life Events, Sangrand (Barah Maha,
+- Contents (version 5): Prakash Purab (10 Gurus + Guru Granth Sahib Ji), Gurta Gaddi,
+  Joti Jot, Shaheedi Purab, Festivals, Bhagto Ke Dihaare (not "Jayanti"), Life Events,
+  Sangrand (Barah Maha,
   12 months), Themes (19). Every `verse_id` was checked against `shabads_offline.sqlite`.
   A Shabad may appear only once per folder (items are keyed `folderId/shabadId`).
 - `prakaranPresetsReadyProvider` (once per app run, before any folder list): applies the
@@ -49,5 +50,5 @@ Folders can hold folders (`parent_id`) and Shabads, at any depth. Everything is 
    the JSON with the next version, then uploads it to both hosts and verifies them.
 3. Phones get it the next time Prakarans is opened. Commit `assets/prakarans/` so new
    installs start with it.
-   Note: if the JSON was edited by hand (as for version 4), open the Mac app once first so it
+   Note: if the JSON was edited by hand (as for versions 4 and 5), open the Mac app once first so it
    applies the new version; then the export starts from it.

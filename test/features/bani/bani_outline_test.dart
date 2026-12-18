@@ -92,6 +92,12 @@ void main() {
 
     final japji = buildBaniOutline(await bani(2));
     expect(japji.expand((s) => s.stanzas).length, greaterThanOrEqualTo(39));
+
+    // Asa di Vaar: 24 Chhants, each with its Saloks and Pauri (Pauri 24 in Chant 24).
+    final asaDiVaar = buildBaniOutline(await bani(90));
+    expect(asaDiVaar.map((s) => s.title), [for (var n = 1; n <= 24; n++) 'Chant $n']);
+    expect(asaDiVaar[1].stanzas.first.firstLine, startsWith('ਹਰਿ ਪ੍ਰੇਮ ਬਾਣੀ ਮਨੁ ਮਾਰਿਆ'));
+    expect(asaDiVaar.last.stanzas.last.number, '੨੪');
     await db.close();
   }, skip: !dbFile.existsSync());
 }
