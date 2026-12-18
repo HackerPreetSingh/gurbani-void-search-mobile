@@ -1,0 +1,22 @@
+name: apple_speech
+description: On-device Punjabi speech recognition with Apple's SpeechTranscriber (iOS/macOS 26+), for Gurbani Sagar.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: AppleSpeechPlugin
+        sharedDarwinSource: true
+      macos:
+        pluginClass: AppleSpeechPlugin
+        sharedDarwinSource: true

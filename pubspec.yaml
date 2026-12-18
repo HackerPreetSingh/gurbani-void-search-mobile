@@ -57,6 +57,9 @@ dependencies:
   # see packages/whisper_ggml/PATCHES.md
   whisper_ggml:
     path: packages/whisper_ggml
+  # Apple's on-device Punjabi speech recognizer (SpeechTranscriber, iOS/macOS 26+).
+  apple_speech:
+    path: packages/apple_speech
   record: ^7.2.0
   crypto: ^3.0.8
   super_sliver_list: ^0.4.1

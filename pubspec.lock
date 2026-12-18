@@ -17,6 +17,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "12.1.0"
+  apple_speech:
+    dependency: "direct main"
+    description:
+      path: "packages/apple_speech"
+      relative: true
+    source: path
+    version: "0.1.0"
   archive:
     dependency: transitive
     description:

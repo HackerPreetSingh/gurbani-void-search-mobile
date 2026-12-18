@@ -1,0 +1,246 @@
+import AVFoundation
+import Foundation
+import Speech
+
+#if os(OSX)
+  import FlutterMacOS
+#else
+  import Flutter
+#endif
+
+/// Channel "gurbani/apple_speech": isSupported, isModelInstalled, installModel, start, stop, cancel.
+/// Events "gurbani/apple_speech/events": {type: text|done|error, text, final, message}.
+public class AppleSpeechPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
+  private var sink: FlutterEventSink?
+  private var session: AnyObject?
+
+  public static func register(with registrar: FlutterPluginRegistrar) {
+    #if os(OSX)
+      let messenger = registrar.messenger
+    #else
+      let messenger = registrar.messenger()
+    #endif
+    let instance = AppleSpeechPlugin()
+    let channel = FlutterMethodChannel(name: "gurbani/apple_speech", binaryMessenger: messenger)
+    registrar.addMethodCallDelegate(instance, channel: channel)
+    FlutterEventChannel(name: "gurbani/apple_speech/events", binaryMessenger: messenger).setStreamHandler(instance)
+  }
+
+  public func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+    sink = events
+    return nil
+  }
+
+  public func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    sink = nil
+    return nil
+  }
+
+  private func emit(_ event: [String: Any]) {
+    DispatchQueue.main.async { self.sink?(event) }
+  }
+
+  private static func fail(_ code: String, _ error: Error) -> FlutterError {
+    FlutterError(code: code, message: String(describing: error), details: nil)
+  }
+
+  public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard #available(iOS 26.0, macOS 26.0, *) else {
+      if call.method == "isSupported" || call.method == "isModelInstalled" {
+        result(false)
+      } else {
+        result(FlutterError(code: "unsupported", message: "Needs iOS 26 / macOS 26 or newer", details: nil))
+      }
+      return
+    }
+    switch call.method {
+    case "isSupported":
+      Task { @MainActor in result(await PunjabiSession.locale() != nil) }
+    case "isModelInstalled":
+      Task { @MainActor in result(await PunjabiSession.isInstalled()) }
+    case "installModel":
+      Task { @MainActor in
+        do {
+          try await PunjabiSession.install()
+          result(nil)
+        } catch {
+          result(Self.fail("model", error))
+        }
+      }
+    case "start":
+      Task { @MainActor in
+        await (self.session as? PunjabiSession)?.cancel()
+        let s = PunjabiSession(emit: { [weak self] in self?.emit($0) })
+        self.session = s
+        do {
+          try await s.start()
+          result(nil)
+        } catch {
+          await s.cancel()
+          self.session = nil
+          result(Self.fail("start", error))
+        }
+      }
+    case "stop":
+      Task { @MainActor in
+        let s = self.session as? PunjabiSession
+        self.session = nil
+        await s?.stop()
+        result(nil)
+      }
+    case "cancel":
+      Task { @MainActor in
+        let s = self.session as? PunjabiSession
+        self.session = nil
+        await s?.cancel()
+        result(nil)
+      }
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+}
+
+enum PunjabiSpeechError: Error {
+  case notSupported, noAudioFormat, noConverter, microphoneDenied
+}
+
+/// One listening session: microphone → (converted to the model's format) → SpeechAnalyzer
+/// with a Punjabi SpeechTranscriber. Text = everything Apple has finalized + its current guess.
+@available(iOS 26.0, macOS 26.0, *)
+final class PunjabiSession {
+  static func locale() async -> Locale? {
+    await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: "pa-IN"))
+  }
+
+  static func makeTranscriber(_ locale: Locale) -> SpeechTranscriber {
+    SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults], attributeOptions: [])
+  }
+
+  static func isInstalled() async -> Bool {
+    guard let locale = await locale() else { return false }
+    return await AssetInventory.status(forModules: [makeTranscriber(locale)]) == .installed
+  }
+
+  static func install() async throws {
+    guard let locale = await locale() else { throw PunjabiSpeechError.notSupported }
+    if let request = try await AssetInventory.assetInstallationRequest(supporting: [makeTranscriber(locale)]) {
+      try await request.downloadAndInstall()
+    }
+  }
+
+  private let emit: ([String: Any]) -> Void
+  private let engine = AVAudioEngine()
+  private var analyzer: SpeechAnalyzer?
+  private var input: AsyncStream<AnalyzerInput>.Continuation?
+  private var resultsTask: Task<Void, Never>?
+  private var finalText = ""
+  private var guessText = ""
+  private var micRunning = false
+
+  init(emit: @escaping ([String: Any]) -> Void) {
+    self.emit = emit
+  }
+
+  private var text: String { (finalText + guessText).trimmingCharacters(in: .whitespacesAndNewlines) }
+
+  private static func microphoneAllowed() async -> Bool {
+    #if os(iOS)
+      return await AVAudioApplication.requestRecordPermission()
+    #else
+      switch AVCaptureDevice.authorizationStatus(for: .audio) {
+      case .authorized: return true
+      case .notDetermined: return await AVCaptureDevice.requestAccess(for: .audio)
+      default: return false
+      }
+    #endif
+  }
+
+  func start() async throws {
+    guard await Self.microphoneAllowed() else { throw PunjabiSpeechError.microphoneDenied }
+    guard let locale = await Self.locale() else { throw PunjabiSpeechError.notSupported }
+    try await Self.install()
+    let transcriber = Self.makeTranscriber(locale)
+    let analyzer = SpeechAnalyzer(modules: [transcriber])
+    self.analyzer = analyzer
+    guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
+      throw PunjabiSpeechError.noAudioFormat
+    }
+    let (stream, continuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
+    input = continuation
+
+    resultsTask = Task { [weak self] in
+      do {
+        for try await r in transcriber.results {
+          guard let self else { return }
+          let piece = String(r.text.characters)
+          if r.isFinal {
+            self.finalText += piece
+            self.guessText = ""
+          } else {
+            self.guessText = piece
+          }
+          self.emit(["type": "text", "text": self.text, "final": r.isFinal])
+        }
+      } catch {
+        self?.emit(["type": "error", "message": String(describing: error)])
+      }
+    }
+    try await analyzer.start(inputSequence: stream)
+
+    #if os(iOS)
+      let audio = AVAudioSession.sharedInstance()
+      try audio.setCategory(.record, mode: .measurement, options: .duckOthers)
+      try audio.setActive(true, options: .notifyOthersOnDeactivation)
+    #endif
+    let node = engine.inputNode
+    let micFormat = node.outputFormat(forBus: 0)
+    guard let converter = AVAudioConverter(from: micFormat, to: format) else { throw PunjabiSpeechError.noConverter }
+    node.installTap(onBus: 0, bufferSize: 4096, format: micFormat) { buffer, _ in
+      let capacity = AVAudioFrameCount(Double(buffer.frameLength) * format.sampleRate / micFormat.sampleRate) + 16
+      guard let out = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return }
+      var fed = false
+      var error: NSError?
+      converter.convert(to: out, error: &error) { _, status in
+        if fed {
+          status.pointee = .noDataNow
+          return nil
+        }
+        fed = true
+        status.pointee = .haveData
+        return buffer
+      }
+      if error == nil, out.frameLength > 0 { continuation.yield(AnalyzerInput(buffer: out)) }
+    }
+    engine.prepare()
+    try engine.start()
+    micRunning = true
+  }
+
+  private func stopMic() {
+    if micRunning {
+      engine.inputNode.removeTap(onBus: 0)
+      engine.stop()
+      micRunning = false
+    }
+    #if os(iOS)
+      try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    #endif
+  }
+
+  /// Ends the input; Apple finalizes what it heard, then "done" carries the full text.
+  func stop() async {
+    stopMic()
+    input?.finish()
+    try? await analyzer?.finalizeAndFinishThroughEndOfInput()
+    await resultsTask?.value
+    emit(["type": "done", "text": text])
+  }
+
+  func cancel() async {
+    stopMic()
+    input?.finish()
+    await analyzer?.cancelAndFinishNow()
+    resultsTask?.cancel()
+  }
+}
