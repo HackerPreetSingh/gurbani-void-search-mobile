@@ -55,7 +55,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       "description":
           "Read daily prayers in their exact liturgical sequence with custom routine ordering.\n\n"
           "• Drag & Drop Reordering: Hold and drag any Bani up or down in the Nitnem list to match your personal daily Maryada routine.\n"
-          "• Sukhmani Sahib Ashtapadi Pagination: Sukhmani Sahib is split into 24 clean Ashtapadis with dark blue Salok styling and bottom page-turning arrows for effortless reading.\n"
+          "• Jump to any Pauri: Tap the list icon in any Bani to jump straight to a Pauri, Chhand or section (Sukhmani Sahib: its 24 Ashtapadis, with dark blue Saloks; it reopens where you left off).\n"
           "• Full Customization: Enjoy Vishrams, Larivaar mode, Punjabi/English meanings, and 2-finger Pinch-to-Zoom across all Banis.",
     },
     "sggs": {
