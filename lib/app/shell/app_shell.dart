@@ -110,6 +110,9 @@ class AppShell extends StatelessWidget {
     final destination = _destinations[index];
     if (destination.location != currentPath) {
       context.go(destination.location);
+    } else {
+      // Same tab: close screens opened on top of it (Prakaran folders etc.).
+      shellNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     }
   }
 }

@@ -69,6 +69,13 @@ const FILES = {
     vercelConstant: '_vercelVoiceModelUrl',
     kind: 'voice',
   },
+  // Written by bin/export_prakarans.dart (../upload_db.sh option 8).
+  prakarans: {
+    label: 'Predefined Prakarans',
+    path: 'assets/prakarans/predefined_prakarans.json',
+    vercelConstant: '_vercelPrakaransUrl',
+    kind: 'json',
+  },
 };
 
 const MENU = [
@@ -77,6 +84,7 @@ const MENU = [
   ['Both databases', ['shabads', 'nitnem']],
   ['Offline voice model     (ggml-surt-small-v3-q8_0.bin, 264 MB)', ['voice']],
   ['Everything', ['shabads', 'nitnem', 'voice']],
+  ['Predefined Prakarans    (predefined_prakarans.json)', ['prakarans']],
   ['Cancel', null],
 ];
 
@@ -268,16 +276,16 @@ async function vercelCheck(token, expectedUrl) {
   return { pathname, current };
 }
 
-async function vercelUpload(token, pathname, filePath, size, expectedUrl) {
+async function vercelUpload(token, pathname, filePath, size, expectedUrl, contentType = 'application/octet-stream') {
   let last = -1;
   const res = await put(pathname, createReadStream(filePath), {
     access: 'public',
     token,
     addRandomSuffix: false,
     allowOverwrite: true,
-    multipart: true,
+    multipart: size > 50e6,
     cacheControlMaxAge: CACHE_SECONDS,
-    contentType: 'application/octet-stream',
+    contentType,
     onUploadProgress: ({ percentage }) => {
       const pct = Math.floor(percentage / 5) * 5;
       if (pct !== last) {
@@ -322,6 +330,18 @@ function checkLocal(key) {
       row(c.label, value);
       meta[c.label] = value;
     }
+  } else if (f.kind === 'json') {
+    let json;
+    try {
+      json = JSON.parse(readFileSync(file, 'utf8'));
+    } catch (e) {
+      fail(`${f.path} is not valid JSON (${e.message}).`);
+    }
+    if (!Number.isInteger(json.version) || json.version < 1) fail(`${f.path} has no version number.`);
+    if (!Array.isArray(json.folders) || json.folders.length === 0) fail(`${f.path} has no folders.`);
+    row('version', json.version);
+    row('collections', json.folders.length);
+    meta.version = json.version;
   } else {
     // ggml file magic "lmgg", and exactly the file the app expects.
     const fd = openSync(file, 'r');
@@ -380,7 +400,8 @@ async function main() {
     const name = p.file.split('/').pop();
     log(`\nStep 2/3  Uploading ${p.label} (${mb(p.size)})`);
     const ghUrl = await githubUpload(tokens.github, gt, release, name, p.file, p.size);
-    const vUrl = await vercelUpload(tokens.vercel, p.vercel.pathname, p.file, p.size, p.vercelUrl);
+    const vUrl = await vercelUpload(tokens.vercel, p.vercel.pathname, p.file, p.size, p.vercelUrl,
+      p.kind === 'json' ? 'application/json' : undefined);
 
     log(`\nStep 3/3  Verifying ${p.label} (downloading it back from both)`);
     for (const [host, url] of [['GitHub', ghUrl], ['Vercel', bust(vUrl)]]) {
@@ -396,6 +417,7 @@ async function main() {
       size: p.size,
       uploaded_at: new Date().toISOString(),
       ...(p.meta['voice index'] ? { voice_index_version: Number(p.meta['voice index']) } : {}),
+      ...(p.meta.version ? { version: p.meta.version } : {}),
     };
   }
 

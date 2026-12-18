@@ -24,7 +24,23 @@ build_nitnem() {
     && dart run bin/mark_headings.dart "$DB/nitnem_offline.sqlite")
 }
 
-# $1 = upload menu number (1 Shabads, 2 Nitnem, 3 both); empty = show the menu.
+# Predefined Prakarans: the Collections tab of the Mac app -> JSON -> upload.
+# Edit them in the Mac app first (open it from Finder), then quit it.
+publish_prakarans() {
+  echo -e "\n=== Predefined Prakarans (from the Mac app's Collections tab) ==="
+  local status=0
+  (cd "$ROOT" && dart run bin/export_prakarans.dart) || status=$?
+  if [ "$status" -eq 3 ]; then
+    read -rp "Upload the current file anyway? (y/N) " again
+    [[ "$again" == [yY]* ]] || return 0
+  elif [ "$status" -ne 0 ]; then
+    return "$status"
+  fi
+  upload 6
+  echo "Phones get it the next time Prakarans is opened. Commit assets/prakarans/ so new installs start with it."
+}
+
+# $1 = upload menu number (1 Shabads, 2 Nitnem, 3 both, 6 Prakarans); empty = show the menu.
 upload() {
   cd "$ROOT/tool/upload_db"
   if [ ! -d node_modules ]; then
@@ -43,10 +59,11 @@ Gurbani Sagar: build and upload offline data
   4  Build + upload Shabads database
   5  Build + upload Nitnem database
   6  Build + upload both databases (everything)
-  7  Upload only (choose what in the next menu: databases / voice model)
-  8  Cancel
+  7  Upload only (choose what in the next menu: databases / voice model / Prakarans)
+  8  Publish Predefined Prakarans (Mac app Collections tab -> JSON -> upload)
+  9  Cancel
 MENU
-read -rp "Press 1-8 and Enter: " choice
+read -rp "Press 1-9 and Enter: " choice
 case "$choice" in
   1) build_shabads ;;
   2) build_nitnem ;;
@@ -55,5 +72,6 @@ case "$choice" in
   5) build_nitnem && upload 2 ;;
   6) build_shabads && build_nitnem && upload 3 ;;
   7) upload ;;
+  8) publish_prakarans ;;
   *) echo "Cancelled." ;;
 esac

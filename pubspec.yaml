@@ -104,6 +104,8 @@ flutter:
     - assets/models/ggml-silero-v5.1.2.bin
     # 1-second synthetic "Waheguru ji" (40 KB): warms Whisper up before the first search.
     - assets/models/voice_warmup.wav
+    # Built-in copy of the predefined (occasion) Prakarans; a newer copy is fetched online.
+    - assets/prakarans/predefined_prakarans.json
     # - assets/database/shabads_offline.sqlite
     # - assets/database/nitnem_offline.sqlite
 

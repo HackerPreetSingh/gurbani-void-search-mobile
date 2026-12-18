@@ -35,6 +35,13 @@ abstract final class AppConstants {
   static final List<String> voiceModelDownloadUrls =
       _hosts('$_githubReleaseBase/$voiceModelFile', _vercelVoiceModelUrl);
 
+  /// Predefined (occasion) Prakarans, published by tool/upload_db.sh (option 8).
+  /// The app also ships a copy in assets/prakarans/.
+  static const String prakaransFile = 'predefined_prakarans.json';
+  static const String _vercelPrakaransUrl =
+      'https://9adxmnfutozpuzyq.public.blob.vercel-storage.com/predefined_prakarans.json';
+  static final List<String> prakaransDownloadUrls = _hosts('$_githubReleaseBase/$prakaransFile', _vercelPrakaransUrl);
+
   /// db_version.json (written by tool/upload_db): size and SHA-256 of every file.
   static final List<String> manifestUrls = _hosts(
     '$_githubReleaseBase/db_version.json',
