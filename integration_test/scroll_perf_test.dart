@@ -4,7 +4,10 @@
 // WARNING: without --keep-app-running, `flutter drive` UNINSTALLS the app when it ends,
 // deleting its downloaded databases, voice model and user data (trackers, Prakarans).
 // Needs the app's databases already downloaded on the device (a fresh install must
-// download them in the app first). Results (frame build /
+// download them in the app first).
+// AFTERWARDS the phone holds the test build (opening it only shows the test result).
+// Put the normal app back, keeping its data:
+//   flutter build apk --profile -t lib/main.dart && adb install -r build/app/outputs/flutter-apk/app-profile.apk Results (frame build /
 // raster times, missed frames per screen, Vishrams on and off) are written to
 // build/integration_response_data.json. The user's display settings and saved Sukhmani
 // Ashtapadi are restored at the end.
