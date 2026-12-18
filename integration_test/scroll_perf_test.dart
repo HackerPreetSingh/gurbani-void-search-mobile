@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gurbani_voice_search/app/shell/app_shell.dart';
 import 'package:gurbani_voice_search/features/search/bani/presentation/bani_screen.dart';
+import 'package:gurbani_voice_search/features/search/presentation/nitnem_screen.dart';
 import 'package:gurbani_voice_search/features/search/shabad/presentation/shabad_screen.dart';
 import 'package:gurbani_voice_search/features/settings/data/sources/settings_data_source.dart';
 import 'package:gurbani_voice_search/features/settings/presentation/display_settings_notifier.dart';
@@ -97,6 +98,7 @@ void main() {
     final sukhmaniSaved = await settingsSource.getSukhmaniAshtapadiIndex();
 
     final screens = [
+      ('nitnem_home', '/nitnem', NitnemScreen),
       ('sukhmani', '/nitnem/31', BaniScreen),
       ('jaap', '/nitnem/4', BaniScreen),
       ('asa_di_vaar', '/nitnem/90', BaniScreen),
@@ -112,8 +114,9 @@ void main() {
             .updateSettings(shabadOriginal.copyWith(showVishrams: vishrams));
         for (final (name, path, screen) in screens) {
           router.go(path);
-          final scrollable = find.descendant(of: find.byType(screen), matching: find.byType(Scrollable)).first;
-          await _waitFor(tester, scrollable, path);
+          final scrollables = find.descendant(of: find.byType(screen), matching: find.byType(Scrollable));
+          await _waitFor(tester, scrollables, path);
+          final scrollable = scrollables.first;
           await _wait(tester, 1500); // let the first jump / highlight settle
           report['${name}_vishrams_${vishrams ? 'on' : 'off'}'] = await _measure(() => _scroll(tester, scrollable));
           router.go('/');
