@@ -6,6 +6,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/database/database_download_notifier.dart';
 import '../../search/data/whisper_speech_service.dart';
+import '../../reminders/data/reminder_scheduler.dart';
+import '../../reminders/domain/daily_reminders.dart';
+import '../../reminders/presentation/daily_reminders_notifier.dart';
 import '../../search/presentation/providers/voice_model_download_provider.dart';
 import '../../settings/presentation/display_settings_notifier.dart';
 import '../../settings/presentation/voice_engine_notifier.dart';
@@ -19,6 +22,7 @@ class AboutPage extends ConsumerStatefulWidget {
 
 class _AboutPageState extends ConsumerState<AboutPage> {
   int _expandedIndex = -1; // Default all features closed by default
+  int _testReminder = 0; // TEMP: next reminder shown by "Send test reminder"
   bool _isPunjabiLanguage = false; // Language toggle for walkthrough
 
   static const Map<String, Map<String, String>> _walkthroughEnglish = {
@@ -180,6 +184,10 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                         ref.read(themeModeSettingsProvider.notifier).toggleThemeMode();
                       },
                     ),
+                    if (ReminderScheduler.isSupported) ...[
+                      const Divider(height: 1),
+                      _buildRemindersTile(cs, isBold),
+                    ],
                     if (WhisperSpeechService.isSupportedPlatform) ...[
                       const Divider(height: 1),
                       _buildVoiceEngineTile(cs, isBold),
@@ -704,19 +712,25 @@ class _AboutPageState extends ConsumerState<AboutPage> {
               ),
             ],
           ),
-          subtitle: Text.rich(
-            TextSpan(
-              text: '$status\n',
-              children: const [
-                // The Beta note is always bold, so it stands out.
-                TextSpan(
-                  text: 'Beta: offline voice search is slower and may sometimes mishear. '
-                      'Online voice search is more reliable.',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(status, style: TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
+              const SizedBox(height: 6),
+              // The Beta note is always bold and boxed, so it stands out.
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: cs.secondaryContainer,
+                  borderRadius: BorderRadius.circular(8),
                 ),
-              ],
-            ),
-            style: TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                child: Text(
+                  'Beta: offline voice search is slower and may sometimes mishear. '
+                  'Online voice search is more reliable.',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: cs.onSecondaryContainer),
+                ),
+              ),
+            ],
           ),
           value: isWhisper,
           onChanged: engine == null
@@ -727,6 +741,85 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 },
         ),
         _buildVoiceModelRow(cs, modelReady),
+      ],
+    );
+  }
+
+  /// One switch for all daily Path reminders (Amritvela, Sukhmani, Rehras, Sohila).
+  Widget _buildRemindersTile(ColorScheme cs, bool isBold) {
+    final on = ref.watch(dailyRemindersProvider).value ?? false;
+    final exact = on ? (ref.watch(reminderExactProvider).value ?? true) : true;
+    final small = TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal);
+    final times = [
+      for (final s in DailyReminders.slots)
+        '${TimeOfDay(hour: s.hour, minute: s.minute).format(context)} ${s.baniName}',
+    ].join(' · ');
+    return Column(
+      children: [
+        SwitchListTile(
+          secondary: Icon(on ? Icons.notifications_active : Icons.notifications_none, size: 28, color: cs.primary),
+          title: Text(
+            'Daily Path Reminders',
+            style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+          ),
+          subtitle: Text(
+            'A gentle reminder with a line of Gurbani: $times. Tap it to open the Bani.',
+            style: small,
+          ),
+          value: on,
+          onChanged: (value) async {
+            final messenger = ScaffoldMessenger.of(context);
+            final problem = await ref.read(dailyRemindersProvider.notifier).setEnabled(value);
+            if (problem != null) {
+              messenger.showSnackBar(SnackBar(content: Text(problem)));
+            } else if (value) {
+              messenger.showSnackBar(const SnackBar(content: Text('Daily Path reminders are on 🙏')));
+            }
+          },
+        ),
+        // TEMP: test builds only (debug/profile), never in release.
+        if (on && !kReleaseMode)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.science_outlined),
+                label: Text('Test: ${DailyReminders.slots[_testReminder].baniName} in 10 s'),
+                onPressed: () {
+                  final slot = _testReminder;
+                  final now = DateTime.now();
+                  // A different day's text on each tap, so the variety shows too.
+                  final day = DailyReminders.dayNumber(now.year, now.month, now.day) + now.second;
+                  setState(() => _testReminder = (slot + 1) % DailyReminders.slots.length);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Test reminder in 10 seconds. Lock the phone or leave the app to see it.')),
+                  );
+                  ref.read(reminderSchedulerProvider).showTest(slot, day);
+                },
+              ),
+            ),
+          ),
+        if (on && !exact)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Reminders may come a few minutes late. To get them at the exact time, allow "Alarms & reminders".',
+                  style: small.copyWith(color: cs.onSurfaceVariant),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => ref.read(dailyRemindersProvider.notifier).requestExactTiming(),
+                    child: const Text('Allow exact time'),
+                  ),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }

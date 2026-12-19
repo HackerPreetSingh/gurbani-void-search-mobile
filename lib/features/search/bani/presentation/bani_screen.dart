@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../domain/models/bani.dart';
 import '../../domain/providers/bani_providers.dart';
 import '../../../settings/domain/models/display_settings.dart';
@@ -17,6 +19,15 @@ import 'widgets/bani_paragraph_view.dart';
 
 const _sukhmaniSahibId = 31;
 const _jaapSahibId = 4;
+
+/// The Banis before and after [baniId] in the Banis tab, in the user's own
+/// (dragged) order. Sri Guru Granth Sahib Ji (Ang reader) is skipped.
+({Bani? previous, Bani? next}) _neighbours(List<Bani>? banis, int baniId) {
+  final list = [for (final b in banis ?? const <Bani>[]) if (b.id != AppConstants.sggsVirtualId) b];
+  final i = list.indexWhere((b) => b.id == baniId);
+  if (i < 0) return (previous: null, next: null);
+  return (previous: i > 0 ? list[i - 1] : null, next: i + 1 < list.length ? list[i + 1] : null);
+}
 
 /// One Bani as a single scrolling list, titled with the Bani's name. The list icon
 /// opens "Jump to": every section and Pauri, built from the Nitnem DB by
@@ -204,8 +215,41 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
     final settingsAsync = ref.watch(baniSettingsProvider);
     final settings = settingsAsync.value ?? DisplaySettings.defaults();
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final nav = ref.watch(banisListProvider.select((banis) => _neighbours(banis.value, widget.baniId)));
+    final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: nav.previous == null && nav.next == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (nav.previous case final prev?)
+                    FloatingActionButton.small(
+                      heroTag: 'prev_bani',
+                      tooltip: prev.namePa,
+                      onPressed: () => _openBani(prev),
+                      backgroundColor: cs.primary,
+                      foregroundColor: cs.onPrimary,
+                      child: const Icon(Icons.arrow_back_ios_new),
+                    )
+                  else
+                    const SizedBox.shrink(),
+                  if (nav.next case final next?)
+                    FloatingActionButton.small(
+                      heroTag: 'next_bani',
+                      tooltip: next.namePa,
+                      onPressed: () => _openBani(next),
+                      backgroundColor: cs.primary,
+                      foregroundColor: cs.onPrimary,
+                      child: const Icon(Icons.arrow_forward_ios),
+                    ),
+                ],
+              ),
+            ),
       body: PinchToZoomWrapper(
         currentSize: settings.fontSizeGurmukhi,
         onSizeChanged: (newSize) => ref.read(baniSettingsProvider.notifier).updateFontSizeGurmukhi(newSize),
@@ -280,7 +324,22 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
                       },
                     ),
                   ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 48)),
+                  // End of the Bani: the next one in the user's order, by name.
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
+                      child: nav.next == null
+                          ? const SizedBox.shrink()
+                          : Center(
+                              child: FilledButton.tonalIcon(
+                                onPressed: () => _openBani(nav.next!),
+                                icon: const Icon(Icons.arrow_forward),
+                                iconAlignment: IconAlignment.end,
+                                label: Text('Next: ${nav.next!.namePa}', style: const TextStyle(fontSize: 18)),
+                              ),
+                            ),
+                    ),
+                  ),
                 ],
               );
             },
@@ -294,6 +353,9 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
       ),
     );
   }
+
+  /// Replaces this Bani with [bani] (back still returns to the Banis list).
+  void _openBani(Bani bani) => context.pushReplacement('/nitnem/${bani.id}');
 
   void _showSettingsDialog(BuildContext context, DisplaySettings settings) {
     showDialog(
