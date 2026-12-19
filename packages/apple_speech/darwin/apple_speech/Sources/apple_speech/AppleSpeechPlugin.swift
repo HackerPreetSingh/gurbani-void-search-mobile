@@ -9,7 +9,8 @@ import Speech
 #endif
 
 /// Channel "gurbani/apple_speech": isSupported, isModelInstalled, installModel, start, stop, cancel.
-/// Events "gurbani/apple_speech/events": {type: text|done|error, text, final, message, info}.
+/// Events "gurbani/apple_speech/events": {type: text|done|error, text, final, message, info,
+/// alternates (done only: up to 3 other whole-sentence guesses)}.
 /// start({recordTo: path}) also saves the audio fed to the recognizer as WAV (testing).
 public class AppleSpeechPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
   private var sink: FlutterEventSink?
@@ -118,8 +119,27 @@ final class PunjabiSession {
   static func makeTranscriber(_ locale: Locale) -> SpeechTranscriber {
     // fastResults: words stream while speaking (without it they came in one burst after
     // 3-5 s or only at stop, so the pause-to-stop timer could not work).
+    // alternativeTranscriptions: other guesses per phrase, matched too (live cases 19 -> 20/21 at #1).
     SpeechTranscriber(
-      locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults, .fastResults], attributeOptions: [])
+      locale: locale, transcriptionOptions: [],
+      reportingOptions: [.volatileResults, .fastResults, .alternativeTranscriptions], attributeOptions: [])
+  }
+
+  /// Up to 3 whole-sentence alternatives. [segments]: per final segment [main text] + Apple's
+  /// alternatives (alternatives[0] repeats the main text); guess k uses each segment's k-th
+  /// alternative. Same as tool/apple_speech/transcribe.swift.
+  static func sentenceAlternatives(_ segments: [[String]]) -> [String] {
+    guard !segments.isEmpty else { return [] }
+    func norm(_ s: String) -> String {
+      s.lowercased().filter { $0.isLetter || $0 == " " }.split(separator: " ").joined(separator: " ")
+    }
+    var seen: Set<String> = [norm(segments.map { $0[0] }.joined())]
+    var out: [String] = []
+    for k in 2...4 {
+      let s = segments.map { $0.count > k ? $0[k] : $0[0] }.joined()
+      if seen.insert(norm(s)).inserted { out.append(s.trimmingCharacters(in: .whitespaces)) }
+    }
+    return out
   }
 
   static func isInstalled() async -> Bool {
@@ -140,6 +160,7 @@ final class PunjabiSession {
   private var input: AsyncStream<AnalyzerInput>.Continuation?
   private var resultsTask: Task<Void, Never>?
   private var finalText = ""
+  private var finalSegments: [[String]] = []
   private var guessText = ""
   private var micRunning = false
   private let recordTo: String?
@@ -185,6 +206,7 @@ final class PunjabiSession {
           let piece = String(r.text.characters)
           if r.isFinal {
             self.finalText += piece
+            self.finalSegments.append([piece] + r.alternatives.map { String($0.characters) })
             self.guessText = ""
           } else {
             self.guessText = piece
@@ -254,7 +276,9 @@ final class PunjabiSession {
     input?.finish()
     try? await analyzer?.finalizeAndFinishThroughEndOfInput()
     await resultsTask?.value
-    emit(["type": "done", "text": text, "info": info])
+    // Alternatives only describe finalized text; skip them if a guess was never finalized.
+    let alternates = guessText.isEmpty ? Self.sentenceAlternatives(finalSegments) : []
+    emit(["type": "done", "text": text, "info": info, "alternates": alternates])
   }
 
   func cancel() async {

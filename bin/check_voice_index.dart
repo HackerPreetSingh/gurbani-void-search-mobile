@@ -27,7 +27,10 @@ const _cases = [
   ['ਮਾਂਗਉ ਰਾਮ ਤੇ ਇੱਕ', 'ਮਾਂਗਉ ਰਾਮ ਤੇ ਇਕੁ ਦਾਨੁ ॥'],
   ['ਸਤਿਗੁਰ ਆਇਓ ਸਰ', 'ਸਤਿਗੁਰ ਆਇਓ ਸਰਣਿ ਤੁਹਾਰੀ ॥'],
   ['ਤਾਤੀ ਵਾਉ ਨਾ ਲਗਈ ਪਾਰਬ੍ਰਹਮ ਸਰਣਾਈ', 'ਤਾਤੀ ਵਾਉ ਨ ਲਗਈ ਪਾਰਬ੍ਰਹਮ ਸਰਣਾਈ ॥'],
-  ['ਸੋ ਦਰੁ ਤੇਰਾ ਕੇਹਾ ਸੋ', 'ਸੋ ਦਰੁ ਤੇਰਾ ਕੇਹਾ ਸੋ ਘਰੁ ਕੇਹਾ ਜਿਤੁ ਬਹਿ ਸਰਬ ਸਮਾਲੇ ॥|ਸੋ ਦਰੁ ਤੇਰਾ ਕੇਹਾ ਸੋ ਘਰੁ ਕੇਹਾ ਜਿਤੁ ਬਹਿ ਸਰਬ ਸਮ੍ਹਾਲੇ ॥|ਸੋ ਦਰੁ ਤੇਰਾ ਕੇਹਾ ਸੋ ਘਰੁ ਕੇਹਾ ਜਿਤੁ ਬਹਿ ਸਰਬ ਸਮੑਾਲੇ ॥'],
+  [
+    'ਸੋ ਦਰੁ ਤੇਰਾ ਕੇਹਾ ਸੋ',
+    'ਸੋ ਦਰੁ ਤੇਰਾ ਕੇਹਾ ਸੋ ਘਰੁ ਕੇਹਾ ਜਿਤੁ ਬਹਿ ਸਰਬ ਸਮਾਲੇ ॥|ਸੋ ਦਰੁ ਤੇਰਾ ਕੇਹਾ ਸੋ ਘਰੁ ਕੇਹਾ ਜਿਤੁ ਬਹਿ ਸਰਬ ਸਮ੍ਹਾਲੇ ॥|ਸੋ ਦਰੁ ਤੇਰਾ ਕੇਹਾ ਸੋ ਘਰੁ ਕੇਹਾ ਜਿਤੁ ਬਹਿ ਸਰਬ ਸਮੑਾਲੇ ॥',
+  ],
   ['ਸੁਖਮਨੀ ਸੁਖ ਅੰਮ੍ਰਿਤ', 'ਸੁਖਮਨੀ ਸੁਖ ਅੰਮ੍ਰਿਤ ਪ੍ਰਭ ਨਾਮੁ ॥'],
   ['ਅਨੰਦੁ ਭਇਆ ਮੇਰੀ', 'ਅਨੰਦੁ ਭਇਆ ਮੇਰੀ ਮਾਏ ਸਤਿਗੁਰੂ ਮੈ ਪਾਇਆ ॥'],
   // Mac, Hindi recognizer converted to Gurmukhi ("सांस सांस समारोह गोविंद")
@@ -56,18 +59,22 @@ const appleCases = [
   ['Namastwang Akaale', 'ਨਮਸਤ੍ਵੰ ਅਕਾਲੇ ॥'],
   ['sochiaa soch na hove je Sochi lakh var', 'ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥'],
   ['taati vaao na lag gayee.', 'ਤਾਤੀ ਵਾਉ ਨ ਲਗਈ ਪਾਰਬ੍ਰਹਮ ਸਰਣਾਈ ॥'],
-  ['wah wah Gobind Singh aape gurchela.', 'ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੧॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੨॥'],
+  [
+    'wah wah Gobind Singh aape gurchela.',
+    'ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੧॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੨॥',
+  ],
 ];
 
 /// Real failures from the app (test builds write `diag/voice_cases.tsv` in app support):
 /// `tool/apple_speech/live_cases.tsv`, one per line: romanized text, TAB, expected line(s)
-/// separated by |. Lines starting with # are comments.
+/// separated by |, optional TAB + Apple's alternatives separated by ||. Lines starting
+/// with # are comments. `--no-alts` ignores the alternatives (A/B).
 List<List<String>> _liveAppleCases() {
   final f = File('tool/apple_speech/live_cases.tsv');
   if (!f.existsSync()) return const [];
   return [
     for (final line in f.readAsLinesSync())
-      if (line.trim().isNotEmpty && !line.startsWith('#') && line.contains('\t')) line.split('\t').take(2).toList(),
+      if (line.trim().isNotEmpty && !line.startsWith('#') && line.contains('\t')) line.split('\t').take(3).toList(),
   ];
 }
 
@@ -84,25 +91,38 @@ void main(List<String> args) {
 
   var top1 = 0, top5 = 0;
   final times = <int>[];
+  final useAlts = !args.contains('--no-alts');
   for (final c in cases) {
     final sw = Stopwatch()..start();
-    final heard = RomanToGurmukhi.isRoman(c[0]) ? RomanToGurmukhi.convert(c[0]) : c[0];
-    final qWords = VoiceText.foldWords(heard);
-    final qKey = qWords.join(' ');
-    final codes = VoiceText.trigramCodes(qKey);
-    final rows = db.select('SELECT ids FROM voice_trigrams WHERE code IN (${List.filled(codes.length, '?').join(',')})', codes);
-    final cands = selector.select(rows.map((r) => r['ids'] as Uint8List), codes.length);
-    final scored = <(int, double, String)>[];
-    for (final id in cands) {
-      final r = keyOf.select([id]).first;
-      var s = VoiceScorer.score(qKey, qWords, r['voice_key'] as String);
-      final n = pairs ? keyOf.select([id + 1]).firstOrNull : null;
-      if (n != null && n['shabad_id'] == r['shabad_id']) {
-        final p = VoiceScorer.score(qKey, qWords, '${r['voice_key']} ${n['voice_key']}');
-        if (p > s) s = p;
+    String toGurmukhi(String s) => RomanToGurmukhi.isRoman(s) ? RomanToGurmukhi.convert(s) : s;
+    final heard = toGurmukhi(c[0]);
+    final guesses = [
+      heard,
+      if (useAlts && c.length > 2) ...c[2].split('||').map((s) => toGurmukhi(s.trim())).where((s) => s.isNotEmpty),
+    ];
+    // Each line keeps its best score over all guesses (as the app's VoiceSearchRepository).
+    final best = <int, (int, double, String)>{};
+    for (final guess in guesses) {
+      final qWords = VoiceText.foldWords(guess);
+      final qKey = qWords.join(' ');
+      final codes = VoiceText.trigramCodes(qKey);
+      final rows = db.select(
+        'SELECT ids FROM voice_trigrams WHERE code IN (${List.filled(codes.length, '?').join(',')})',
+        codes,
+      );
+      final cands = selector.select(rows.map((r) => r['ids'] as Uint8List), codes.length);
+      for (final id in cands) {
+        final r = keyOf.select([id]).first;
+        var s = VoiceScorer.score(qKey, qWords, r['voice_key'] as String);
+        final n = pairs ? keyOf.select([id + 1]).firstOrNull : null;
+        if (n != null && n['shabad_id'] == r['shabad_id']) {
+          final p = VoiceScorer.score(qKey, qWords, '${r['voice_key']} ${n['voice_key']}');
+          if (p > s) s = p;
+        }
+        if (s > (best[id]?.$2 ?? -1)) best[id] = (id, s, r['gurmukhi'] as String);
       }
-      scored.add((id, s, r['gurmukhi'] as String));
     }
+    final scored = best.values.toList();
     scored.sort((a, b) => b.$2.compareTo(a.$2));
     times.add(sw.elapsedMilliseconds);
 
@@ -115,7 +135,9 @@ void main(List<String> args) {
     print('$mark  $shown${rank == 1 ? '' : '\n     got: ${scored.isEmpty ? '-' : scored.first.$3}'}');
   }
   times.sort();
-  print('\n#1: $top1/${cases.length}   top5: $top5/${cases.length}   '
-      'median ${times[times.length ~/ 2]} ms, max ${times.last} ms (Mac, incl. SQLite reads)');
+  print(
+    '\n#1: $top1/${cases.length}   top5: $top5/${cases.length}   '
+    'median ${times[times.length ~/ 2]} ms, max ${times.last} ms (Mac, incl. SQLite reads)',
+  );
   db.close();
 }

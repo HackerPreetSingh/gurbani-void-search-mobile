@@ -389,7 +389,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       return;
     }
     if (e.isDone) {
-      _appleDone(e.text, info: e.info);
+      _appleDone(e.text, info: e.info, alternates: e.alternates);
       return;
     }
     if (DiagLog.enabled) {
@@ -418,7 +418,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
     }
   }
 
-  void _appleDone(String roman, {String info = ''}) {
+  void _appleDone(String roman, {String info = '', List<String> alternates = const []}) {
     if (!_appleSession) return;
     _endAppleSession();
     final heard = roman.trim().isEmpty ? _appleText : roman;
@@ -429,15 +429,20 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       return;
     }
     state = VoiceSearchState(transcript: heard);
-    if (!DiagLog.enabled) return _fireSearch(gurmukhi);
+    // Apple's other guesses are matched too; each line keeps its best score.
+    final alts = [
+      for (final a in alternates)
+        if (sanitizeTranscript(RomanToGurmukhi.convert(a)) case final g when g.isNotEmpty && g != gurmukhi) g,
+    ];
+    if (!DiagLog.enabled) return _fireSearch(gurmukhi, alternates: alts);
     final timeline = _appleTimeline.join(' ; ');
     final stop = _appleStop;
     final wav = _appleWav?.split('/').last ?? '';
-    _fireSearch(gurmukhi, onSearched: () {
+    _fireSearch(gurmukhi, alternates: alts, onSearched: () {
       final top = ref.read(searchViewModelProvider).value?.results.take(3).map((r) => r.gurmukhi).join(' | ') ?? '';
-      // Columns: time, stop, romanized, Gurmukhi, top 3, recording, audio, timeline.
+      // Columns: time, stop, romanized, Gurmukhi, top 3, recording, audio, timeline, alternatives.
       DiagLog.append('voice_cases.tsv',
-          [DiagLog.now(), stop, heard, gurmukhi, top, wav, info, timeline].map((s) => s.replaceAll('\t', ' ')).join('\t'));
+          [DiagLog.now(), stop, heard, gurmukhi, top, wav, info, timeline, alternates.join(' || ')].map((s) => s.replaceAll('\t', ' ')).join('\t'));
     });
   }
 

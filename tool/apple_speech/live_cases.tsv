@@ -1,10 +1,16 @@
-# Real Apple Punjabi voice searches from the app (romanized text <TAB> expected line(s), | between).
+# Real Apple Punjabi voice searches from the app (romanized text <TAB> expected line(s), | between
+# <TAB> optional Apple sentence alternatives, || between: `ALTS=1 xcrun swift tool/apple_speech/transcribe.swift pa-IN <wav>`).
 # Source: <app support>/diag/voice_cases.tsv of a test build. Checked by: dart run bin/check_voice_index.dart --apple
-# 2026-12-19, Mac (MacBook Air), live mic
-jhagar dang nagar dang baghar dang baje	ਝਾਗੜਦੰ ਨਾਗੜਦੰ ਬਾਗੜਦੰ ਬਾਜੇ ॥
-mere man ekas seon chetlaye	ਮੇਰੇ ਮਨ ਏਕਸ ਸਿਉ ਚਿਤੁ ਲਾਇ ॥
-Kahe Re Ban khojan jai	ਕਾਹੇ ਰੇ ਬਨ ਖੋਜਨ ਜਾਈ ॥
-Main Man teri Tek pyare	ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ਮੇਰੇ ਪਿਆਰੇ ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ॥
-sarv kala Samrath	ਡੰਡਉਤਿ ਬੰਦਨ ਅਨਿਕ ਬਾਰ ਸਰਬ ਕਲਾ ਸਮਰਥ ॥|ਏਕੁ ਜਿ ਸਾਜਨੁ ਮੈ ਕੀਆ ਸਰਬ ਕਲਾ ਸਮਰਥੁ ॥|ਸਰਬ ਕਲਾ ਸਮਰਥ ਪ੍ਰਭ ਪੂਰੇ ਗੁਰਦੇਵ ॥੧॥ ਰਹਾਉ ॥
-Kahe na Khandas Avgun Mera	ਕਾਹੇ ਨ ਖੰਡਸਿ ਅਵਗਨੁ ਮੇਰਾ ॥੧॥ ਰਹਾਉ ॥
+# 2026-12-19, Mac (MacBook Air), live mic, before fastResults
+jhagar dang nagar dang baghar dang baje	ਝਾਗੜਦੰ ਨਾਗੜਦੰ ਬਾਗੜਦੰ ਬਾਜੇ ॥	jhagadhang nagar dang baghar dang baje. || jhagar dang nagar dang baghar dang baaje
+mere man ekas seon chetlaye	ਮੇਰੇ ਮਨ ਏਕਸ ਸਿਉ ਚਿਤੁ ਲਾਇ ॥	mere man ekas seonchitlaye
+Kahe Re Ban khojan jai	ਕਾਹੇ ਰੇ ਬਨ ਖੋਜਨ ਜਾਈ ॥	Kahe Re Ban khojan  jaye
+Main Man teri Tek pyare	ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ਮੇਰੇ ਪਿਆਰੇ ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ॥	Maheman teri take pyare || Maiman teri Tek pyare || Maemon teri Tek pyare
+sarv kala Samrath	ਡੰਡਉਤਿ ਬੰਦਨ ਅਨਿਕ ਬਾਰ ਸਰਬ ਕਲਾ ਸਮਰਥ ॥|ਏਕੁ ਜਿ ਸਾਜਨੁ ਮੈ ਕੀਆ ਸਰਬ ਕਲਾ ਸਮਰਥੁ ॥|ਸਰਬ ਕਲਾ ਸਮਰਥ ਪ੍ਰਭ ਪੂਰੇ ਗੁਰਦੇਵ ॥੧॥ ਰਹਾਉ ॥	Sarab kala  samarth || sarabkala Samrath || sarvkala Samrath
+Kahe na Khandas Avgun Mera	ਕਾਹੇ ਨ ਖੰਡਸਿ ਅਵਗਨੁ ਮੇਰਾ ॥੧॥ ਰਹਾਉ ॥	Kahe na khandas avagun Mera.
 Simar mana Ram naam Chitare	ਸਿਮਰਿ ਮਨਾ ਰਾਮ ਨਾਮੁ ਚਿਤਾਰੇ ॥
+# 2026-12-19, Mac, live mic, with fastResults (alternatives from the same WAV in file mode)
+jagadang, nagadang, bagadang, baaje.	ਝਾਗੜਦੰ ਨਾਗੜਦੰ ਬਾਗੜਦੰ ਬਾਜੇ ॥	jaagar dang nagar dang baghar dang baaje || jaagar dang naagar dang baagad dang baje
+mehman teri take pyare	ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ਮੇਰੇ ਪਿਆਰੇ ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ॥	Main Man teri take pyare || Maemon teri Tek pyare || Main Man teri Tek Pyare.
+tu Kon ve	ਤੂ ਕੁਨੁ ਰੇ ॥	tu kun Re || tu kon Re?
+hoye Sagle dukh jaye	ਜਿਸੁ ਸਿਮਰਤ ਸੁਖੁ ਹੋਇ ਸਗਲੇ ਦੂਖ ਜਾਹਿ ॥੨॥	hoye sagle dukh Jaaye

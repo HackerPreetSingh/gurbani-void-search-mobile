@@ -4,7 +4,14 @@ import 'package:flutter/services.dart';
 /// What the recognizer has heard so far ([isFinal]: Apple fixed this part), or the end
 /// of the session ([isDone], after [ApplePunjabiSpeech.stop]) or an error.
 class ApplePunjabiEvent {
-  const ApplePunjabiEvent({this.text = '', this.isFinal = false, this.isDone = false, this.error, this.info = ''});
+  const ApplePunjabiEvent({
+    this.text = '',
+    this.isFinal = false,
+    this.isDone = false,
+    this.error,
+    this.info = '',
+    this.alternates = const [],
+  });
   final String text;
   final bool isFinal;
   final bool isDone;
@@ -12,6 +19,9 @@ class ApplePunjabiEvent {
 
   /// With [isDone]: audio formats used (testing).
   final String info;
+
+  /// With [isDone]: up to 3 other whole-sentence guesses (romanized), best first.
+  final List<String> alternates;
 }
 
 /// Apple's SpeechTranscriber in Punjabi (pa-IN): on-device, iOS 26 / macOS 26 and newer.
@@ -56,6 +66,7 @@ abstract final class ApplePunjabiSpeech {
           isDone: m['type'] == 'done',
           error: m['type'] == 'error' ? (m['message'] as String? ?? 'error') : null,
           info: (m['info'] as String?) ?? '',
+          alternates: [for (final a in (m['alternates'] as List?) ?? const []) a as String],
         );
       });
 
