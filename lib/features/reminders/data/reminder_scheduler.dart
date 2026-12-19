@@ -16,6 +16,13 @@ class ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<void>? _init;
 
+  /// scheduleAll / cancelAll run one after the other, so turning reminders off
+  /// while they are still being scheduled can't leave some behind.
+  Future<void> _queue = Future.value();
+
+  Future<void> _serial(Future<void> Function() job) =>
+      _queue = _queue.catchError((_) {}).then((_) => job());
+
   /// Called when a reminder is tapped while the app runs.
   void Function(int baniId)? onOpenBani;
 
@@ -110,10 +117,19 @@ class ReminderScheduler {
     await _android?.requestExactAlarmsPermission();
   }
 
-  /// Replaces all scheduled reminders with the next [DailyReminders.daysAhead] days.
-  Future<void> scheduleAll() async {
+  /// What the current schedule depends on (exact timing allowed, time zone).
+  /// When it changes, the reminders must be scheduled again.
+  Future<String> conditions() async {
     await init();
-    await cancelAll();
+    return '${await canBeExact()}|${tz.local.name}';
+  }
+
+  /// Replaces all scheduled reminders with the next [DailyReminders.daysAhead] days.
+  Future<void> scheduleAll() => _serial(_scheduleAll);
+
+  Future<void> _scheduleAll() async {
+    await init();
+    await _cancelAll();
     final mode = await canBeExact() ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
     final now = tz.TZDateTime.now(tz.local);
     var count = 0;
@@ -143,7 +159,9 @@ class ReminderScheduler {
   tz.TZDateTime _nextDay(tz.TZDateTime at, ReminderSlot slot) =>
       tz.TZDateTime(tz.local, at.year, at.month, at.day + 1, slot.hour, slot.minute);
 
-  Future<void> cancelAll() async {
+  Future<void> cancelAll() => _serial(_cancelAll);
+
+  Future<void> _cancelAll() async {
     await init();
     for (var s = 0; s < DailyReminders.slots.length; s++) {
       for (var offset = 0; offset < DailyReminders.daysAhead; offset++) {

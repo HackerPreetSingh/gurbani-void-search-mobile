@@ -97,7 +97,7 @@ class SettingsDataSource {
 
   Future<void> saveDailyRemindersEnabled(bool on) => _set(dailyRemindersKey, on.toString());
 
-  /// Local date ('2026-12-19') the reminders were last scheduled, or null.
+  /// When and how the reminders were last scheduled ('2026-12-19|true|Asia/Kolkata'), or null.
   Future<String?> getRemindersScheduledOn() => _get(remindersScheduledOnKey);
 
   Future<void> saveRemindersScheduledOn(String date) => _set(remindersScheduledOnKey, date);

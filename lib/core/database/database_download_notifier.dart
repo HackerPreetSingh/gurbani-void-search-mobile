@@ -49,6 +49,7 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
 
   CancelToken? _cancel; // the running attempt, null between attempts
   bool _restartRequested = false;
+  bool _fileTransfer = false; // a file download is running (the cancel token can stop it)
   bool _inBackground = false;
   bool _failedInBackground = false;
   DateTime _lastProgressAt = DateTime.now();
@@ -71,7 +72,8 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
     _inBackground = false;
     if (state.status == DownloadStatus.downloading) {
       final stalled = DateTime.now().difference(_lastProgressAt) > const Duration(seconds: 8);
-      if (stalled && _cancel != null) {
+      // Only during a file transfer: the manifest fetch and the reload can't be cancelled.
+      if (stalled && _cancel != null && _fileTransfer) {
         print('${AppConstants.logTag} DOWNLOAD: stalled while in background, restarting');
         _restartRequested = true;
         _cancel!.cancel('stalled');
@@ -101,6 +103,7 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
       _files = null; // a new download: read the published versions again
     }
     _failedInBackground = false;
+    _restartRequested = false;
     _lastProgressAt = DateTime.now();
     // Keep the screen on so the phone doesn't sleep and break the download.
     WakelockPlus.enable().ignore();
@@ -125,6 +128,7 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
           _lastProgressAt = DateTime.now();
         }
       }
+      _restartRequested = false;
       state = state.copyWith(status: DownloadStatus.success, progress: 1.0);
       print('${AppConstants.logTag} [${DateTime.now()}] END_TO_END_SUCCESS: All databases downloaded and ready.');
     } catch (e) {
@@ -162,16 +166,21 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
       final info = files?[name];
       final sha = info is Map ? info['sha256'] as String? : null;
       final size = info is Map ? (info['size'] as num?)?.toInt() : null;
-      await downloader.download(
-        urls: urls,
-        savePath: p.join(docsDir.path, name),
-        logLabel: label,
-        expectedBytes: size,
-        expectedSha256: sha,
-        resumable: sha != null,
-        cancelToken: cancel,
-        onProgress: (received, total) => _onProgress(received, total > 0 ? total : (size ?? -1), from, to),
-      );
+      _fileTransfer = true;
+      try {
+        await downloader.download(
+          urls: urls,
+          savePath: p.join(docsDir.path, name),
+          logLabel: label,
+          expectedBytes: size,
+          expectedSha256: sha,
+          resumable: sha != null,
+          cancelToken: cancel,
+          onProgress: (received, total) => _onProgress(received, total > 0 ? total : (size ?? -1), from, to),
+        );
+      } finally {
+        _fileTransfer = false;
+      }
       _doneThisRun.add(name);
     }
 

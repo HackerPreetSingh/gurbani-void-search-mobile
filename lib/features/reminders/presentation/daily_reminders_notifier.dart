@@ -19,32 +19,45 @@ class DailyRemindersNotifier extends AsyncNotifier<bool> {
   }
 
   /// Turns reminders on (asks for permission first) or off. Returns a message
-  /// for the user when they could not be turned on, else null.
+  /// for the user when that did not work, else null.
   Future<String?> setEnabled(bool on) async {
     final scheduler = ref.read(reminderSchedulerProvider);
     final settings = ref.read(settingsDataSourceProvider);
-    if (on) {
-      if (!await scheduler.requestPermission()) {
-        return 'Notifications are turned off for Gurbani Sagar. Allow them in your phone Settings, then try again.';
+    try {
+      if (on) {
+        if (!await scheduler.requestPermission()) {
+          return 'Notifications are turned off for Gurbani Sagar. Allow them in your phone Settings, then try again.';
+        }
+        await settings.saveDailyRemindersEnabled(true);
+        await scheduler.scheduleAll();
+        await settings.saveRemindersScheduledOn(await _stamp(scheduler));
+        state = const AsyncData(true);
+      } else {
+        await settings.saveDailyRemindersEnabled(false);
+        state = const AsyncData(false);
+        await scheduler.cancelAll();
       }
-      state = const AsyncData(true);
-      await settings.saveDailyRemindersEnabled(true);
-      await scheduler.scheduleAll();
-      await settings.saveRemindersScheduledOn(_today());
-    } else {
-      state = const AsyncData(false);
-      await settings.saveDailyRemindersEnabled(false);
-      await scheduler.cancelAll();
+      return null;
+    } catch (e) {
+      print('${AppConstants.logTag} REMINDERS: setEnabled($on) failed: $e');
+      ref.invalidateSelf(); // show what is really saved
+      return 'Could not change the reminders. Please try again.';
     }
-    return null;
   }
 
   /// Android: after the user allowed exact timing, schedule again with exact times.
   Future<void> requestExactTiming() async {
     final scheduler = ref.read(reminderSchedulerProvider);
-    await scheduler.requestExact();
-    ref.invalidate(reminderExactProvider);
-    if (state.value == true) await scheduler.scheduleAll();
+    try {
+      await scheduler.requestExact();
+      ref.invalidate(reminderExactProvider);
+      if (state.value == true) {
+        await scheduler.scheduleAll();
+        await ref.read(settingsDataSourceProvider).saveRemindersScheduledOn(await _stamp(scheduler));
+      }
+    } catch (e) {
+      print('${AppConstants.logTag} REMINDERS: exact timing failed: $e');
+    }
   }
 }
 
@@ -54,36 +67,47 @@ final dailyRemindersProvider = AsyncNotifierProvider<DailyRemindersNotifier, boo
 final reminderExactProvider = FutureProvider<bool>((ref) => ref.watch(reminderSchedulerProvider).canBeExact());
 
 /// At app start: opens the Bani of a tapped reminder, and tops the reminders up
-/// (they are scheduled 14 days ahead; done at most once a day, after startup).
+/// (they are scheduled 14 days ahead). Scheduled again at most once a day, or
+/// at once when exact timing or the time zone changed (Android drops exact
+/// reminders when "Alarms & reminders" is turned off).
 /// Reminders are on by default: the first start asks for notification
 /// permission once; if it is refused, they are switched off.
 Future<void> startDailyReminders(WidgetRef ref) async {
   if (!ReminderScheduler.isSupported) return;
   try {
     final settings = ref.read(settingsDataSourceProvider);
+    final scheduler = ref.read(reminderSchedulerProvider);
+    // Also when reminders are off: a reminder still showing opens its Bani.
+    final launchBani = await scheduler.launchBaniId();
+    if (launchBani != null) ref.read(appRouterProvider).push('/nitnem/$launchBani');
+
     final choice = await settings.getDailyRemindersChoice();
     if (choice == false) return;
-    final scheduler = ref.read(reminderSchedulerProvider);
+    await Future<void>.delayed(const Duration(seconds: 3)); // let the app finish loading first
     if (choice == null) {
-      await Future<void>.delayed(const Duration(seconds: 3)); // let the app finish loading first
       final allowed = await scheduler.requestPermission();
+      // The user may have used the About switch meanwhile: that choice wins.
+      if (await settings.getDailyRemindersChoice() != null) return;
       await settings.saveDailyRemindersEnabled(allowed);
       ref.invalidate(dailyRemindersProvider);
       if (!allowed) return;
-    } else {
-      final launchBani = await scheduler.launchBaniId();
-      if (launchBani != null) ref.read(appRouterProvider).push('/nitnem/$launchBani');
-      if (await settings.getRemindersScheduledOn() == _today()) return;
-      await Future<void>.delayed(const Duration(seconds: 3)); // let the app finish loading first
+    } else if (await settings.getRemindersScheduledOn() == await _stamp(scheduler)) {
+      return;
     }
     await scheduler.scheduleAll();
-    await settings.saveRemindersScheduledOn(_today());
+    if (await settings.getDailyRemindersChoice() == false) {
+      await scheduler.cancelAll(); // switched off while scheduling
+      return;
+    }
+    await settings.saveRemindersScheduledOn(await _stamp(scheduler));
   } catch (e) {
     print('${AppConstants.logTag} REMINDERS: start failed: $e');
   }
 }
 
-String _today() {
+/// Today's date plus what the schedule depended on, e.g. '2026-12-19|true|Asia/Kolkata'.
+Future<String> _stamp(ReminderScheduler scheduler) async {
   final d = DateTime.now();
-  return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  final date = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  return '$date|${await scheduler.conditions()}';
 }
