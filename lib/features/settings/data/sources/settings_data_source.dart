@@ -16,6 +16,8 @@ class SettingsDataSource {
   static const sukhmaniAshtapadiKey = 'sukhmani_ashtapadi_index';
   static const voiceEngineKey = 'voice_engine';
   static const baniOrderKey = 'bani_order';
+  static const dailyRemindersKey = 'daily_reminders_enabled';
+  static const remindersScheduledOnKey = 'daily_reminders_scheduled_on';
 
   SettingsDataSource(this._database, this._ready);
 
@@ -84,6 +86,21 @@ class SettingsDataSource {
   }
 
   Future<void> saveBaniOrder(List<int> ids) => _set(baniOrderKey, jsonEncode(ids));
+
+  /// Daily Path reminders (About page): true/false once decided, null before
+  /// (they are on by default; the app asks for permission at first start).
+  Future<bool?> getDailyRemindersChoice() async => switch (await _get(dailyRemindersKey)) {
+        'true' => true,
+        'false' => false,
+        _ => null,
+      };
+
+  Future<void> saveDailyRemindersEnabled(bool on) => _set(dailyRemindersKey, on.toString());
+
+  /// When and how the reminders were last scheduled ('2026-12-19|true|Asia/Kolkata'), or null.
+  Future<String?> getRemindersScheduledOn() => _get(remindersScheduledOnKey);
+
+  Future<void> saveRemindersScheduledOn(String date) => _set(remindersScheduledOnKey, date);
 }
 
 /// Settings live in user_tracker.sqlite (with Tracker and Prakarans), not in

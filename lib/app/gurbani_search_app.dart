@@ -2,15 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/di/core_providers.dart';
+import '../features/reminders/presentation/daily_reminders_notifier.dart';
 import '../features/settings/presentation/display_settings_notifier.dart';
 import 'theme/app_theme.dart';
 import 'welcome/welcome_overlay.dart';
 
-class GurbaniSearchApp extends ConsumerWidget {
+class GurbaniSearchApp extends ConsumerStatefulWidget {
   const GurbaniSearchApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GurbaniSearchApp> createState() => _GurbaniSearchAppState();
+}
+
+class _GurbaniSearchAppState extends ConsumerState<GurbaniSearchApp> {
+  @override
+  void initState() {
+    super.initState();
+    // Daily Path reminders: open a tapped reminder's Bani, keep them scheduled.
+    WidgetsBinding.instance.addPostFrameCallback((_) => startDailyReminders(ref));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isBold = ref.watch(boldTextSettingsProvider).value ?? false;
     final themeMode = ref.watch(themeModeSettingsProvider).value ?? ThemeMode.light;
 

@@ -8,7 +8,9 @@ import '../database/local_database.dart';
 import '../constants/app_constants.dart';
 
 final dioProvider = Provider<Dio>((Ref ref) {
-  return Dio();
+  // Without a connect timeout a request on a dead or unstable connection can
+  // hang for minutes (the download then looked stuck with no retry button).
+  return Dio(BaseOptions(connectTimeout: const Duration(seconds: 20)));
 });
 
 final shabadDatabaseProvider = Provider<LocalDatabase>((Ref ref) {
