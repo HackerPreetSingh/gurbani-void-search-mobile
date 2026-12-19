@@ -2,6 +2,7 @@
 // same SQL) against a built database and reports where the correct line ranks.
 //
 //   dart run bin/check_voice_index.dart [path/to/shabads_offline.sqlite]
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:gurbani_voice_search/features/search/domain/services/roman_to_gurmukhi.dart';
@@ -58,9 +59,21 @@ const appleCases = [
   ['wah wah Gobind Singh aape gurchela.', 'ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੧॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੨॥'],
 ];
 
+/// Real failures from the app (test builds write `diag/voice_cases.tsv` in app support):
+/// `tool/apple_speech/live_cases.tsv`, one per line: romanized text, TAB, expected line(s)
+/// separated by |. Lines starting with # are comments.
+List<List<String>> _liveAppleCases() {
+  final f = File('tool/apple_speech/live_cases.tsv');
+  if (!f.existsSync()) return const [];
+  return [
+    for (final line in f.readAsLinesSync())
+      if (line.trim().isNotEmpty && !line.startsWith('#') && line.contains('\t')) line.split('\t').take(2).toList(),
+  ];
+}
+
 void main(List<String> args) {
   final files = args.where((a) => !a.startsWith('--'));
-  final cases = args.contains('--apple') ? appleCases : _cases;
+  final cases = args.contains('--apple') ? [...appleCases, ..._liveAppleCases()] : _cases;
   final path = files.isNotEmpty ? files.first : 'assets/database/shabads_offline.sqlite';
   final db = sqlite3.open(path, mode: OpenMode.readOnly);
   final blob = db.select("SELECT data FROM voice_blobs WHERE name = 'tri_counts'").first['data'] as Uint8List;

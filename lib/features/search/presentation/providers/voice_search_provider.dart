@@ -8,6 +8,7 @@ import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/debug/diag_log.dart';
 import '../../../settings/presentation/voice_engine_notifier.dart';
 import '../../data/offline_speech_service.dart';
 import '../../data/whisper_speech_service.dart';
@@ -121,6 +122,11 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
   Timer? _appleQuietTimer;
   Timer? _appleMaxTimer;
   String _appleText = '';
+  // Test builds (DiagLog): what was heard when, why it stopped, the recording.
+  final _appleClock = Stopwatch();
+  final _appleTimeline = <String>[];
+  String _appleStop = '';
+  String? _appleWav;
 
   WhisperSpeechService get _whisper => ref.read(whisperSpeechServiceProvider);
 
@@ -304,7 +310,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
     }
   }
 
-  void _fireSearch(String text, {List<String> alternates = const []}) {
+  void _fireSearch(String text, {List<String> alternates = const [], void Function()? onSearched}) {
     if (_searchedThisSession) return;
     _searchedThisSession = true;
     // Speaking is done and the search is fired: keep the results list unobstructed.
@@ -320,6 +326,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
           message: 'For accurate voice search, update the database: About → Offline Gurbani Database → Update.',
         );
       }
+      onSearched?.call();
     });
     ref.read(searchQueryProvider.notifier).setQuery(text);
   }
@@ -348,8 +355,14 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
     _searchedThisSession = false;
     _appleSession = true;
     _appleSub = ApplePunjabiSpeech.events.listen(_onAppleEvent);
+    _appleTimeline.clear();
+    _appleStop = 'user';
+    _appleWav = await DiagLog.newVoiceRecordingPath();
+    _appleClock
+      ..reset()
+      ..start();
     try {
-      await ApplePunjabiSpeech.start();
+      await ApplePunjabiSpeech.start(recordTo: _appleWav);
     } catch (e) {
       debugPrint('${AppConstants.logTag} VOICE_APPLE: could not start: $e');
       _endAppleSession();
@@ -364,8 +377,8 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
     if (session != _session) return true;
     ref.read(customKeyboardVisibleProvider.notifier).setVisible(false);
     state = const VoiceSearchState(status: VoiceSearchStatus.listening);
-    _appleQuietTimer = Timer(_noSpeechTimeout, _finishApple);
-    _appleMaxTimer = Timer(_maxRecording, _finishApple);
+    _appleQuietTimer = Timer(_noSpeechTimeout, () => _finishApple('no speech'));
+    _appleMaxTimer = Timer(_maxRecording, () => _finishApple('max 20s'));
     return true;
   }
 
@@ -376,20 +389,25 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       return;
     }
     if (e.isDone) {
-      _appleDone(e.text);
+      _appleDone(e.text, info: e.info);
       return;
+    }
+    if (DiagLog.enabled) {
+      _appleTimeline.add('${(_appleClock.elapsedMilliseconds / 1000).toStringAsFixed(1)}s '
+          '${e.isFinal ? 'F' : 'v'} ${e.text}');
     }
     _appleText = e.text;
     if (state.isListening) state = state.copyWith(status: VoiceSearchStatus.listening, transcript: e.text);
     // Stop after a pause: no new words for [_endSilence].
     if (e.text.trim().isNotEmpty && state.isListening) {
       _appleQuietTimer?.cancel();
-      _appleQuietTimer = Timer(_endSilence, _finishApple);
+      _appleQuietTimer = Timer(_endSilence, () => _finishApple('pause'));
     }
   }
 
-  Future<void> _finishApple() async {
+  Future<void> _finishApple([String reason = 'user']) async {
     if (!_appleSession || !state.isListening) return;
+    _appleStop = '$reason @${(_appleClock.elapsedMilliseconds / 1000).toStringAsFixed(1)}s';
     _appleQuietTimer?.cancel();
     _appleMaxTimer?.cancel();
     state = state.copyWith(status: VoiceSearchStatus.transcribing, transcript: _appleText);
@@ -400,7 +418,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
     }
   }
 
-  void _appleDone(String roman) {
+  void _appleDone(String roman, {String info = ''}) {
     if (!_appleSession) return;
     _endAppleSession();
     final heard = roman.trim().isEmpty ? _appleText : roman;
@@ -411,7 +429,16 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       return;
     }
     state = VoiceSearchState(transcript: heard);
-    _fireSearch(gurmukhi);
+    if (!DiagLog.enabled) return _fireSearch(gurmukhi);
+    final timeline = _appleTimeline.join(' ; ');
+    final stop = _appleStop;
+    final wav = _appleWav?.split('/').last ?? '';
+    _fireSearch(gurmukhi, onSearched: () {
+      final top = ref.read(searchViewModelProvider).value?.results.take(3).map((r) => r.gurmukhi).join(' | ') ?? '';
+      // Columns: time, stop, romanized, Gurmukhi, top 3, recording, audio, timeline.
+      DiagLog.append('voice_cases.tsv',
+          [DiagLog.now(), stop, heard, gurmukhi, top, wav, info, timeline].map((s) => s.replaceAll('\t', ' ')).join('\t'));
+    });
   }
 
   void _endAppleSession() {

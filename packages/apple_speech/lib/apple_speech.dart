@@ -4,11 +4,14 @@ import 'package:flutter/services.dart';
 /// What the recognizer has heard so far ([isFinal]: Apple fixed this part), or the end
 /// of the session ([isDone], after [ApplePunjabiSpeech.stop]) or an error.
 class ApplePunjabiEvent {
-  const ApplePunjabiEvent({this.text = '', this.isFinal = false, this.isDone = false, this.error});
+  const ApplePunjabiEvent({this.text = '', this.isFinal = false, this.isDone = false, this.error, this.info = ''});
   final String text;
   final bool isFinal;
   final bool isDone;
   final String? error;
+
+  /// With [isDone]: audio formats used (testing).
+  final String info;
 }
 
 /// Apple's SpeechTranscriber in Punjabi (pa-IN): on-device, iOS 26 / macOS 26 and newer.
@@ -52,11 +55,14 @@ abstract final class ApplePunjabiSpeech {
           isFinal: m['final'] == true,
           isDone: m['type'] == 'done',
           error: m['type'] == 'error' ? (m['message'] as String? ?? 'error') : null,
+          info: (m['info'] as String?) ?? '',
         );
       });
 
   /// Starts the microphone and recognition (asks for microphone permission if needed).
-  static Future<void> start() => _methods.invokeMethod<void>('start');
+  /// [recordTo]: also save the audio the recognizer gets as a WAV file there (testing).
+  static Future<void> start({String? recordTo}) =>
+      _methods.invokeMethod<void>('start', recordTo == null ? null : {'recordTo': recordTo});
 
   /// Stops listening; the final text arrives as an event with `isDone`.
   static Future<void> stop() => _methods.invokeMethod<void>('stop');

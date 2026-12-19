@@ -1,0 +1,10 @@
+# Real Apple Punjabi voice searches from the app (romanized text <TAB> expected line(s), | between).
+# Source: <app support>/diag/voice_cases.tsv of a test build. Checked by: dart run bin/check_voice_index.dart --apple
+# 2026-12-19, Mac (MacBook Air), live mic
+jhagar dang nagar dang baghar dang baje	ਝਾਗੜਦੰ ਨਾਗੜਦੰ ਬਾਗੜਦੰ ਬਾਜੇ ॥
+mere man ekas seon chetlaye	ਮੇਰੇ ਮਨ ਏਕਸ ਸਿਉ ਚਿਤੁ ਲਾਇ ॥
+Kahe Re Ban khojan jai	ਕਾਹੇ ਰੇ ਬਨ ਖੋਜਨ ਜਾਈ ॥
+Main Man teri Tek pyare	ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ਮੇਰੇ ਪਿਆਰੇ ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ॥
+sarv kala Samrath	ਡੰਡਉਤਿ ਬੰਦਨ ਅਨਿਕ ਬਾਰ ਸਰਬ ਕਲਾ ਸਮਰਥ ॥|ਏਕੁ ਜਿ ਸਾਜਨੁ ਮੈ ਕੀਆ ਸਰਬ ਕਲਾ ਸਮਰਥੁ ॥|ਸਰਬ ਕਲਾ ਸਮਰਥ ਪ੍ਰਭ ਪੂਰੇ ਗੁਰਦੇਵ ॥੧॥ ਰਹਾਉ ॥
+Kahe na Khandas Avgun Mera	ਕਾਹੇ ਨ ਖੰਡਸਿ ਅਵਗਨੁ ਮੇਰਾ ॥੧॥ ਰਹਾਉ ॥
+Simar mana Ram naam Chitare	ਸਿਮਰਿ ਮਨਾ ਰਾਮ ਨਾਮੁ ਚਿਤਾਰੇ ॥

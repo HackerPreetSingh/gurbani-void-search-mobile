@@ -9,7 +9,8 @@ import Speech
 #endif
 
 /// Channel "gurbani/apple_speech": isSupported, isModelInstalled, installModel, start, stop, cancel.
-/// Events "gurbani/apple_speech/events": {type: text|done|error, text, final, message}.
+/// Events "gurbani/apple_speech/events": {type: text|done|error, text, final, message, info}.
+/// start({recordTo: path}) also saves the audio fed to the recognizer as WAV (testing).
 public class AppleSpeechPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
   private var sink: FlutterEventSink?
   private var session: AnyObject?
@@ -70,7 +71,8 @@ public class AppleSpeechPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
     case "start":
       Task { @MainActor in
         await (self.session as? PunjabiSession)?.cancel()
-        let s = PunjabiSession(emit: { [weak self] in self?.emit($0) })
+        let recordTo = (call.arguments as? [String: Any])?["recordTo"] as? String
+        let s = PunjabiSession(emit: { [weak self] in self?.emit($0) }, recordTo: recordTo)
         self.session = s
         do {
           try await s.start()
@@ -114,7 +116,10 @@ final class PunjabiSession {
   }
 
   static func makeTranscriber(_ locale: Locale) -> SpeechTranscriber {
-    SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults], attributeOptions: [])
+    // fastResults: words stream while speaking (without it they came in one burst after
+    // 3-5 s or only at stop, so the pause-to-stop timer could not work).
+    SpeechTranscriber(
+      locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults, .fastResults], attributeOptions: [])
   }
 
   static func isInstalled() async -> Bool {
@@ -137,9 +142,13 @@ final class PunjabiSession {
   private var finalText = ""
   private var guessText = ""
   private var micRunning = false
+  private let recordTo: String?
+  private var recording: AVAudioFile?
+  private var info = ""
 
-  init(emit: @escaping ([String: Any]) -> Void) {
+  init(emit: @escaping ([String: Any]) -> Void, recordTo: String? = nil) {
     self.emit = emit
+    self.recordTo = recordTo
   }
 
   private var text: String { (finalText + guessText).trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -169,7 +178,7 @@ final class PunjabiSession {
     let (stream, continuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
     input = continuation
 
-    resultsTask = Task { [weak self] in
+    resultsTask = Task { @MainActor [weak self] in
       do {
         for try await r in transcriber.results {
           guard let self else { return }
@@ -196,6 +205,13 @@ final class PunjabiSession {
     let node = engine.inputNode
     let micFormat = node.outputFormat(forBus: 0)
     guard let converter = AVAudioConverter(from: micFormat, to: format) else { throw PunjabiSpeechError.noConverter }
+    info = "mic \(Int(micFormat.sampleRate))Hz \(micFormat.channelCount)ch -> \(Int(format.sampleRate))Hz \(format.channelCount)ch"
+    if let recordTo {
+      recording = try? AVAudioFile(
+        forWriting: URL(fileURLWithPath: recordTo), settings: format.settings,
+        commonFormat: format.commonFormat, interleaved: format.isInterleaved)
+    }
+    let recording = self.recording
     node.installTap(onBus: 0, bufferSize: 4096, format: micFormat) { buffer, _ in
       let capacity = AVAudioFrameCount(Double(buffer.frameLength) * format.sampleRate / micFormat.sampleRate) + 16
       guard let out = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return }
@@ -210,7 +226,10 @@ final class PunjabiSession {
         status.pointee = .haveData
         return buffer
       }
-      if error == nil, out.frameLength > 0 { continuation.yield(AnalyzerInput(buffer: out)) }
+      if error == nil, out.frameLength > 0 {
+        try? recording?.write(from: out)
+        continuation.yield(AnalyzerInput(buffer: out))
+      }
     }
     engine.prepare()
     try engine.start()
@@ -223,6 +242,7 @@ final class PunjabiSession {
       engine.stop()
       micRunning = false
     }
+    recording = nil  // closes the WAV file
     #if os(iOS)
       try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     #endif
@@ -234,7 +254,7 @@ final class PunjabiSession {
     input?.finish()
     try? await analyzer?.finalizeAndFinishThroughEndOfInput()
     await resultsTask?.value
-    emit(["type": "done", "text": text])
+    emit(["type": "done", "text": text, "info": info])
   }
 
   func cancel() async {
