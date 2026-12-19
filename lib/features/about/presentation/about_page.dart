@@ -22,7 +22,6 @@ class AboutPage extends ConsumerStatefulWidget {
 
 class _AboutPageState extends ConsumerState<AboutPage> {
   int _expandedIndex = -1; // Default all features closed by default
-  int _testReminder = 0; // TEMP: next reminder shown by "Send test reminder"
   bool _isPunjabiLanguage = false; // Language toggle for walkthrough
 
   static const Map<String, Map<String, String>> _walkthroughEnglish = {
@@ -777,29 +776,6 @@ class _AboutPageState extends ConsumerState<AboutPage> {
             }
           },
         ),
-        // TEMP: test builds only (debug/profile), never in release.
-        if (on && !kReleaseMode)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.science_outlined),
-                label: Text('Test: ${DailyReminders.slots[_testReminder].baniName} in 10 s'),
-                onPressed: () {
-                  final slot = _testReminder;
-                  final now = DateTime.now();
-                  // A different day's text on each tap, so the variety shows too.
-                  final day = DailyReminders.dayNumber(now.year, now.month, now.day) + now.second;
-                  setState(() => _testReminder = (slot + 1) % DailyReminders.slots.length);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Test reminder in 10 seconds. Lock the phone or leave the app to see it.')),
-                  );
-                  ref.read(reminderSchedulerProvider).showTest(slot, day);
-                },
-              ),
-            ),
-          ),
         if (on && !exact)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),

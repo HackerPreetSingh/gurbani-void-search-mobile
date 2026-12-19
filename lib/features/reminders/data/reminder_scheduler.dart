@@ -152,22 +152,6 @@ class ReminderScheduler {
     }
   }
 
-  /// TEMP (test builds only, see About): shows reminder [slotIndex] after [delay]
-  /// with the text of [day], so its look and tap can be checked without waiting.
-  Future<void> showTest(int slotIndex, int day, {Duration delay = const Duration(seconds: 10)}) async {
-    await init();
-    final slot = DailyReminders.slots[slotIndex];
-    final text = slot.textFor(day);
-    await Future<void>.delayed(delay);
-    await _plugin.show(
-      id: 7999,
-      title: slot.title,
-      body: text.line,
-      payload: '${DailyReminders.payloadPrefix}${slot.baniId}',
-      notificationDetails: _details(slot, text.line, text.nudge),
-    );
-  }
-
   NotificationDetails _details(ReminderSlot slot, String line, String nudge) {
     return NotificationDetails(
       android: AndroidNotificationDetails(

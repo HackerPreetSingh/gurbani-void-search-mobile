@@ -15,7 +15,7 @@ class DailyRemindersNotifier extends AsyncNotifier<bool> {
   @override
   Future<bool> build() async {
     if (!ReminderScheduler.isSupported) return false;
-    return ref.watch(settingsDataSourceProvider).getDailyRemindersEnabled();
+    return await ref.watch(settingsDataSourceProvider).getDailyRemindersChoice() ?? true; // on by default
   }
 
   /// Turns reminders on (asks for permission first) or off. Returns a message
@@ -55,17 +55,27 @@ final reminderExactProvider = FutureProvider<bool>((ref) => ref.watch(reminderSc
 
 /// At app start: opens the Bani of a tapped reminder, and tops the reminders up
 /// (they are scheduled 14 days ahead; done at most once a day, after startup).
+/// Reminders are on by default: the first start asks for notification
+/// permission once; if it is refused, they are switched off.
 Future<void> startDailyReminders(WidgetRef ref) async {
   if (!ReminderScheduler.isSupported) return;
   try {
     final settings = ref.read(settingsDataSourceProvider);
-    if (!await settings.getDailyRemindersEnabled()) return;
+    final choice = await settings.getDailyRemindersChoice();
+    if (choice == false) return;
     final scheduler = ref.read(reminderSchedulerProvider);
-    final launchBani = await scheduler.launchBaniId();
-    if (launchBani != null) ref.read(appRouterProvider).push('/nitnem/$launchBani');
-
-    if (await settings.getRemindersScheduledOn() == _today()) return;
-    await Future<void>.delayed(const Duration(seconds: 3)); // let the app finish loading first
+    if (choice == null) {
+      await Future<void>.delayed(const Duration(seconds: 3)); // let the app finish loading first
+      final allowed = await scheduler.requestPermission();
+      await settings.saveDailyRemindersEnabled(allowed);
+      ref.invalidate(dailyRemindersProvider);
+      if (!allowed) return;
+    } else {
+      final launchBani = await scheduler.launchBaniId();
+      if (launchBani != null) ref.read(appRouterProvider).push('/nitnem/$launchBani');
+      if (await settings.getRemindersScheduledOn() == _today()) return;
+      await Future<void>.delayed(const Duration(seconds: 3)); // let the app finish loading first
+    }
     await scheduler.scheduleAll();
     await settings.saveRemindersScheduledOn(_today());
   } catch (e) {

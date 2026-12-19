@@ -87,8 +87,13 @@ class SettingsDataSource {
 
   Future<void> saveBaniOrder(List<int> ids) => _set(baniOrderKey, jsonEncode(ids));
 
-  /// Daily Path reminders (About page), off unless turned on.
-  Future<bool> getDailyRemindersEnabled() async => await _get(dailyRemindersKey) == 'true';
+  /// Daily Path reminders (About page): true/false once decided, null before
+  /// (they are on by default; the app asks for permission at first start).
+  Future<bool?> getDailyRemindersChoice() async => switch (await _get(dailyRemindersKey)) {
+        'true' => true,
+        'false' => false,
+        _ => null,
+      };
 
   Future<void> saveDailyRemindersEnabled(bool on) => _set(dailyRemindersKey, on.toString());
 
