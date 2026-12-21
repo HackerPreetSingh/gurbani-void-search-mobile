@@ -16,6 +16,7 @@ class SettingsDataSource {
   static const sukhmaniAshtapadiKey = 'sukhmani_ashtapadi_index';
   static const voiceEngineKey = 'voice_engine';
   static const baniOrderKey = 'bani_order';
+  static const banisViewKey = 'banis_view';
   static const dailyRemindersKey = 'daily_reminders_enabled';
   static const remindersScheduledOnKey = 'daily_reminders_scheduled_on';
 
@@ -86,6 +87,11 @@ class SettingsDataSource {
   }
 
   Future<void> saveBaniOrder(List<int> ids) => _set(baniOrderKey, jsonEncode(ids));
+
+  /// Banis tab layout ('list', 'boxes' or 'order'), or null if never chosen.
+  Future<String?> getBanisView() => _get(banisViewKey);
+
+  Future<void> saveBanisView(String value) => _set(banisViewKey, value);
 
   /// Daily Path reminders (About page): true/false once decided, null before
   /// (they are on by default; the app asks for permission at first start).
