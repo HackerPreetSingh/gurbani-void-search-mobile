@@ -22,11 +22,16 @@ class _WelcomeOverlayState extends State<WelcomeOverlay> with SingleTickerProvid
   /// fully shown for ~3.3 s, then fades for ~0.7 s.
   static const _fadeOutStart = 0.82;
 
+  // The end is detected with a status listener, not forward().whenComplete:
+  // a tap restarts the animation (see [_skip]), and the first forward()'s
+  // future then never completes, which left an invisible welcome screen on
+  // top that swallowed every tap.
   late final AnimationController _c =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 4000))
-        ..forward().whenComplete(() {
-          if (mounted) setState(() => _done = true);
-        });
+        ..addStatusListener((status) {
+          if (status == AnimationStatus.completed && mounted) setState(() => _done = true);
+        })
+        ..forward();
 
   bool _done = false;
 
@@ -65,11 +70,15 @@ class _WelcomeOverlayState extends State<WelcomeOverlay> with SingleTickerProvid
         Positioned.fill(
           child: AnimatedBuilder(
             animation: _c,
-            builder: (context, _) => Opacity(
-              opacity: 1 - _fadeOut.value,
-              child: Transform.scale(
-                scale: 1 + 0.06 * _fadeOut.value,
-                child: _buildWelcome(context),
+            // Once fading, taps already reach the app underneath.
+            builder: (context, _) => IgnorePointer(
+              ignoring: _c.value >= _fadeOutStart,
+              child: Opacity(
+                opacity: 1 - _fadeOut.value,
+                child: Transform.scale(
+                  scale: 1 + 0.06 * _fadeOut.value,
+                  child: _buildWelcome(context),
+                ),
               ),
             ),
           ),
