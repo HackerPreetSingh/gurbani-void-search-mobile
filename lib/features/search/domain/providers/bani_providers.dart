@@ -16,35 +16,20 @@ class BanisNotifier extends AsyncNotifier<List<Bani>> {
     print('${AppConstants.logTag} [${DateTime.now()}] PROVIDER_FETCH: BanisNotifier (Web: $kIsWeb)');
     
     if (kIsWeb) {
+      // Web: Banis come from BaniDB; sorted below like on the phone.
       final remote = ref.watch(remoteSearchDataSourceProvider);
       final List rows = await remote.getBanis();
-      
-      final defaultOrder = AppConstants.defaultBaniOrder;
-      
-      // Sort using the same custom liturgical logic as sync
-      rows.sort((a, b) {
-        final idA = a['ID'] as int;
-        final idB = b['ID'] as int;
-        final indexA = defaultOrder.indexOf(idA);
-        final indexB = defaultOrder.indexOf(idB);
-        
-        if (indexA != -1 && indexB != -1) return indexA.compareTo(indexB);
-        if (indexA != -1) return -1;
-        if (indexB != -1) return 1;
-        return idA.compareTo(idB);
-      });
-
-      return rows.asMap().entries.map((entry) {
-        final i = entry.key;
-        final r = entry.value;
-        return Bani(
-          id: r['ID'],
-          namePa: r['gurmukhiUni'] ?? r['gurmukhi'],
-          nameEn: r['transliterations']?['english'] ?? r['transliteration'],
-          userOrder: i,
-          updatedAt: r['updated'],
-        );
-      }).toList();
+      final webBanis = [
+        for (final r in rows)
+          Bani(
+            id: r['ID'],
+            namePa: r['gurmukhiUni'] ?? r['gurmukhi'],
+            nameEn: r['transliterations']?['english'] ?? r['transliteration'],
+            userOrder: 0,
+            updatedAt: r['updated'],
+          ),
+      ];
+      return _sortByUserOrder(webBanis);
     }
 
     final db = ref.watch(nitnemDatabaseProvider);
@@ -63,10 +48,20 @@ class BanisNotifier extends AsyncNotifier<List<Bani>> {
       ));
     }
 
-    // The user's own order (dragged in the list, kept in user_tracker.sqlite so
-    // a database update never resets it) comes first; Banis it doesn't know yet
-    // follow in the default liturgical order, then by id.
-    final saved = await ref.read(settingsDataSourceProvider).getBaniOrder() ?? const <int>[];
+    return _sortByUserOrder(dbBanis);
+  }
+
+  /// The user's own order (dragged in the list, kept with the user's settings
+  /// so a database update never resets it) comes first; Banis it doesn't know
+  /// yet follow in the default liturgical order, then by id.
+  Future<List<Bani>> _sortByUserOrder(List<Bani> dbBanis) async {
+    List<int> saved = const [];
+    try {
+      saved = await ref.read(settingsDataSourceProvider).getBaniOrder() ?? const [];
+    } catch (e) {
+      // No saved order (e.g. browser storage blocked): use the default order.
+      print('${AppConstants.logTag} [${DateTime.now()}] BANI_ORDER_READ_ERROR: $e');
+    }
     final defaultOrder = AppConstants.defaultBaniOrder;
     int rank(int id) {
       final s = saved.indexOf(id);
@@ -80,10 +75,6 @@ class BanisNotifier extends AsyncNotifier<List<Bani>> {
   }
 
   Future<void> reorder(int oldIndex, int newIndex) async {
-    if (kIsWeb) {
-      // Reordering is only supported on native platforms for now
-      return;
-    }
     final currentList = state.value;
     if (currentList == null) return;
 

@@ -10,12 +10,14 @@ move the block under **Released** with its version and date.
 
 ## Next release
 
-Built 2026-12-22 as **1.0.1+8** (`build/app/outputs/bundle/release/app-release.aab`), not uploaded yet.
+Built 2026-12-22 as **1.0.1+9** (`build/app/outputs/bundle/release/app-release.aab`), not uploaded yet
+(1.0.1+8 was built earlier the same day without the last block of changes).
 Remove any line that is already in the current Play version.
 
 ```
 <en-US>
-• Daily Path reminders: Amritvela (Japji Sahib), Sukhmani Sahib, Rehras Sahib and Sohila Sahib, each with a Tukk of Gurbani. Turn them on or off in About.
+• Daily Path reminders: Amritvela (Japji Sahib), Sukhmani Sahib, Rehras Sahib and Sohila Sahib, each with a Tukk of Gurbani. The app asks once; change it any time in About.
+• Much faster Shabad search by first letters
 • Share: copy a whole Shabad, or share the screen as a picture
 • Press and hold a Tukk to copy it
 • Banis tab in groups, as a list or as boxes

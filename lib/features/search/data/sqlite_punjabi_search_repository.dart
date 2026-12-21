@@ -31,6 +31,7 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
     int limit = 500,
     CancelToken? cancelToken,
     String? sourceId,
+    void Function(PunjabiSearchResponse quick)? onQuickResults,
   }) async {
     (Object, StackTrace)? localError;
     try {
@@ -63,6 +64,23 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
         }
       }
 
+      PunjabiSearchResponse respond() => PunjabiSearchResponse(
+            status: PunjabiSearchStatus.complete,
+            query: query,
+            results: SearchResponseProcessor.filterAndPrioritize(
+              rowMap.values.map((r) => _mapper.mapRow(r)).toList(),
+            ),
+            source: 'Local',
+          );
+
+      // The "starts with" searches use an index (a few ms); the "anywhere in
+      // the Tukk" ones scan every Tukk (~140,000), so show the first ones
+      // straight away. A newer search (user kept typing) stops the old one.
+      bool cancelled() => cancelToken?.isCancelled == true;
+      void showQuick() {
+        if (onQuickResults != null && rowMap.isNotEmpty && !cancelled()) onQuickResults(respond());
+      }
+
       // 1. Primary Punjabi Initial Search (Prefix + Substring)
       if (isPunjabiQuery) {
         final paQuery = GurmukhiProcessor.extractPunjabiInitials(query.raw);
@@ -76,6 +94,8 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
             sourceId: sourceId,
           );
           addRows(prefixRows);
+          showQuick();
+          if (cancelled()) return respond();
 
           // Substring matches on initials_pa
           final substringRows = await _localDataSource.search(
@@ -83,6 +103,7 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
             parameters: ['%$paQuery%'],
             limit: limit,
             sourceId: sourceId,
+            contains: true,
           );
           addRows(substringRows);
         }
@@ -108,6 +129,8 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
             sourceId: sourceId,
           );
           addRows(prefixRows);
+          showQuick();
+          if (cancelled()) return respond();
 
           // B. Combined Substring Query for ALL Variations
           final subConditions = variations.map((_) => 'initials_en LIKE ?').join(' OR ');
@@ -117,10 +140,13 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
             parameters: subParams,
             limit: limit,
             sourceId: sourceId,
+            contains: true,
           );
           addRows(subRows);
         }
       }
+
+      if (cancelled()) return respond();
 
       // 3. ASCII & Bindi Search on first_letter_str
       if (hasOperators) {
@@ -144,25 +170,14 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
           condition: bindiQuery['condition'],
           parameters: bindiQuery['parameters'],
           limit: limit,
-            sourceId: sourceId,
+          sourceId: sourceId,
           orderBy: orderBy,
+          contains: true, // first_letter_str LIKE '%…%' only
         );
         addRows(bindiRows);
       }
 
-      final rows = rowMap.values.toList();
-
-      if (rows.isNotEmpty) {
-        final allResults = rows.map((r) => _mapper.mapRow(r)).toList();
-        final filteredResults = SearchResponseProcessor.filterAndPrioritize(allResults);
-        
-        return PunjabiSearchResponse(
-          status: PunjabiSearchStatus.complete,
-          query: query,
-          results: filteredResults,
-          source: 'Local',
-        );
-      }
+      if (rowMap.isNotEmpty) return respond();
     } catch (e, st) {
       // Try BaniDB below; if that fails too, report this error instead of
       // a misleading "No results found".

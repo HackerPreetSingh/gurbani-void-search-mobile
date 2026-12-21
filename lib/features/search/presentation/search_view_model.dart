@@ -80,7 +80,7 @@ class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
       return;
     }
 
-    _debounceTimer = Timer(const Duration(milliseconds: 300), () => _performSearch(query));
+    _debounceTimer = Timer(const Duration(milliseconds: 200), () => _performSearch(query));
   }
 
   /// Searches a finished voice transcript with the fuzzy matcher.
@@ -183,6 +183,10 @@ class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
         query,
         cancelToken: _cancelToken,
         sourceId: _source,
+        // "Starts with" results show first; the rest are added when ready.
+        onQuickResults: (quick) {
+          if (currentVersion == _searchVersion) state = AsyncValue.data(quick);
+        },
       );
       
       if (currentVersion == _searchVersion) {

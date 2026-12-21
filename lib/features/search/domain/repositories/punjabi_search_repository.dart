@@ -11,6 +11,9 @@ abstract interface class PunjabiSearchRepository {
     CancelToken? cancelToken,
     /// Only this source ('G', 'D', 'B', 'S'); null = all.
     String? sourceId,
+    /// Called early with the fast "starts with" results, before the slower
+    /// "anywhere in the Tukk" results are added (local search only).
+    void Function(PunjabiSearchResponse quick)? onQuickResults,
   });
 
   Future<List<GurbaniSearchResult>> getLocalShabad(

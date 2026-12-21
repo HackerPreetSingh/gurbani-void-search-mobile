@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -60,8 +59,7 @@ class NitnemScreen extends ConsumerWidget {
               segments: [
                 const ButtonSegment(value: BanisView.list, icon: Icon(Icons.view_list), tooltip: 'Groups: list'),
                 const ButtonSegment(value: BanisView.boxes, icon: Icon(Icons.grid_view), tooltip: 'Groups: boxes'),
-                // Reordering is not available on the web.
-                if (!kIsWeb) const ButtonSegment(value: BanisView.order, icon: Icon(Icons.swap_vert), tooltip: 'My order (drag to reorder)'),
+                const ButtonSegment(value: BanisView.order, icon: Icon(Icons.swap_vert), tooltip: 'My order (drag to reorder)'),
               ],
               selected: {view},
               onSelectionChanged: (s) => ref.read(banisViewProvider.notifier).set(s.first),
@@ -94,7 +92,7 @@ class NitnemScreen extends ConsumerWidget {
             child: Text('No Banis found. Please run the sync utility.'),
           );
         }
-        if (view == BanisView.order && !kIsWeb) return _orderList(context, ref, banis, isBold);
+        if (view == BanisView.order) return _orderList(context, ref, banis, isBold);
         return _GroupedBanis(banis: banis, boxes: view == BanisView.boxes, isBold: isBold);
       },
       loading: () => const Center(child: CircularProgressIndicator()),
