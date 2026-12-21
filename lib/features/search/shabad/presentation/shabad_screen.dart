@@ -9,6 +9,7 @@ import '../../../settings/presentation/display_settings_notifier.dart';
 import '../../shared/presentation/widgets/gurbani_header.dart';
 import '../../shared/presentation/widgets/gurbani_verse_view.dart';
 import '../../shared/presentation/widgets/pinch_to_zoom_wrapper.dart';
+import '../../shared/presentation/widgets/share_verses_button.dart';
 import '../../../../features/prakaran/presentation/widgets/add_to_prakaran_dialog.dart';
 import '../../shared/presentation/widgets/display_settings_dialog.dart';
 
@@ -25,6 +26,7 @@ class ShabadScreen extends ConsumerStatefulWidget {
 class _ShabadScreenState extends ConsumerState<ShabadScreen> {
   final Map<String, GlobalKey> _verseKeys = {};
   final ScrollController _scrollController = ScrollController();
+  final _captureKey = GlobalKey(); // reading area, for "Share as image"
   bool _hasScrolledToHighlight = false;
 
   @override
@@ -128,7 +130,9 @@ class _ShabadScreenState extends ConsumerState<ShabadScreen> {
 
               return Stack(
                 children: [
-                  CustomScrollView(
+                  RepaintBoundary(
+                    key: _captureKey,
+                    child: CustomScrollView(
                     key: ValueKey('data_${widget.shabadId}'),
                     controller: _scrollController,
                     // ignore: deprecated_member_use
@@ -155,6 +159,11 @@ class _ShabadScreenState extends ConsumerState<ShabadScreen> {
                               _showAddToPrakaranDialog(context, displayTitle, targetVerseId);
                             },
                             tooltip: 'Add to Prakaran',
+                          ),
+                          ShareVersesButton(
+                            verses: () => verses,
+                            captureKey: _captureKey,
+                            title: verses.first.gurmukhi,
                           ),
                           IconButton(
                             icon: const Icon(Icons.settings_outlined),
@@ -187,6 +196,7 @@ class _ShabadScreenState extends ConsumerState<ShabadScreen> {
                       ),
                       const SliverToBoxAdapter(child: SizedBox(height: 100)),
                     ],
+                    ),
                   ),
                   navigationAsync.when(
                     data: (nav) => Positioned(

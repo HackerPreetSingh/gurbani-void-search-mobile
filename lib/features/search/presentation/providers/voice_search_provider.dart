@@ -7,6 +7,7 @@ import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/platform/web_browser.dart';
 import '../../../settings/presentation/voice_engine_notifier.dart';
 import '../../data/offline_speech_service.dart';
 import '../../data/whisper_speech_service.dart';
@@ -130,6 +131,23 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
   static bool get _isApple =>
       !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS);
 
+  /// Speech goes to Apple's recognizer (no Punjabi): the iOS/macOS app, or the
+  /// website in Safari or on an iPhone/iPad.
+  static bool get _appleSpeech => _isApple || (kIsWeb && WebBrowser.usesAppleSpeech);
+
+  /// The website when the browser can't do voice search: a message, else null.
+  static String? get _webProblem {
+    if (!kIsWeb) return null;
+    if (WebBrowser.isIosHomeScreenApp) {
+      return 'On iPhone, Apple does not allow voice search in apps added to the Home Screen. '
+          'Open gurbani-voice-searcher.web.app in Safari to search by voice.';
+    }
+    if (!WebBrowser.hasSpeechRecognition) {
+      return 'This browser has no voice recognition. Use Chrome, Edge or Safari to search by voice.';
+    }
+    return null;
+  }
+
   Future<void> toggle() => state.isActive ? stop() : start();
 
   /// Bumped by [cancel]: a session started before it must not touch the UI.
@@ -173,6 +191,11 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       );
     }
 
+    if (_webProblem case final problem?) {
+      state = VoiceSearchState(message: problem);
+      return;
+    }
+
     if (!_initialized) {
       try {
         // To see whether Google's final result arrives, add debugLogging: true
@@ -196,7 +219,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
     final localeId = await _resolveLocaleId(_isPunjabiSession);
     // Apple (iOS/macOS) Hindi sessions: bias towards Gurbani words and use dictation
     // mode, which suits a recited sentence better than short search terms.
-    final appleHindi = _isApple && (localeId ?? '').toLowerCase().startsWith('hi');
+    final appleHindi = _appleSpeech && (localeId ?? '').toLowerCase().startsWith('hi');
 
     // Android, no internet: Google's recognizer has no offline Punjabi. Offline
     // voice search is Whisper, which would have been used above if its model
@@ -223,7 +246,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
           // Android, Google's short-query path (experiment "S3ExperimentalShort",
           // Dec 2026) returns an EMPTY final result, leaving only the rough
           // partial text with words missing. A Tukk is a sentence anyway.
-          listenMode: (appleHindi || !_isApple) ? ListenMode.dictation : ListenMode.search,
+          listenMode: (appleHindi || !_appleSpeech) ? ListenMode.dictation : ListenMode.search,
           contextualPhrases: appleHindi ? VoiceHints.hindiGurbani : null,
           partialResults: true,
           cancelOnError: true,
@@ -458,6 +481,20 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       case 'error_permission':
       case 'error_insufficient_permissions':
         return 'Microphone permission is required for voice search. Please allow it in Settings.';
+      // Browser (website) error codes.
+      case 'no-speech':
+        return "Didn't catch that. Tap the mic and speak a Gurbani Tukk.";
+      case 'not-allowed':
+      case 'audio-capture':
+        return 'Please allow the microphone for this website (in the browser\'s address bar or settings), then try again.';
+      case 'service-not-allowed':
+        return WebBrowser.usesAppleSpeech
+            ? 'Voice search is blocked here. On iPhone, open the website in Safari (not from the Home Screen), and turn on Siri & Dictation in Settings.'
+            : 'Voice recognition is turned off in this browser. Try Chrome or Edge.';
+      case 'language-not-supported':
+        return 'This browser cannot recognise Punjabi. Use Chrome or Edge, or switch the keyboard to English.';
+      case 'network':
+        return 'Voice search needs internet. Please check your connection.';
       case 'error_busy':
       case 'error_recognizer_busy':
         return 'Speech recognizer is busy. Please try again.';
@@ -480,9 +517,11 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       // Apple's recognizer (iOS/macOS) has no Punjabi model at all. Listen in Hindi
       // instead; the Devanagari transcript is converted to Gurmukhi in
       // [sanitizeTranscript], so search behaves the same.
-      if (_isApple) {
+      if (_appleSpeech) {
         final hindi = _locales!.where((l) => norm(l.localeId).startsWith('hi')).firstOrNull;
         if (hindi != null) return hindi.localeId;
+        // Safari doesn't list its languages; Apple's recognizer has Hindi.
+        if (kIsWeb) return 'hi-IN';
       }
       // Android's Google recognizer supports Punjabi even when not advertised.
       return 'pa-IN';

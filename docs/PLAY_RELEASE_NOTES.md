@@ -1,0 +1,27 @@
+# Play Store release notes ("What's new")
+
+Paste the block between the tags into Play Console → Release → "Release notes".
+Rules: at most **500 characters** per language (tags not counted). The tag must match
+a language of the store listing (`<en-US>` here; use `<en-GB>`/`<en-IN>` if that is the
+listing's language). More languages can be added as more blocks, e.g. `<pa>` … `</pa>`.
+
+When a feature is merged, add a short line under **Next release**. When a release goes out,
+move the block under **Released** with its version and date.
+
+## Next release
+
+```
+<en-US>
+• Daily Path reminders: Amritvela (Japji Sahib), Sukhmani Sahib, Rehras Sahib and Sohila Sahib, each with a Tukk of Gurbani. Turn them on or off in About.
+• Share: copy a whole Shabad, or share the screen as a picture
+• Press and hold a Tukk to copy it
+• Banis tab in groups, as a list or as boxes
+• Next / previous Bani buttons, in your own order
+• More reliable database download
+• Fixes and improvements
+</en-US>
+```
+
+## Released
+
+(none recorded yet)
