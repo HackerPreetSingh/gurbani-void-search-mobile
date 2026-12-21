@@ -10,8 +10,9 @@ move the block under **Released** with its version and date.
 
 ## Next release
 
-Built 2026-12-22 as **1.0.1+9** (`build/app/outputs/bundle/release/app-release.aab`), not uploaded yet
-(1.0.1+8 was built earlier the same day without the last block of changes).
+Built 2026-12-22 as **1.0.1+10** (`build/app/outputs/bundle/release/app-release.aab`), not uploaded yet
+(+8 and +9 were built earlier the same day without the latest changes: use +10).
+Offline Voice switch fix (turns on only after the download) is covered by "Fixes and improvements".
 Remove any line that is already in the current Play version.
 
 ```

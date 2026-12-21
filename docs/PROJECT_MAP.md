@@ -16,6 +16,7 @@ This document maps every single feature, service, provider, screen, widget, sche
 
 ## 2. Core Databases & Schemas
 * **Database Driver**: `lib/core/database/local_database.dart` (Drift ORM & SQLite manager)
+* **Contains search index**: `lib/core/database/contains_index.dart` (FTS5 trigram table `verses_fts`; built by `bin/add_search_index.dart`; see `docs/flows/shabad/search.md` "Speed")
 * **Database Download Notifier**: `lib/core/database/database_download_notifier.dart` (Downloading offline databases)
 * **Metadata Schema**: `lib/core/database/schema/metadata_schema.dart` (`app_metadata` key-value table)
 * **Production Schema**: `lib/core/database/schema/production_schema.dart` (`verses` table schema)
@@ -107,6 +108,9 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **PowerShell Build Menu**: `menu.ps1` (Windows interactive build script)
 * **Bani Sync Script**: `bin/sync_banis.dart`
 * **Shabad Sync Script**: `bin/sync_shabads.dart`
+* **Contains index build step**: `bin/add_search_index.dart` (run by `tool/upload_db.sh` builds; checks index = plain search)
+* **Offline voice download + About switch logic**: `lib/features/search/presentation/providers/voice_model_download_provider.dart` (`voiceSwitchAction`)
+* **Reminders first-start question**: `lib/features/reminders/presentation/reminders_prompt_dialog.dart`
 * **Build / upload menu**: `tool/upload_db.sh` (databases, voice model, Collections: `./tool/upload_db.sh 8`)
 * **Collections check**: `bin/check_prakarans.dart`; optional Mac-app import: `bin/export_prakarans.dart`
 * **Scroll performance test (device)**: `integration_test/scroll_perf_test.dart` + `test_driver/perf_driver.dart` (run with `--keep-app-running`)
