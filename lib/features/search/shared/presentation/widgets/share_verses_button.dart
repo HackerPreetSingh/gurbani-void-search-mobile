@@ -6,20 +6,18 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../domain/models/gurbani_search_result.dart';
-import '../../../../settings/domain/models/display_settings.dart';
 import '../../domain/verse_text.dart';
 
 /// App-bar share button for a Shabad, Bani or Ang:
-/// 1. Copy Gurbani: the Gurmukhi lines only.
-/// 2. Copy all: everything switched on in the display settings.
-/// 3. Share as image: exactly what is on screen now (wrap the reading area in a
+/// 1. Copy: the Gurmukhi Tukks (no meanings), up to [VerseText.clipboardLimit].
+/// 2. Share as image: exactly what is on screen now (wrap the reading area in a
 ///    RepaintBoundary with [captureKey]).
 class ShareVersesButton extends StatelessWidget {
   const ShareVersesButton({
     super.key,
     required this.verses,
-    required this.settings,
     required this.captureKey,
+    this.what = 'Shabad',
     this.title = 'Gurbani',
     this.appBarInCapture = true,
   });
@@ -27,10 +25,12 @@ class ShareVersesButton extends StatelessWidget {
   /// True when a floating app bar is part of the captured area (it is then
   /// cut off the image); false when the app bar sits outside it.
 
-  /// The lines to copy (called when an option is picked).
+  /// The Tukks to copy (called when an option is picked).
   final List<GurbaniSearchResult> Function() verses;
-  final DisplaySettings settings;
   final GlobalKey captureKey;
+
+  /// 'Shabad', 'Bani' or 'Ang', for the menu text.
+  final String what;
 
   /// Used in the share sheet subject and the image file name.
   final String title;
@@ -58,15 +58,9 @@ class ShareVersesButton extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.copy),
-              title: const Text('Copy Gurbani'),
-              subtitle: const Text('Only the Gurmukhi lines'),
-              onTap: () => Navigator.pop(ctx, 'gurbani'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.copy_all),
-              title: const Text('Copy all'),
-              subtitle: const Text('Gurbani with the meanings and translations you have switched on'),
-              onTap: () => Navigator.pop(ctx, 'all'),
+              title: Text('Copy $what'),
+              subtitle: const Text('All the Gurbani Tukks, without meanings'),
+              onTap: () => Navigator.pop(ctx, 'copy'),
             ),
             ListTile(
               leading: const Icon(Icons.image_outlined),
@@ -81,12 +75,14 @@ class ShareVersesButton extends StatelessWidget {
     if (choice == null || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     switch (choice) {
-      case 'gurbani':
-        await Clipboard.setData(ClipboardData(text: VerseText.gurmukhiOnly(verses())));
-        messenger.showSnackBar(const SnackBar(content: Text('Gurbani copied')));
-      case 'all':
-        await Clipboard.setData(ClipboardData(text: VerseText.everythingShown(verses(), settings)));
-        messenger.showSnackBar(const SnackBar(content: Text('Copied with meanings')));
+      case 'copy':
+        final c = VerseText.gurmukhiForClipboard(verses());
+        await Clipboard.setData(ClipboardData(text: c.text));
+        messenger.showSnackBar(SnackBar(
+          content: Text(c.copied == c.total
+              ? '$what copied'
+              : 'The $what is too long to copy at once: the first ${c.copied} of ${c.total} Tukks were copied.'),
+        ));
       case 'image':
         // Let the bottom sheet close first, so the screen is captured as it is.
         await Future<void>.delayed(const Duration(milliseconds: 300));

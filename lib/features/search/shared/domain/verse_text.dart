@@ -1,9 +1,8 @@
 import '../../domain/models/gurbani_search_result.dart';
 import '../../../settings/domain/models/display_settings.dart';
 
-/// Which texts of a line are shown with the current display settings. Used by
-/// [GurbaniVerseView] (what is drawn) and by Copy / Share (what is copied), so
-/// both always match.
+/// Texts of a Tukk: which meanings are shown (used by [GurbaniVerseView]) and
+/// the Gurmukhi text that Copy puts on the clipboard.
 abstract final class VerseText {
   static bool isValid(String? s) {
     if (s == null) return false;
@@ -29,24 +28,29 @@ abstract final class VerseText {
     return isValid(text) ? text : null;
   }
 
-  /// Every text shown for [v], in screen order: Gurmukhi first, then the
-  /// transliterations and meanings that are switched on.
-  static List<String> shown(GurbaniSearchResult v, DisplaySettings s) => [
-        v.gurmukhi.trim(),
-        if (s.showHindi && isValid(v.transliterationHi)) v.transliterationHi!.trim(),
-        if (s.showTransliteration && isValid(v.transliteration)) v.transliteration!.trim(),
-        if (s.showUrduTransliteration && isValid(v.transliterationUr)) v.transliterationUr!.trim(),
-        if (s.showPunjabiMeaning) ?punjabiMeaning(v, s)?.trim(),
-        if (s.showEnglishMeaning) ?englishMeaning(v, s)?.trim(),
-        if (s.showSpanish && isValid(v.translationEs)) v.translationEs!.trim(),
-        if (s.showHindiMeaning && isValid(v.translationHi)) v.translationHi!.trim(),
-      ];
-
-  /// Gurmukhi lines only, one per line.
+  /// Gurmukhi Tukks only, one per line.
   static String gurmukhiOnly(Iterable<GurbaniSearchResult> verses) =>
       [for (final v in verses) if (v.gurmukhi.trim().isNotEmpty) v.gurmukhi.trim()].join('\n');
 
-  /// Everything shown, a blank line between verses.
-  static String everythingShown(Iterable<GurbaniSearchResult> verses, DisplaySettings s) =>
-      [for (final v in verses) shown(v, s).join('\n')].join('\n\n');
+  /// Most characters put on the clipboard at once. A Shabad is far below it;
+  /// very long Banis would be too big for some phones' clipboards.
+  static const clipboardLimit = 50000;
+
+  /// Gurmukhi Tukks for the clipboard: as many whole Tukks as fit in [limit].
+  /// Returns the text, how many Tukks it has, and how many there are in all.
+  static ({String text, int copied, int total}) gurmukhiForClipboard(
+    Iterable<GurbaniSearchResult> verses, {
+    int limit = clipboardLimit,
+  }) {
+    final tukks = [for (final v in verses) if (v.gurmukhi.trim().isNotEmpty) v.gurmukhi.trim()];
+    final out = <String>[];
+    var length = 0;
+    for (final t in tukks) {
+      final add = t.length + (out.isEmpty ? 0 : 1);
+      if (length + add > limit) break;
+      out.add(t);
+      length += add;
+    }
+    return (text: out.join('\n'), copied: out.length, total: tukks.length);
+  }
 }

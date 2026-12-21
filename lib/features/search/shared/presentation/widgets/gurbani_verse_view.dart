@@ -24,7 +24,7 @@ class GurbaniVerseView extends ConsumerWidget {
 
   bool _isValidText(String? str) => VerseText.isValid(str);
 
-  /// Long press on the Gurmukhi line: a small "Copy line" menu at the finger.
+  /// Long press on the Gurmukhi Tukk: a small "Copy Tukk" menu at the finger.
   /// Copies the Gurmukhi only (no meanings or transliteration).
   static Future<void> showCopyMenu(BuildContext context, Offset at, String gurmukhi) async {
     final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
@@ -32,13 +32,13 @@ class GurbaniVerseView extends ConsumerWidget {
       context: context,
       position: RelativeRect.fromRect(at & const Size(1, 1), Offset.zero & overlay.size),
       items: const [
-        PopupMenuItem(value: 'copy', child: ListTile(leading: Icon(Icons.copy), title: Text('Copy line'))),
+        PopupMenuItem(value: 'copy', child: ListTile(leading: Icon(Icons.copy), title: Text('Copy Tukk'))),
       ],
     );
     if (choice != 'copy' || !context.mounted) return;
     await Clipboard.setData(ClipboardData(text: gurmukhi.trim()));
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Line copied'), duration: Duration(seconds: 2)));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Tukk copied'), duration: Duration(seconds: 2)));
     }
   }
 

@@ -31,9 +31,10 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "Search instantly across Sri Guru Granth Sahib Ji, Dasam Bani, and Vaaran Bhai Gurdas Ji with zero internet required.\n\n"
           "• Gurmukhi First-Letter Search: Type the first letters of words in Gurmukhi (e.g. type 'ਸਸਗ' to find 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ').\n"
           "• Phonetic English Search: Type first letters using English/Roman characters (e.g. type 'kejjb' to find 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ').\n"
-          "• Middle-of-Line Search: You don't have to start from the beginning! Enter continuous word initials starting from anywhere in a Tukk (e.g. 'sgepjc' will find 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ').\n"
+          "• Middle-of-Tukk Search: You don't have to start from the beginning! Enter continuous word initials starting from anywhere in a Tukk (e.g. 'sgepjc' will find 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ').\n"
           "• In-App Custom Keyboard: Tap the keyboard icon in the top-right corner of the Search tab to open the keyboard menu and switch seamlessly between Punjabi (Gurmukhi) and English phonetic keyboard layouts.\n"
-          "• Search History: Tap the clock icon next to the search bar to view your recent searches and reload them with a single tap.",
+          "• Search History: Tap the clock icon next to the search bar to view your recent searches and reload them with a single tap.\n"
+          "• Voice Search: Tap the mic and recite a Tukk; the app finds the Shabad. After a one-time download (About → Offline Voice Search) it also works without internet.",
     },
     "reading": {
       "title": "2. Reading Shabads & Display Controls",
@@ -43,7 +44,9 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• Vishram Pauses: When enabled, main pauses are highlighted in Orange and secondary pauses in Green to guide proper Gurbani recitation.\n"
           "• Pinch-to-Zoom: Pinch anywhere on the reading screen with two fingers to instantly enlarge or reduce font size.\n"
           "• Shabad Navigation: Tap the left or right floating arrows at the bottom of the screen to jump directly to the previous or next Shabad in the original scripture.\n"
-          "• Save to Folders: Tap the folder icon in the top-right bar to save the entire Shabad or the exact highlighted Tukk into your custom Prakaran folders.",
+          "• Save to Folders: Tap the folder icon in the top-right bar to save the entire Shabad or the exact highlighted Tukk into your custom Prakaran folders.\n"
+          "• Copy & Share: Tap the share icon in the top bar to copy the whole Shabad (Gurbani Tukks only, without meanings) or to share what is on the screen as a picture, e.g. on WhatsApp. Works for Banis and Angs too.\n"
+          "• Copy one Tukk: Press and hold any Gurbani Tukk, then tap 'Copy Tukk'.",
     },
     "prakaran": {
       "title": "3. Prakarans (Custom Shabad Folders)",
@@ -51,13 +54,17 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "Organize Gurbani Shabads for special events, programs, or daily contemplation.\n\n"
           "• Create Occasion Folders: Build personal folders (e.g. 'Anand Karaj', 'Morning Routine', 'Gurpurab Keertan', 'Sukhmani Sahib Tukks') and save Shabads into them.\n"
           "• Instant Access: Tap the folder icon on the top-left of the Search home screen to view all your folders.\n"
-          "• Exact Tukk Highlighting: Tapping any saved entry inside a folder automatically opens the Shabad and scrolls straight to the exact Tukk you saved.",
+          "• Exact Tukk Highlighting: Tapping any saved entry inside a folder automatically opens the Shabad and scrolls straight to the exact Tukk you saved.\n"
+          "• Collections: Ready-made folders for Gurpurabs, Shaheedi Purabs, festivals, Sangrand, life events (Anand Karaj, Antim Ardas…) and themes. They update by themselves when new Shabads are added.",
     },
     "nitnem": {
       "title": "4. Nitnem & Banis (Daily Routine)",
       "description":
-          "Read daily prayers in their exact liturgical sequence with custom routine ordering.\n\n"
-          "• Drag & Drop Reordering: Hold and drag any Bani up or down in the Nitnem list to match your personal daily Maryada routine.\n"
+          "Read the daily Banis, grouped like a Gutka Sahib, in your own order.\n\n"
+          "• Groups: Nitnem (Amritvela, Evening & Night), Popular Banis, Dasam Bani, Life events, Seasons, more Banis from Sri Guru Granth Sahib, Vaaran and Bhagat Bani. Tap a group's title to open or close it.\n"
+          "• List or Boxes: Use the buttons at the top of the Banis tab to show the Banis as a list or as coloured boxes.\n"
+          "• My Order: The third button shows one list. Hold and drag any Bani up or down to match your personal daily Maryada; this order is used everywhere.\n"
+          "• Next / Previous Bani: The arrows at the bottom of a Bani (and the 'Next' button at its end) open the next or previous Bani in your order.\n"
           "• Jump to any Pauri: Tap the list icon in any Bani to jump straight to a Pauri, Chhand or section (Sukhmani Sahib: its 24 Ashtapadis, with dark blue Saloks; it reopens where you left off).\n"
           "• Full Customization: Enjoy Vishrams, Larivaar mode, Punjabi/English meanings, and 2-finger Pinch-to-Zoom across all Banis.",
     },
@@ -65,7 +72,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       "title": "5. Whole Sri Guru Granth Sahib Ji (1430 Angs)",
       "description":
           "Read the entire holy scripture Ang-by-Ang directly inside the app.\n\n"
-          "• Convenient Access: Sri Guru Granth Sahib Ji is included directly in the Bani list (immediately after Aasa Ki Var).\n"
+          "• Convenient Access: Sri Guru Granth Sahib Ji is in the Banis tab, under Popular Banis.\n"
           "• Ang Turning Arrows: Use the bottom left and right floating arrows to turn Angs smoothly from Ang 1 to Ang 1430.\n"
           "• Direct Ang Jump: Tap the 'Ang X / 1430' button at the bottom to open a numeric keypad dialog, type any Ang number (e.g. 500), and jump there instantly.\n"
           "• Reading Options: Fully supports Pinch-to-Zoom, Larivaar script, Vishrams, and translations.",
@@ -81,38 +88,54 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• Live Analytics & Trends: View progress bars, daily averages, required daily targets, and color-coded status badges (Ahead, On Track, Behind).\n"
           "• Goal Management: Tap any goal card for detailed history logs, or swipe left on a goal card to delete it.",
     },
+    "reminders": {
+      "title": "7. Daily Path Reminders",
+      "description":
+          "Gentle reminders through the day, each with a different Tukk of Gurbani.\n\n"
+          "• 4:00 AM, Amritvela: Japji Sahib\n"
+          "• 4:00 PM: Sukhmani Sahib\n"
+          "• 7:00 PM: Rehras Sahib\n"
+          "• 10:00 PM: Sohila Sahib\n"
+          "• Tap a reminder to open its Bani straight away.\n"
+          "• Turn them on or off with 'Daily Path Reminders' at the top of this page.",
+    },
   };
 
   static const Map<String, Map<String, String>> _walkthroughPunjabi = {
     "search": {
       "title": "੧. ਸ਼ਬਦ ਖੋਜ ਅਤੇ ਕਸਟਮ ਕੀਬੋਰਡ",
       "description":
-          "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ ਵਿੱਚ ਤੇਜ਼ੀ ਨਾਲ ਖੋਜ ਕਰੋ। ਪੰਜਾਬੀ ਦੇ ਪਹਿਲੇ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'ਸਸਗ' ਨਾਲ 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ') ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਫੋਨੇਟਿਕ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'kejjb' ਨਾਲ 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ') ਨਾਲ ਖੋਜ ਕਰੋ। ਤੁਕ ਦੇ ਵਿਚਕਾਰਲੇ ਸ਼ਬਦਾਂ ਨਾਲ ਵੀ ਖੋਜ (ਜਿਵੇਂ: 'sgepjc' ਨਾਲ 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ') ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ। ਕੀਬੋਰਡ ਦਾ ਲੇਆਉਟ ਬਦਲਣ ਲਈ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਕੀਬੋਰਡ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਪਹਿਲਾਂ ਕੀਤੀਆਂ ਖੋਜਾਂ ਵੇਖਣ ਲਈ ਘੜੀ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ।",
+          "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ ਵਿੱਚ ਤੇਜ਼ੀ ਨਾਲ ਖੋਜ ਕਰੋ। ਪੰਜਾਬੀ ਦੇ ਪਹਿਲੇ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'ਸਸਗ' ਨਾਲ 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ') ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਫੋਨੇਟਿਕ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'kejjb' ਨਾਲ 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ') ਨਾਲ ਖੋਜ ਕਰੋ। ਤੁਕ ਦੇ ਵਿਚਕਾਰਲੇ ਸ਼ਬਦਾਂ ਨਾਲ ਵੀ ਖੋਜ (ਜਿਵੇਂ: 'sgepjc' ਨਾਲ 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ') ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ। ਕੀਬੋਰਡ ਦਾ ਲੇਆਉਟ ਬਦਲਣ ਲਈ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਕੀਬੋਰਡ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਪਹਿਲਾਂ ਕੀਤੀਆਂ ਖੋਜਾਂ ਵੇਖਣ ਲਈ ਘੜੀ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਮਾਈਕ ਦਬਾ ਕੇ ਕੋਈ ਤੁਕ ਬੋਲੋ, ਐਪ ਸ਼ਬਦ ਲੱਭ ਦੇਵੇਗੀ। ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਕਰਨ ਤੋਂ ਬਾਅਦ (About → Offline Voice Search) ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਬੋਲ ਕੇ ਖੋਜ ਹੁੰਦੀ ਹੈ।",
     },
     "reading": {
       "title": "੨. ਸ਼ਬਦ ਪੜ੍ਹਨਾ ਅਤੇ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ",
       "description":
-          "ਸ਼ਬਦ ਪੜ੍ਹਦੇ ਸਮੇਂ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਗੀਅਰ (⚙️) ਆਈਕਨ ਦਬਾ ਕੇ ਪੰਜਾਬੀ/ਅੰਗਰੇਜ਼ੀ ਅਰਥ, ਉਚਾਰਨ (Transliteration), ਹਿੰਦੀ ਲਿਖਤ, ਵਿਸ਼ਰਾਮ (ਰੰਗਦਾਰ ਠਹਿਰਾਵ - ਮੁੱਖ ਠਹਿਰਾਵ ਨਾਰੰਗੀ/Orange ਅਤੇ ਸਹਾਇਕ ਠਹਿਰਾਵ ਹਰੇ/Green ਰੰਗ ਵਿੱਚ), ਅਤੇ ਲੜੀਵਾਰ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ। ਦੋ ਉਂਗਲਾਂ ਨਾਲ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਕਰਕੇ ਲਿਖਤ ਦਾ ਆਕਾਰ ਵਧਾਓ ਜਾਂ ਘਟਾਓ। ਹੇਠਾਂ ਖੱਬੇ/ਸੱਜੇ ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਸ਼ਬਦ 'ਤੇ ਜਾਓ। ਫੋਲਡਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ ਜਾਂ ਕੋਈ ਖਾਸ ਤੁਕ ਸੰਭਾਲੋ।",
+          "ਸ਼ਬਦ ਪੜ੍ਹਦੇ ਸਮੇਂ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਗੀਅਰ (⚙️) ਆਈਕਨ ਦਬਾ ਕੇ ਪੰਜਾਬੀ/ਅੰਗਰੇਜ਼ੀ ਅਰਥ, ਉਚਾਰਨ (Transliteration), ਹਿੰਦੀ ਲਿਖਤ, ਵਿਸ਼ਰਾਮ (ਰੰਗਦਾਰ ਠਹਿਰਾਵ - ਮੁੱਖ ਠਹਿਰਾਵ ਨਾਰੰਗੀ/Orange ਅਤੇ ਸਹਾਇਕ ਠਹਿਰਾਵ ਹਰੇ/Green ਰੰਗ ਵਿੱਚ), ਅਤੇ ਲੜੀਵਾਰ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ। ਦੋ ਉਂਗਲਾਂ ਨਾਲ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਕਰਕੇ ਲਿਖਤ ਦਾ ਆਕਾਰ ਵਧਾਓ ਜਾਂ ਘਟਾਓ। ਹੇਠਾਂ ਖੱਬੇ/ਸੱਜੇ ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਸ਼ਬਦ 'ਤੇ ਜਾਓ। ਫੋਲਡਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ ਜਾਂ ਕੋਈ ਖਾਸ ਤੁਕ ਸੰਭਾਲੋ। ਉੱਪਰ ਸ਼ੇਅਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ (ਸਿਰਫ਼ ਗੁਰਬਾਣੀ ਦੀਆਂ ਤੁਕਾਂ) ਕਾਪੀ ਕਰੋ ਜਾਂ ਸਕਰੀਨ ਦੀ ਤਸਵੀਰ ਸਾਂਝੀ ਕਰੋ। ਕਿਸੇ ਇੱਕ ਤੁਕ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ 'Copy Tukk' ਦਬਾ ਕੇ ਉਹ ਤੁਕ ਕਾਪੀ ਕਰੋ।",
     },
     "prakaran": {
       "title": "੩. ਪ੍ਰਕਰਣ (ਕਸਟਮ ਸ਼ਬਦ ਫੋਲਡਰ)",
       "description":
-          "ਆਪਣੇ ਕਸਟਮ ਫੋਲਡਰ (ਜਿਵੇਂ: ਆਨੰਦ ਕਾਰਜ, ਸਵੇਰ ਦੀ ਰੁਟੀਨ) ਬਣਾਓ ਅਤੇ ਵੱਖ-ਵੱਖ ਮੌਕਿਆਂ ਲਈ ਸ਼ਬਦਾਂ ਨੂੰ ਸੁਵਿਧਾਜਨਕ ਢੰਗ ਨਾਲ ਸੰਭਾਲੋ। Search ਟੈਬ ਵਿੱਚ ਉੱਪਰ ਖੱਬੇ ਪਾਸੇ ਵਾਲੇ ਆਈਕਨ ਤੋਂ ਸੰਭਾਲੇ ਹੋਏ ਫੋਲਡਰ ਖੋਲ੍ਹੋ। ਕਿਸੇ ਵੀ ਸੰਭਾਲੀ ਹੋਈ ਐਂਟਰੀ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਸਿੱਧਾ ਉਸੇ ਤੁਕ 'ਤੇ ਪਹੁੰਚ ਜਾਵੋਗੇ।",
+          "ਆਪਣੇ ਕਸਟਮ ਫੋਲਡਰ (ਜਿਵੇਂ: ਆਨੰਦ ਕਾਰਜ, ਸਵੇਰ ਦੀ ਰੁਟੀਨ) ਬਣਾਓ ਅਤੇ ਵੱਖ-ਵੱਖ ਮੌਕਿਆਂ ਲਈ ਸ਼ਬਦਾਂ ਨੂੰ ਸੁਵਿਧਾਜਨਕ ਢੰਗ ਨਾਲ ਸੰਭਾਲੋ। Search ਟੈਬ ਵਿੱਚ ਉੱਪਰ ਖੱਬੇ ਪਾਸੇ ਵਾਲੇ ਆਈਕਨ ਤੋਂ ਸੰਭਾਲੇ ਹੋਏ ਫੋਲਡਰ ਖੋਲ੍ਹੋ। ਕਿਸੇ ਵੀ ਸੰਭਾਲੀ ਹੋਈ ਐਂਟਰੀ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਸਿੱਧਾ ਉਸੇ ਤੁਕ 'ਤੇ ਪਹੁੰਚ ਜਾਵੋਗੇ। Collections ਵਿੱਚ ਗੁਰਪੁਰਬਾਂ, ਸ਼ਹੀਦੀ ਪੁਰਬਾਂ, ਤਿਉਹਾਰਾਂ, ਸੰਗਰਾਂਦ, ਜੀਵਨ ਸੰਸਕਾਰਾਂ (ਅਨੰਦ ਕਾਰਜ, ਅੰਤਿਮ ਅਰਦਾਸ ਆਦਿ) ਅਤੇ ਵਿਸ਼ਿਆਂ ਲਈ ਤਿਆਰ ਫੋਲਡਰ ਹਨ, ਜੋ ਨਵੇਂ ਸ਼ਬਦ ਜੁੜਨ 'ਤੇ ਆਪਣੇ ਆਪ ਅੱਪਡੇਟ ਹੋ ਜਾਂਦੇ ਹਨ।",
     },
     "nitnem": {
       "title": "੪. ਨਿਤਨੇਮ ਅਤੇ ਬਾਣੀਆਂ",
       "description":
-          "ਆਪਣੀ ਰੋਜ਼ਾਨਾ ਦੀ ਮਰਯਾਦਾ ਅਨੁਸਾਰ ਕਿਸੇ ਵੀ ਬਾਣੀ ਨੂੰ ਦਬਾ ਕੇ ਉੱਪਰ ਜਾਂ ਹੇਠਾਂ ਖਿਸਕਾ ਕੇ ਕ੍ਰਮ ਬਦਲੋ। ਸੁਖਮਨੀ ਸਾਹਿਬ ਨੂੰ ੨੪ ਅਸ਼ਟਪਦੀਆਂ ਵਿੱਚ ਵੰਡਿਆ ਗਿਆ ਹੈ, ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਗੂੜ੍ਹੇ ਨੀਲੇ ਰੰਗ ਦੇ ਸਲੋਕ ਅਤੇ ਅੰਗ ਬਦਲਣ ਲਈ ਤੀਰ ਦਿੱਤੇ ਗਏ ਹਨ। ਲੜੀਵਾਰ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਦੀ ਵੀ ਸਹੂਲਤ ਉਪਲਬਧ ਹੈ।",
+          "ਬਾਣੀਆਂ ਗੁਟਕਾ ਸਾਹਿਬ ਵਾਂਗ ਸਮੂਹਾਂ ਵਿੱਚ ਹਨ: ਨਿਤਨੇਮ (ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਸ਼ਾਮ ਅਤੇ ਰਾਤ), ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ, ਦਸਮ ਬਾਣੀ, ਜੀਵਨ ਸੰਸਕਾਰ, ਰੁੱਤਾਂ, ਹੋਰ ਬਾਣੀਆਂ, ਵਾਰਾਂ ਅਤੇ ਭਗਤ ਬਾਣੀ। ਸਮੂਹ ਦੇ ਨਾਮ 'ਤੇ ਦਬਾ ਕੇ ਉਸਨੂੰ ਖੋਲ੍ਹੋ ਜਾਂ ਬੰਦ ਕਰੋ। ਉੱਪਰਲੇ ਬਟਨਾਂ ਨਾਲ ਸੂਚੀ ਜਾਂ ਰੰਗਦਾਰ ਡੱਬੇ ਚੁਣੋ। ਤੀਜੇ ਬਟਨ ਵਿੱਚ ਕਿਸੇ ਵੀ ਬਾਣੀ ਨੂੰ ਦਬਾ ਕੇ ਉੱਪਰ ਜਾਂ ਹੇਠਾਂ ਖਿਸਕਾਓ ਅਤੇ ਆਪਣੀ ਮਰਯਾਦਾ ਅਨੁਸਾਰ ਕ੍ਰਮ ਬਣਾਓ। ਬਾਣੀ ਦੇ ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰ ਤੁਹਾਡੇ ਕ੍ਰਮ ਅਨੁਸਾਰ ਅਗਲੀ ਜਾਂ ਪਿਛਲੀ ਬਾਣੀ ਖੋਲ੍ਹਦੇ ਹਨ। ਸੂਚੀ ਵਾਲੇ ਆਈਕਨ ਨਾਲ ਕਿਸੇ ਵੀ ਪਉੜੀ ਜਾਂ ਹਿੱਸੇ 'ਤੇ ਜਾਓ: ਸੁਖਮਨੀ ਸਾਹਿਬ ਦੀਆਂ ੨੪ ਅਸ਼ਟਪਦੀਆਂ ਹਨ (ਸਲੋਕ ਗੂੜ੍ਹੇ ਨੀਲੇ ਰੰਗ ਵਿੱਚ), ਅਤੇ ਇਹ ਉੱਥੋਂ ਹੀ ਖੁੱਲ੍ਹਦੀ ਹੈ ਜਿੱਥੇ ਤੁਸੀਂ ਛੱਡੀ ਸੀ। ਲੜੀਵਾਰ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਦੀ ਵੀ ਸਹੂਲਤ ਹੈ।",
     },
     "sggs": {
       "title": "੫. ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ (੧੪੩੦ ਅੰਗ)",
       "description":
-          "ਬਾਣੀਆਂ ਦੀ ਸੂਚੀ ਵਿੱਚ (ਆਸਾ ਕੀ ਵਾਰ ਤੋਂ ਬਾਅਦ) ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਪੜ੍ਹੋ। ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰਾਂ ਨਾਲ ਅੰਗ ਬਦਲੋ ਜਾਂ 'Ang X / 1430' 'ਤੇ ਦਬਾ ਕੇ ਮਨਚਾਹਾ ਅੰਗ ਨੰਬਰ ਲਿਖੋ ਅਤੇ ਤੁਰੰਤ ਉਸ ਅੰਗ 'ਤੇ ਪਹੁੰਚੋ।",
+          "ਬਾਣੀਆਂ ਟੈਬ ਵਿੱਚ 'ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ' ਹੇਠਾਂ ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਪੜ੍ਹੋ। ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰਾਂ ਨਾਲ ਅੰਗ ਬਦਲੋ ਜਾਂ 'Ang X / 1430' 'ਤੇ ਦਬਾ ਕੇ ਮਨਚਾਹਾ ਅੰਗ ਨੰਬਰ ਲਿਖੋ ਅਤੇ ਤੁਰੰਤ ਉਸ ਅੰਗ 'ਤੇ ਪਹੁੰਚੋ।",
     },
     "tracker": {
       "title": "੬. ਨਿਤਨੇਮ ਟਰੈਕਰ (ਆਤਮਿਕ ਤਰੱਕੀ)",
       "description":
           "ਮੂਲ ਮੰਤਰ, ਸਿਮਰਨ, ਬਾਣੀਆਂ ਦੀ ਗਿਣਤੀ ਜਾਂ ਸਹਿਜ ਪਾਠ ਲਈ ਆਪਣੇ ਟੀਚੇ ਬਣਾਓ। Raw Units, ਮਾਲਾ (੧੦੮ ਇਕਾਈਆਂ) ਅਤੇ ਅੰਗਾਂ ਦਾ ਸਮਰਥਨ ਹੈ। ਨਿਰਧਾਰਤ ਸਮਾਂ ਜਾਂ 'ਕੋਈ ਅੰਤਿਮ ਮਿਤੀ ਨਹੀਂ' ਚੁਣ ਸਕਦੇ ਹੋ। ਅੱਜ ਜਾਂ ਪਿਛਲੀਆਂ ਮਿਤੀਆਂ ਦੀ ਪ੍ਰਗਤੀ ਦਰਜ ਕਰੋ। ਲਾਈਵ ਪ੍ਰਗਤੀ ਪੱਟੀ, ਰੋਜ਼ਾਨਾ ਔਸਤ, ਉਮੀਦ ਕੀਤੀ ਪ੍ਰਗਤੀ ਅਤੇ ਰੰਗਾਂ ਰਾਹੀਂ ਸਥਿਤੀ (ਅੱਗੇ, ਸਹੀ ਰਾਹ 'ਤੇ, ਜਾਂ ਪਿੱਛੇ) ਵੇਖੋ। ਕਿਸੇ ਟੀਚੇ ਨੂੰ ਮਿਟਾਉਣ ਲਈ ਖੱਬੇ ਵੱਲ ਸਵਾਈਪ ਕਰੋ।",
+    },
+    "reminders": {
+      "title": "੭. ਰੋਜ਼ਾਨਾ ਪਾਠ ਦੀ ਯਾਦ (Reminders)",
+      "description":
+          "ਦਿਨ ਵਿੱਚ ਚਾਰ ਵਾਰ, ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਨਵੀਂ ਤੁਕ ਨਾਲ ਪਾਠ ਦੀ ਯਾਦ: ਸਵੇਰੇ ੪ ਵਜੇ ਅੰਮ੍ਰਿਤ ਵੇਲਾ (ਜਪੁਜੀ ਸਾਹਿਬ), ਬਾਅਦ ਦੁਪਹਿਰ ੪ ਵਜੇ ਸੁਖਮਨੀ ਸਾਹਿਬ, ਸ਼ਾਮ ੭ ਵਜੇ ਰਹਰਾਸਿ ਸਾਹਿਬ ਅਤੇ ਰਾਤ ੧੦ ਵਜੇ ਸੋਹਿਲਾ ਸਾਹਿਬ। ਯਾਦ ਵਾਲੇ ਸੁਨੇਹੇ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਉਹ ਬਾਣੀ ਸਿੱਧੀ ਖੁੱਲ੍ਹ ਜਾਂਦੀ ਹੈ। ਇਸ ਪੰਨੇ ਦੇ ਉੱਪਰ 'Daily Path Reminders' ਨਾਲ ਇਹਨਾਂ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ।",
     },
   };
 
@@ -621,7 +644,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   static const _email = 'hempreetsingh001@gmail.com';
 
   /// Guide sections in display order, with their icons.
-  static const _featureKeys = ['search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker'];
+  static const _featureKeys = ['search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker', 'reminders'];
   static const _featureIcons = [
     Icons.search,
     Icons.menu_book,
@@ -629,6 +652,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     Icons.auto_stories,
     Icons.import_contacts,
     Icons.track_changes,
+    Icons.notifications_active_outlined,
   ];
 
   /// Copies [text] and confirms it in a SnackBar.
@@ -762,7 +786,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
             style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
           ),
           subtitle: Text(
-            'A gentle reminder with a line of Gurbani: $times. Tap it to open the Bani.',
+            'A gentle reminder with a Tukk of Gurbani: $times. Tap it to open the Bani.',
             style: small,
           ),
           value: on,

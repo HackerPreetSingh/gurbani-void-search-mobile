@@ -162,7 +162,6 @@ class _ShabadScreenState extends ConsumerState<ShabadScreen> {
                           ),
                           ShareVersesButton(
                             verses: () => verses,
-                            settings: settings,
                             captureKey: _captureKey,
                             title: verses.first.gurmukhi,
                           ),

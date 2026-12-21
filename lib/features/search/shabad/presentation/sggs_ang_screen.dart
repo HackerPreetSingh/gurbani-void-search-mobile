@@ -55,8 +55,8 @@ class _SggsAngScreenState extends ConsumerState<SggsAngScreen> {
           if (versesAsync.value case final verses? when verses.isNotEmpty)
             ShareVersesButton(
               verses: () => verses,
-              settings: settings,
               captureKey: _captureKey,
+              what: 'Ang',
               title: 'Ang $_currentAng',
               appBarInCapture: false,
             ),

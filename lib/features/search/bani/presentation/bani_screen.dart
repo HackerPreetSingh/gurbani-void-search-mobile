@@ -300,8 +300,8 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
                         ),
                       ShareVersesButton(
                         verses: () => [for (final bv in prepared.verses) bv.verse],
-                        settings: settings,
                         captureKey: _captureKey,
+                        what: 'Bani',
                         title: baniName ?? 'Gurbani',
                       ),
                       IconButton(
