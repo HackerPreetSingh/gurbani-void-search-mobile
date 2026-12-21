@@ -35,15 +35,21 @@ class VoiceModelDownloadState {
 class VoiceModelDownloadNotifier extends Notifier<VoiceModelDownloadState> {
   CancelToken? _cancel;
 
+  /// Started from the About switch: turn offline voice search on once the
+  /// download is complete (kept across pause / continue).
+  bool _turnOnWhenDone = false;
+
   @override
   VoiceModelDownloadState build() {
     ref.onDispose(() => _cancel?.cancel());
     return const VoiceModelDownloadState();
   }
 
-  /// true when the model is on the device afterwards.
-  Future<bool> download() async {
+  /// true when the model is on the device afterwards. [turnOnWhenDone]: switch
+  /// offline voice search on when it is complete (null = keep the earlier wish).
+  Future<bool> download({bool? turnOnWhenDone}) async {
     if (state.isDownloading) return false;
+    if (turnOnWhenDone != null) _turnOnWhenDone = turnOnWhenDone;
     final cancel = _cancel = CancelToken();
     state = const VoiceModelDownloadState(status: VoiceModelDownloadStatus.downloading);
     // Keep the screen on so the phone doesn't sleep and pause the download.
@@ -73,6 +79,10 @@ class VoiceModelDownloadNotifier extends Notifier<VoiceModelDownloadState> {
       );
       state = const VoiceModelDownloadState();
       ref.invalidate(whisperModelReadyProvider);
+      if (_turnOnWhenDone) {
+        _turnOnWhenDone = false;
+        await ref.read(voiceEngineProvider.notifier).setEngine(VoiceEngine.whisper);
+      }
       return true;
     } on DioException catch (e) {
       state = VoiceModelDownloadState(
@@ -99,10 +109,38 @@ class VoiceModelDownloadNotifier extends Notifier<VoiceModelDownloadState> {
 
   Future<void> deleteModel() async {
     cancel();
+    _turnOnWhenDone = false;
     await ref.read(whisperSpeechServiceProvider).deleteModel();
     state = const VoiceModelDownloadState();
     ref.invalidate(whisperModelReadyProvider);
   }
+}
+
+/// What the About page's Offline Voice Search switch does when tapped.
+enum VoiceSwitchAction {
+  turnOff,
+  turnOn,
+
+  /// Downloading now: the switch turns on by itself when done.
+  alreadyDownloading,
+
+  /// Paused or failed earlier: continue without asking again.
+  continueDownload,
+
+  /// Not downloaded: Beta warning first, then download; on when done.
+  askThenDownload,
+}
+
+VoiceSwitchAction voiceSwitchAction({
+  required bool on,
+  required bool modelReady,
+  required VoiceModelDownloadState download,
+}) {
+  if (!on) return VoiceSwitchAction.turnOff;
+  if (modelReady) return VoiceSwitchAction.turnOn;
+  if (download.isDownloading) return VoiceSwitchAction.alreadyDownloading;
+  if (download.message != null) return VoiceSwitchAction.continueDownload;
+  return VoiceSwitchAction.askThenDownload;
 }
 
 final voiceModelDownloadProvider =

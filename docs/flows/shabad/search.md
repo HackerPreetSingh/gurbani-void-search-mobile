@@ -34,16 +34,35 @@ User Query Input (e.g. "ਕਕਦਪੲਨ" or "kkdpen")
   │
   ├──► IF Punjabi Query (!isRoman):
   │      1. Extract Clean Gurmukhi Query: paQuery = GurmukhiProcessor.extractPunjabiInitials(raw)
-  │      2. Query initials_pa LIKE '$paQuery%' (Prefix Match -> RANK #1 TOP SPOT)
-  │      3. Query initials_pa LIKE '%$paQuery%' (Substring Match -> RANK #2)
+  │      2. Query initials_pa GLOB '$paQuery*' (Prefix Match -> RANK #1 TOP SPOT; uses the column index)
+  │         -> shown at once ("quick results"), the rest is added when ready
+  │      3. Query initials_pa LIKE '%$paQuery%' (Substring Match -> RANK #2; contains index)
   │      4. Query first_letter_str ASCII codes (Fallback)
   │
   └──► IF English Query (isRoman):
          1. Generate Phonetic Variations: ["kkdpen", "kkdpin", ...]
-         2. Combined Prefix Query: WHERE (initials_en LIKE 'kkdpen%' OR initials_en LIKE 'kkdpin%') -> RANK #1 TOP SPOT
-         3. Combined Substring Query: WHERE (initials_en LIKE '%kkdpen%' OR initials_en LIKE '%kkdpin%')
+         2. Combined Prefix Query: WHERE (initials_en GLOB 'kkdpen*' OR initials_en GLOB 'kkdpin*') -> RANK #1 TOP SPOT
+            -> shown at once ("quick results")
+         3. Combined Substring Query: WHERE (initials_en LIKE '%kkdpen%' OR initials_en LIKE '%kkdpin%') (contains index)
          4. Query first_letter_str ASCII codes (Fallback)
 ```
+
+### Speed (2026-12-22)
+* **Typing delay**: a search starts 200 ms after the last key (`search_view_model.dart`); a newer search
+  cancels the older one between steps (`CancelToken`), so it never waits behind stale queries.
+* **Quick results**: after the "starts with" step, `onQuickResults` shows those results at once; the
+  full list (same order, more Tukks) replaces them when ready. If "starts with" finds nothing, the
+  spinner stays until the full list is ready (never a false "No results").
+* **Both databases at once**: `LocalSearchDataSource.search` queries the Shabad and Nitnem
+  databases in parallel.
+* **Contains index**: the "anywhere in the Tukk" conditions (`contains: true`: initials_pa,
+  initials_en, first_letter_str LIKE '%…%') run as `id IN (SELECT rowid FROM verses_fts WHERE …)`.
+  `verses_fts` is an FTS5 trigram table over those three columns (`lib/core/database/contains_index.dart`),
+  built by `bin/add_search_index.dart` in every `tool/upload_db.sh` build (it checks hundreds of
+  patterns: index = plain search). Same Tukks, same order; ~45 ms -> ~1 ms per query (Mac).
+  Databases without it (older downloads) use the plain LIKE automatically. The app's SQLite
+  (package `sqlite3`, SQLite 3.53 with FTS5) supports it on Android, iOS and macOS; the web uses BaniDB.
+* Test: `test/features/search/data/contains_index_test.dart`.
 
 ---
 
