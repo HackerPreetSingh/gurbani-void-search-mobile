@@ -49,23 +49,26 @@ class LocalSearchDataSource {
       final hideS = await _noHeadings(_database);
       final hideN = await _noHeadings(_nitnemDatabase);
 
-      // 1. Search Primary Shabad DB
-      final shabadResults = await _database.read((executor) => executor.runSelect('''
+      // 1 + 2. Shabad DB and Nitnem DB are searched at the same time.
+      final shabadFuture = _database.read((executor) => executor.runSelect('''
         SELECT $_resultColumns
         FROM verses
         WHERE ($condition)$hideS
         ORDER BY $orderClause
         LIMIT ?
       ''', [...parameters, limit]));
-      
-      // 2. Search Nitnem DB
-      final nitnemResults = sourceId != null ? const <Map<String, Object?>>[] : await _nitnemDatabase.read((executor) => executor.runSelect('''
+      final nitnemFuture = sourceId != null ? Future.value(const <Map<String, Object?>>[]) : _nitnemDatabase.read((executor) => executor.runSelect('''
         SELECT $_resultColumns
         FROM verses
         WHERE ($condition)$hideN
         ORDER BY $orderClause
         LIMIT ?
       ''', [...parameters, limit]));
+
+      // Future.wait (not record .wait) so a failure keeps its own error message.
+      final both = await Future.wait([shabadFuture, nitnemFuture]);
+      final shabadResults = both[0];
+      final nitnemResults = both[1];
 
       // 3. Combine with tagging (to know which DB to load the shabad from later)
       final all = [

@@ -34,7 +34,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• Middle-of-Tukk Search: You don't have to start from the beginning! Enter continuous word initials starting from anywhere in a Tukk (e.g. 'sgepjc' will find 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ').\n"
           "• In-App Custom Keyboard: Tap the keyboard icon in the top-right corner of the Search tab to open the keyboard menu and switch seamlessly between Punjabi (Gurmukhi) and English phonetic keyboard layouts.\n"
           "• Search History: Tap the clock icon next to the search bar to view your recent searches and reload them with a single tap.\n"
-          "• Voice Search: Tap the mic and recite a Tukk; the app finds the Shabad. After a one-time download (About → Offline Voice Search) it also works without internet.",
+          "• Voice Search: Tap the mic and recite a Tukk; the app finds the Shabad. Offline voice (Beta, slower): in About turn on Offline Voice Search, then Download once; it then also works without internet.",
     },
     "reading": {
       "title": "2. Reading Shabads & Display Controls",
@@ -105,7 +105,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "search": {
       "title": "੧. ਸ਼ਬਦ ਖੋਜ ਅਤੇ ਕਸਟਮ ਕੀਬੋਰਡ",
       "description":
-          "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ ਵਿੱਚ ਤੇਜ਼ੀ ਨਾਲ ਖੋਜ ਕਰੋ। ਪੰਜਾਬੀ ਦੇ ਪਹਿਲੇ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'ਸਸਗ' ਨਾਲ 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ') ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਫੋਨੇਟਿਕ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'kejjb' ਨਾਲ 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ') ਨਾਲ ਖੋਜ ਕਰੋ। ਤੁਕ ਦੇ ਵਿਚਕਾਰਲੇ ਸ਼ਬਦਾਂ ਨਾਲ ਵੀ ਖੋਜ (ਜਿਵੇਂ: 'sgepjc' ਨਾਲ 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ') ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ। ਕੀਬੋਰਡ ਦਾ ਲੇਆਉਟ ਬਦਲਣ ਲਈ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਕੀਬੋਰਡ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਪਹਿਲਾਂ ਕੀਤੀਆਂ ਖੋਜਾਂ ਵੇਖਣ ਲਈ ਘੜੀ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਮਾਈਕ ਦਬਾ ਕੇ ਕੋਈ ਤੁਕ ਬੋਲੋ, ਐਪ ਸ਼ਬਦ ਲੱਭ ਦੇਵੇਗੀ। ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਕਰਨ ਤੋਂ ਬਾਅਦ (About → Offline Voice Search) ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਬੋਲ ਕੇ ਖੋਜ ਹੁੰਦੀ ਹੈ।",
+          "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ ਵਿੱਚ ਤੇਜ਼ੀ ਨਾਲ ਖੋਜ ਕਰੋ। ਪੰਜਾਬੀ ਦੇ ਪਹਿਲੇ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'ਸਸਗ' ਨਾਲ 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ') ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਫੋਨੇਟਿਕ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'kejjb' ਨਾਲ 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ') ਨਾਲ ਖੋਜ ਕਰੋ। ਤੁਕ ਦੇ ਵਿਚਕਾਰਲੇ ਸ਼ਬਦਾਂ ਨਾਲ ਵੀ ਖੋਜ (ਜਿਵੇਂ: 'sgepjc' ਨਾਲ 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ') ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ। ਕੀਬੋਰਡ ਦਾ ਲੇਆਉਟ ਬਦਲਣ ਲਈ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਕੀਬੋਰਡ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਪਹਿਲਾਂ ਕੀਤੀਆਂ ਖੋਜਾਂ ਵੇਖਣ ਲਈ ਘੜੀ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਮਾਈਕ ਦਬਾ ਕੇ ਕੋਈ ਤੁਕ ਬੋਲੋ, ਐਪ ਸ਼ਬਦ ਲੱਭ ਦੇਵੇਗੀ। ਔਫਲਾਈਨ ਆਵਾਜ਼ (Beta, ਹੌਲੀ): About ਵਿੱਚ Offline Voice Search ਚਾਲੂ ਕਰਕੇ ਇੱਕ ਵਾਰ Download ਕਰੋ; ਫਿਰ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਬੋਲ ਕੇ ਖੋਜ ਹੁੰਦੀ ਹੈ।",
     },
     "reading": {
       "title": "੨. ਸ਼ਬਦ ਪੜ੍ਹਨਾ ਅਤੇ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ",
@@ -763,7 +763,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                   ref.invalidate(whisperModelReadyProvider);
                 },
         ),
-        _buildVoiceModelRow(cs, modelReady),
+        _buildVoiceModelRow(cs, modelReady, isWhisper),
       ],
     );
   }
@@ -825,7 +825,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   }
 
   /// Download / pause / delete the offline voice model (264 MB, one time).
-  Widget _buildVoiceModelRow(ColorScheme cs, bool modelReady) {
+  Widget _buildVoiceModelRow(ColorScheme cs, bool modelReady, bool isWhisper) {
     final dl = ref.watch(voiceModelDownloadProvider);
     final notifier = ref.read(voiceModelDownloadProvider.notifier);
     const sizeMb = AppConstants.voiceModelBytes ~/ 1000000;
@@ -856,17 +856,40 @@ class _AboutPageState extends ConsumerState<AboutPage> {
         TextButton(onPressed: () => _confirmDeleteVoiceModel(notifier), child: const Text('Delete')),
       );
     } else {
+      final paused = dl.message != null && dl.status != VoiceModelDownloadStatus.failed;
+      // Beta: the download only shows once the switch is on, as a small link,
+      // and asks first (people downloaded it without reading the note).
+      if (!isWhisper && !paused) return const SizedBox.shrink();
       body = stacked(
         dl.message ?? 'Offline voice is not downloaded. One-time download, needs internet.',
-        FilledButton.tonal(
-          onPressed: notifier.download,
-          child: Text(dl.message != null && dl.status != VoiceModelDownloadStatus.failed
-              ? 'Continue'
-              : 'Download ($sizeMb MB)'),
+        TextButton(
+          style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+          onPressed: paused ? notifier.download : () => _confirmDownloadVoiceModel(notifier, sizeMb),
+          child: Text(paused ? 'Continue' : 'Download ($sizeMb MB)'),
         ),
       );
     }
     return Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: body);
+  }
+
+  /// Beta warning before the offline voice download; Cancel is the main button.
+  Future<void> _confirmDownloadVoiceModel(VoiceModelDownloadNotifier notifier, int sizeMb) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Download offline voice (Beta)?'),
+        content: Text(
+          'Offline voice search is still in Beta: it is slower and may sometimes mishear.\n\n'
+          'Online voice search works better and needs no download.\n\n'
+          'This downloads $sizeMb MB.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Download anyway')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        ],
+      ),
+    );
+    if (yes == true) notifier.download();
   }
 
   /// Deletes both downloaded databases and the offline voice model (frees ~550 MB).
