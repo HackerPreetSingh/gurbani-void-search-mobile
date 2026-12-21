@@ -97,6 +97,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• 7:00 PM: Rehras Sahib\n"
           "• 10:00 PM: Sohila Sahib\n"
           "• Tap a reminder to open its Bani straight away.\n"
+          "• The first time you open the app, it asks whether you want them.\n"
           "• Turn them on or off with 'Daily Path Reminders' at the top of this page.",
     },
   };
@@ -135,7 +136,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "reminders": {
       "title": "੭. ਰੋਜ਼ਾਨਾ ਪਾਠ ਦੀ ਯਾਦ (Reminders)",
       "description":
-          "ਦਿਨ ਵਿੱਚ ਚਾਰ ਵਾਰ, ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਨਵੀਂ ਤੁਕ ਨਾਲ ਪਾਠ ਦੀ ਯਾਦ: ਸਵੇਰੇ ੪ ਵਜੇ ਅੰਮ੍ਰਿਤ ਵੇਲਾ (ਜਪੁਜੀ ਸਾਹਿਬ), ਬਾਅਦ ਦੁਪਹਿਰ ੪ ਵਜੇ ਸੁਖਮਨੀ ਸਾਹਿਬ, ਸ਼ਾਮ ੭ ਵਜੇ ਰਹਰਾਸਿ ਸਾਹਿਬ ਅਤੇ ਰਾਤ ੧੦ ਵਜੇ ਸੋਹਿਲਾ ਸਾਹਿਬ। ਯਾਦ ਵਾਲੇ ਸੁਨੇਹੇ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਉਹ ਬਾਣੀ ਸਿੱਧੀ ਖੁੱਲ੍ਹ ਜਾਂਦੀ ਹੈ। ਇਸ ਪੰਨੇ ਦੇ ਉੱਪਰ 'Daily Path Reminders' ਨਾਲ ਇਹਨਾਂ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ।",
+          "ਦਿਨ ਵਿੱਚ ਚਾਰ ਵਾਰ, ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਨਵੀਂ ਤੁਕ ਨਾਲ ਪਾਠ ਦੀ ਯਾਦ: ਸਵੇਰੇ ੪ ਵਜੇ ਅੰਮ੍ਰਿਤ ਵੇਲਾ (ਜਪੁਜੀ ਸਾਹਿਬ), ਬਾਅਦ ਦੁਪਹਿਰ ੪ ਵਜੇ ਸੁਖਮਨੀ ਸਾਹਿਬ, ਸ਼ਾਮ ੭ ਵਜੇ ਰਹਰਾਸਿ ਸਾਹਿਬ ਅਤੇ ਰਾਤ ੧੦ ਵਜੇ ਸੋਹਿਲਾ ਸਾਹਿਬ। ਯਾਦ ਵਾਲੇ ਸੁਨੇਹੇ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਉਹ ਬਾਣੀ ਸਿੱਧੀ ਖੁੱਲ੍ਹ ਜਾਂਦੀ ਹੈ। ਐਪ ਪਹਿਲੀ ਵਾਰ ਖੋਲ੍ਹਣ 'ਤੇ ਪੁੱਛਦੀ ਹੈ ਕਿ ਕੀ ਤੁਸੀਂ ਇਹ ਯਾਦ ਚਾਹੁੰਦੇ ਹੋ। ਇਸ ਪੰਨੇ ਦੇ ਉੱਪਰ 'Daily Path Reminders' ਨਾਲ ਇਹਨਾਂ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ।",
     },
   };
 

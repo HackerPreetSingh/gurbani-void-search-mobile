@@ -1,3 +1,4 @@
+import '../../../core/database/contains_index.dart';
 import '../../../core/database/local_database.dart';
 import '../domain/models/gurbani_search_result.dart';
 import '../domain/models/shabad_navigation.dart';
@@ -25,16 +26,27 @@ class LocalSearchDataSource {
     int limit = 500,
     String? orderBy,
     String? sourceId,
+    /// An "anywhere in the Tukk" search (LIKE '%…%' on initials_pa, initials_en
+    /// or first_letter_str only): uses the contains index when the database has it.
+    bool contains = false,
   }) async {
+    // Contains index (verses_fts, bin/add_search_index.dart): same Tukks, found
+    // through the index instead of reading every Tukk. Older databases don't
+    // have it and use the plain condition.
+    final indexS = contains && await _hasContainsIndex(_database);
+    final indexN = contains && sourceId == null && await _hasContainsIndex(_nitnemDatabase);
+    String match(bool index) => index ? ContainsIndex.match(condition) : condition;
+
     // Search screen's source dropdown: one source only (the Nitnem database is
     // then skipped). Amrit Keertan ('A') is a collection of Shabads from other
     // sources: matched through the amrit_keertan table (built by sync_shabads).
+    var sourceFilter = '';
     if (sourceId == 'A') {
-      condition = await _hasAmritKeertan()
-          ? '($condition) AND shabad_id IN (SELECT shabad_id FROM amrit_keertan)'
-          : '0';
+      sourceFilter = await _hasAmritKeertan()
+          ? ' AND shabad_id IN (SELECT shabad_id FROM amrit_keertan)'
+          : ' AND 0';
     } else if (sourceId != null) {
-      condition = '($condition) AND source_id = ?';
+      sourceFilter = ' AND source_id = ?';
       parameters = [...parameters, sourceId];
     }
     // [AI_GUARD:PERMANENT_LOG] Deep logging for search query execution (Multi-DB).
@@ -53,14 +65,14 @@ class LocalSearchDataSource {
       final shabadFuture = _database.read((executor) => executor.runSelect('''
         SELECT $_resultColumns
         FROM verses
-        WHERE ($condition)$hideS
+        WHERE (${match(indexS)})$sourceFilter$hideS
         ORDER BY $orderClause
         LIMIT ?
       ''', [...parameters, limit]));
       final nitnemFuture = sourceId != null ? Future.value(const <Map<String, Object?>>[]) : _nitnemDatabase.read((executor) => executor.runSelect('''
         SELECT $_resultColumns
         FROM verses
-        WHERE ($condition)$hideN
+        WHERE (${match(indexN)})$sourceFilter$hideN
         ORDER BY $orderClause
         LIMIT ?
       ''', [...parameters, limit]));
@@ -95,6 +107,18 @@ class LocalSearchDataSource {
       .read((e) => e.runSelect("SELECT 1 FROM sqlite_master WHERE name = 'amrit_keertan'", []))
       .then((rows) => rows.isNotEmpty)
       .catchError((_) => false);
+
+  final _containsIndex = <LocalDatabase, Future<bool>>{};
+
+  /// True when the database has the contains index and this SQLite can use it
+  /// (FTS5 trigram). A yes is remembered; a no is checked again next time (a
+  /// tiny query), so an updated database is used without restarting the app.
+  Future<bool> _hasContainsIndex(LocalDatabase db) => _containsIndex[db] ??= db
+      .read((e) => e.runSelect(ContainsIndex.probeSql, []))
+      .then((_) => true, onError: (_) {
+        _containsIndex.remove(db);
+        return false;
+      });
 
   final _headingColumn = <LocalDatabase, Future<bool>>{};
 

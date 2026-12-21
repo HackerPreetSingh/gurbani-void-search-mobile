@@ -103,6 +103,7 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
             parameters: ['%$paQuery%'],
             limit: limit,
             sourceId: sourceId,
+            contains: true,
           );
           addRows(substringRows);
         }
@@ -139,6 +140,7 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
             parameters: subParams,
             limit: limit,
             sourceId: sourceId,
+            contains: true,
           );
           addRows(subRows);
         }
@@ -168,8 +170,9 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
           condition: bindiQuery['condition'],
           parameters: bindiQuery['parameters'],
           limit: limit,
-            sourceId: sourceId,
+          sourceId: sourceId,
           orderBy: orderBy,
+          contains: true, // first_letter_str LIKE '%…%' only
         );
         addRows(bindiRows);
       }
