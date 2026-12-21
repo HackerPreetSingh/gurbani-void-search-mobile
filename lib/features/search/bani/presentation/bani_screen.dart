@@ -13,6 +13,7 @@ import '../../shared/presentation/widgets/gurbani_header.dart';
 import '../../shared/presentation/widgets/gurbani_verse_view.dart';
 import '../../shared/presentation/widgets/pinch_to_zoom_wrapper.dart';
 import '../../shared/presentation/widgets/display_settings_dialog.dart';
+import '../../shared/presentation/widgets/share_verses_button.dart';
 import '../domain/bani_outline.dart';
 import 'widgets/bani_jump_sheet.dart';
 import 'widgets/bani_paragraph_view.dart';
@@ -108,6 +109,7 @@ class _Prepared {
 class _BaniScreenState extends ConsumerState<BaniScreen> {
   final _scrollController = ScrollController();
   final _listController = ListController();
+  final _captureKey = GlobalKey(); // reading area, for "Share as image"
   late final SettingsDataSource _settingsSource;
 
   _Prepared? _prepared;
@@ -272,8 +274,11 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
               final baniName = ref.watch(banisListProvider.select(
                   (banis) => banis.value?.where((b) => b.id == widget.baniId).firstOrNull?.namePa));
 
-              return CustomScrollView(
+              return KeyedSubtree(
                 key: ValueKey('data_${widget.baniId}'),
+                child: RepaintBoundary(
+                key: _captureKey,
+                child: CustomScrollView(
                 controller: _scrollController,
                 // ignore: deprecated_member_use
                 cacheExtent: 2000.0,
@@ -293,6 +298,12 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
                           tooltip: 'Jump to',
                           onPressed: _openJumpSheet,
                         ),
+                      ShareVersesButton(
+                        verses: () => [for (final bv in prepared.verses) bv.verse],
+                        settings: settings,
+                        captureKey: _captureKey,
+                        title: baniName ?? 'Gurbani',
+                      ),
                       IconButton(
                         icon: const Icon(Icons.settings_outlined),
                         onPressed: () => _showSettingsDialog(context, settings),
@@ -341,6 +352,8 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
                     ),
                   ),
                 ],
+                ),
+                ),
               );
             },
             loading: () => const Center(
