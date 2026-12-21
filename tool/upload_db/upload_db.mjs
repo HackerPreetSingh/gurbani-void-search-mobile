@@ -54,6 +54,8 @@ const FILES = {
       { sql: "SELECT value FROM db_meta WHERE key='voice_index_version';", label: 'voice index' },
       { sql: 'SELECT count(*) FROM voice_trigrams;', label: 'voice trigrams', positive: true },
       { sql: 'SELECT count(*) FROM verses;', label: 'verses', positive: true },
+      // "Contains" search index (bin/add_search_index.dart).
+      { sql: 'SELECT count(*) FROM verses_fts;', label: 'contains index', positive: true },
     ],
   },
   nitnem: {
@@ -61,7 +63,9 @@ const FILES = {
     path: 'assets/database/nitnem_offline.sqlite',
     vercelConstant: '_vercelNitnemUrl',
     kind: 'sqlite',
-    extraChecks: [],
+    extraChecks: [
+      { sql: 'SELECT count(*) FROM verses_fts;', label: 'contains index', positive: true },
+    ],
   },
   voice: {
     label: 'Offline voice model',
