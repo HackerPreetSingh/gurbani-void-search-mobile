@@ -10,6 +10,9 @@ move the block under **Released** with its version and date.
 
 ## Next release
 
+Built 2026-12-22 as **1.0.1+8** (`build/app/outputs/bundle/release/app-release.aab`), not uploaded yet.
+Remove any line that is already in the current Play version.
+
 ```
 <en-US>
 • Daily Path reminders: Amritvela (Japji Sahib), Sukhmani Sahib, Rehras Sahib and Sohila Sahib, each with a Tukk of Gurbani. Turn them on or off in About.
