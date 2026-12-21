@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/models/bani.dart';
 import '../../../../settings/domain/models/display_settings.dart';
 import '../../../domain/providers/search_providers.dart';
+import '../../../shared/domain/verse_text.dart';
+import '../../../shared/presentation/widgets/gurbani_verse_view.dart';
 
 class BaniParagraphView extends ConsumerWidget {
   final List<BaniVerse> verses;
@@ -59,9 +61,18 @@ class BaniParagraphView extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 20.0, left: 16.0, right: 16.0),
-      child: Text.rich(
-        TextSpan(children: paragraphSpans),
-        textAlign: TextAlign.center,
+      // Long press: copy this paragraph's Gurmukhi lines.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onLongPressStart: (d) => GurbaniVerseView.showCopyMenu(
+          context,
+          d.globalPosition,
+          VerseText.gurmukhiOnly([for (final bv in verses) bv.verse]),
+        ),
+        child: Text.rich(
+          TextSpan(children: paragraphSpans),
+          textAlign: TextAlign.center,
+        ),
       ),
     );
   }
