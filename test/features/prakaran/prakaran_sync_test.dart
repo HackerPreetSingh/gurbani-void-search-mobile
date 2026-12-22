@@ -98,6 +98,25 @@ void main() {
     expect((await e.runSelect('SELECT count(*) c FROM prakaran_items', [])).first['c'], count);
   });
 
+  test('v5 -> current (Kirtan Topics from PDFs, ~6000 entries): all added, user deletion kept, fast', () async {
+    final v5 = jsonDecode(File('backups/collections/predefined_prakarans_v5_online_2026-12-22.json').readAsStringSync())
+        as Map<String, dynamic>;
+    expect(await repo.syncPresets(v5), isTrue);
+    final laavan = (await e.runSelect("SELECT id FROM prakaran_items WHERE shabad_id = '2897'", [])).first['id'] as int;
+    await repo.removeItemFromPrakaran(laavan); // the user removed Laavan from Anand Karaj
+
+    final watch = Stopwatch()..start();
+    expect(await repo.syncPresets(v1), isTrue);
+    watch.stop();
+    final count = RegExp('"shabad_id"').allMatches(jsonEncode(v1)).length;
+    expect((await e.runSelect('SELECT count(*) c FROM prakaran_items', [])).first['c'], count - 1);
+    expect(await shabads('anand_karaj'), isNot(contains('2897')));
+    expect(await names(null), contains('Kirtan Topics (ਕੀਰਤਨ ਪ੍ਰਕਰਣ)'));
+    expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
+    // ignore: avoid_print
+    print('v5 -> v${v1['version']}: $count entries in ${watch.elapsedMilliseconds} ms');
+  });
+
   test('an update keeps the user\'s changes and applies the publisher\'s', () async {
     await repo.syncPresets(v1);
     // The user renames Anand Karaj, removes Laavan, deletes Janam Din and adds a Shabad to Antim Ardas.

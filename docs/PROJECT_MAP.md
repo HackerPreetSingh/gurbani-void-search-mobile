@@ -90,7 +90,7 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **Folder List Screen**: `lib/features/prakaran/presentation/prakaran_list_screen.dart` (Folder rename/delete actions)
 * **Folder Details Screen**: `lib/features/prakaran/presentation/prakaran_details_screen.dart` (Deep-linked verse scrolling & highlighting)
 * **Add to Prakaran picker**: `lib/features/prakaran/presentation/widgets/add_to_prakaran_dialog.dart` (Collections folded)
-* **Collections (predefined)**: `assets/prakarans/predefined_prakarans.json` (source of truth), checked by `bin/check_prakarans.dart`, published by `./tool/upload_db.sh 8`; flow: `docs/flows/shabad/prakaran.md`
+* **Collections (predefined)**: `assets/prakarans/predefined_prakarans.json` (source of truth), checked by `bin/check_prakarans.dart`, published by `./tool/upload_db.sh 8`; flow: `docs/flows/shabad/prakaran.md`; v5 backup: `backups/collections/`
 
 ---
 
@@ -113,4 +113,5 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **Reminders first-start question**: `lib/features/reminders/presentation/reminders_prompt_dialog.dart`
 * **Build / upload menu**: `tool/upload_db.sh` (databases, voice model, Collections: `./tool/upload_db.sh 8`)
 * **Collections check**: `bin/check_prakarans.dart`; optional Mac-app import: `bin/export_prakarans.dart`
+* **Collections from Kirtan PDFs** (Gurbani only, exact matches): `tool/pdf_collections/extract.swift` → `bin/pdf_collections.dart` (review lists in `temp/review/`) → `bin/pdf_collections_apply.dart` (configs `tool/pdf_collections/*.json`)
 * **Scroll performance test (device)**: `integration_test/scroll_perf_test.dart` + `test_driver/perf_driver.dart` (run with `--keep-app-running`)
