@@ -415,9 +415,16 @@ async function main() {
 
     log(`\nStep 3/3  Verifying ${p.label} (downloading it back from both)`);
     for (const [host, url] of [['GitHub', ghUrl], ['Vercel', bust(vUrl)]]) {
-      process.stdout.write(`  ${host.padEnd(16)}downloading…`);
-      const got = await sha256OfUrl(url);
-      process.stdout.write('\r');
+      // GitHub's download link can serve the old file for a few seconds after an upload
+      // (replaced assets): try again before calling it a mismatch.
+      let got = '';
+      for (let attempt = 1; attempt <= 6; attempt++) {
+        process.stdout.write(`  ${host.padEnd(16)}downloading…${attempt > 1 ? ` (try ${attempt})` : ''}`);
+        got = await sha256OfUrl(url);
+        process.stdout.write('\r');
+        if (got === p.sha) break;
+        await new Promise((r) => setTimeout(r, 10000));
+      }
       if (got !== p.sha) fail(`${host} copy of ${name} does not match the local file (${got.slice(0, 16)}…).`);
       row(host, `✓ identical  ${url.split('?')[0]}`);
     }

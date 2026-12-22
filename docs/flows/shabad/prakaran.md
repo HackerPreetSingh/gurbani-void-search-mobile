@@ -21,10 +21,13 @@ Folders can hold folders (`parent_id`) and Shabads, at any depth. Everything is 
 - Data: `assets/prakarans/predefined_prakarans.json` (built into the app) and the same file
   online (GitHub Releases + Vercel, `AppConstants.prakaransDownloadUrls`). A tree of
   `{id, name, folders, shabads: [{shabad_id, verse_id, title}]}` with a `version`.
-- Contents (version 5): Prakash Purab (10 Gurus + Guru Granth Sahib Ji), Gurta Gaddi,
+- Contents (version 6, 5997 entries): Prakash Purab (10 Gurus + Guru Granth Sahib Ji), Gurta Gaddi,
   Joti Jot, Shaheedi Purab, Festivals, Bhagto Ke Dihaare (not "Jayanti"), Life Events,
-  Sangrand (Barah Maha, 12 months), Themes (19). Every `verse_id` is checked against
-  `shabads_offline.sqlite` before publishing.
+  Sangrand (Barah Maha, 12 months), Themes (19), **Kirtan Topics (ਕੀਰਤਨ ਪ੍ਰਕਰਣ)** (203 topics,
+  A-Z; see "Kirtan Topics from PDFs" below). Every `verse_id` is checked against
+  `shabads_offline.sqlite` before publishing. Version 5 (262 entries) is kept in
+  `backups/collections/`.
+  Sync of v5 -> v6 (5997 entries): ~0.8 s on the Mac (test below).
   A Shabad may appear only once per folder (items are keyed `folderId/shabadId`).
 - `prakaranPresetsReadyProvider` (once per app run, before any folder list): applies the
   built-in copy, then fetches the online copy in the background; lists refresh if it was newer.
@@ -41,7 +44,8 @@ Folders can hold folders (`parent_id`) and Shabads, at any depth. Everything is 
 - Tests: `test/features/prakaran/prakaran_sync_test.dart`.
 
 ## Publishing an update (maintainer)
-The JSON file is the single source of truth (version 5 published 2026-12-18).
+The JSON file is the single source of truth (version 5 published 2026-12-18, version 6
+published 2026-12-22). Before a big change, keep the online copy in `backups/collections/`.
 1. **Edit** `assets/prakarans/predefined_prakarans.json` (or ask the coding assistant:
    "add <Shabad> to <folder>"). A Shabad entry only needs `"verse_id"` (verses.id of the line
    to open at); `shabad_id` and `title` are filled in. Keep folder `id`s as they are (phones
