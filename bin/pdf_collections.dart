@@ -7,6 +7,8 @@
 //
 //   --clean        the PDF does not draw its text several times (no repeat clean-up needed)
 //   --from-page N  skip the pages before N (index pages), default 2
+//   --starts 2,6,15,...  first page of each topic (from the PDF's index); without it a new
+//                  topic starts where the quote numbers start again at 1
 //
 // The PDFs use old ASCII Gurmukhi fonts (GurbaniAkhar style); the text is converted to
 // Gurmukhi, split into topics (title + numbered quotes) and every quote is compared with
@@ -368,6 +370,8 @@ Future<void> main(List<String> args) async {
   final clean = args.contains('--clean');
   final fi = args.indexOf('--from-page');
   final fromPage = fi >= 0 ? int.parse(args[fi + 1]) : 2;
+  final si = args.indexOf('--starts');
+  final starts = si >= 0 ? args[si + 1].split(',').map(int.parse).toSet() : null;
   final outDir = Directory(args[1])..createSync(recursive: true);
 
   // pages
@@ -391,6 +395,10 @@ Future<void> main(List<String> args) async {
   Quote? cur;
   for (final (page, text) in pages) {
     var pos = 0;
+    if (starts != null && starts.contains(page)) {
+      cur = null; // a new topic starts on this page (from the PDF's index)
+      pending = StringBuffer();
+    }
     for (final m in _marker.allMatches(text)) {
       final num = int.parse(m[1]!);
       final before = text.substring(pos, m.start);
@@ -399,10 +407,13 @@ Future<void> main(List<String> args) async {
         cur.ascii += before; // "28." again: a left-over copy of the same quote's start
         continue;
       }
-      if (num == 1) {
+      if (starts != null ? cur == null : num == 1) {
         // new topic: its title is the text after the last ॥ of the previous quote
         var title = before;
-        if (cur != null) {
+        if (starts != null) {
+          title = pending.toString() + before;
+          if (num != 1) warnings.add('page $page: topic starts with quote $num');
+        } else if (cur != null) {
           final all = cur.ascii + before;
           final cut = all.lastIndexOf(']');
           cur.ascii = cut >= 0 ? all.substring(0, cut + 1) : all;

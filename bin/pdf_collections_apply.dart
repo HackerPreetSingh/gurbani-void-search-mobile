@@ -46,7 +46,8 @@ void main(List<String> args) {
   final found = (matches['topics'] as List).cast<Map<String, dynamic>>();
   if (topics.length != found.length) _fail('config has ${topics.length} topics, matches.json has ${found.length}');
   for (var i = 0; i < topics.length; i++) {
-    if (topics[i]['pdf'] != found[i]['title']) _fail('topic ${i + 1}: config "${topics[i]['pdf']}" != PDF "${found[i]['title']}"');
+    String bare(Object? s) => '$s'.replaceAll(RegExp(r'\s'), '');
+    if (bare(topics[i]['pdf']) != bare(found[i]['title'])) _fail('topic ${i + 1}: config "${topics[i]['pdf']}" != PDF "${found[i]['title']}"');
   }
 
   // ticked review lines: "- [x] 5.12 ..." or "- [b] 5.12 ..."
@@ -70,6 +71,9 @@ void main(List<String> args) {
   var added = 0, already = 0, fromReview = 0;
   for (var i = 0; i < topics.length; i++) {
     final t = topics[i];
+    final hasAny = (found[i]['sure'] as List).isNotEmpty ||
+        ((found[i]['review'] as List?) ?? const []).any((r) => approved.containsKey((r as Map)['id']));
+    if (!hasAny) continue; // nothing found / approved: no empty folder (e.g. a topic of only dharnas)
     Map<String, dynamic> folder;
     if (t['merge_into'] != null) {
       folder = _find(root, t['merge_into'] as String) ?? _fail('merge_into "${t['merge_into']}" not found');
