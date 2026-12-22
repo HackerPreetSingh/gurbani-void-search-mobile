@@ -395,25 +395,22 @@ Future<void> main(List<String> args) async {
   Quote? cur;
   for (final (page, text) in pages) {
     var pos = 0;
-    if (starts != null && starts.contains(page)) {
-      cur = null; // a new topic starts on this page (from the PDF's index)
-      pending = StringBuffer();
-    }
+    // a new topic starts on this page (from the PDF's index)
+    var topicHere = starts != null && starts.contains(page);
     for (final m in _marker.allMatches(text)) {
       final num = int.parse(m[1]!);
       final before = text.substring(pos, m.start);
       pos = m.end;
-      if (cur != null && num == cur.number) {
+      if (cur != null && num == cur.number && !topicHere) {
         cur.ascii += before; // "28." again: a left-over copy of the same quote's start
         continue;
       }
-      if (starts != null ? cur == null : num == 1) {
+      if (starts != null ? (topicHere || cur == null) : num == 1) {
         // new topic: its title is the text after the last ॥ of the previous quote
         var title = before;
-        if (starts != null) {
-          title = pending.toString() + before;
-          if (num != 1) warnings.add('page $page: topic starts with quote $num');
-        } else if (cur != null) {
+        if (starts != null && num != 1) warnings.add('page $page: topic starts with quote $num');
+        topicHere = false;
+        if (cur != null) {
           final all = cur.ascii + before;
           final cut = all.lastIndexOf(']');
           cur.ascii = cut >= 0 ? all.substring(0, cut + 1) : all;
