@@ -1,7 +1,7 @@
 {
   "pdf": "1700223839115_ਖਾਸ_ਖਾਸ_ਦਿਨ_ਦੀਆਂ_ਧਾਰਨਾ__011025.pdf",
   "run": "--starts 2,6,15,21,27,33,40,44,52,61,65,71,79,89,94,105,112,120,126,133,144,151,157,167,176,182,191,202,209,213",
-  "folder": { "id": "kirtan_special_days", "name": "Special Days Kirtan (ਖਾਸ ਖਾਸ ਦਿਨ ਦਾ ਕੀਰਤਨ)" },
+  "folder": { "id": "kirtan_topics", "name": "Kirtan Topics (ਕੀਰਤਨ ਪ੍ਰਕਰਣ)" },
   "topics": [
     { "pdf": "ਅਬ ਕਲੂ ਆਇਓ ਰੇ", "name": "Ab Kaloo Aaio Re (ਅਬ ਕਲੂ ਆਇਓ ਰੇ)" },
     { "pdf": "ਅ ਾਇਅ ਾ ਸਫਲ", "name": "Aaia Safal (ਆਇਆ ਸਫਲ)" },
@@ -12,7 +12,7 @@
     { "pdf": "ਵੱਡੀ ਪੂਰਨਮਾਸੀ ਤੇ ਕਲਿਤਾਰਣ", "name": "Vaddi Puranmashi (ਵੱਡੀ ਪੂਰਨਮਾਸੀ)" },
     { "pdf": "ਦੇਹੁ ਦਰਸ਼", "name": "Dehu Daras (ਦੇਹੁ ਦਰਸ)" },
     { "pdf": "ਦਰ ਸਨ ਦ ੇਖਿ ਨਿਹਾਲੀ", "name": "Darsan Dekh Nihaali (ਦਰਸਨ ਦੇਖਿ ਨਿਹਾਲੀ)" },
-    { "pdf": "ਧਨੁ ਜਨਨੀ ਜਿਨਿ ਜਾ ਇਆ ਧੰਨੁ ਪਿਤਾ ਪਰ ਧਾਨੁ", "name": "Dhan Mata Dhan Pita (ਧੰਨ ਮਾਤਾ ਧੰਨ ਪਿਤਾ)" },
+    { "name": "Dhan Mata Dhan Pita (ਧੰਨ ਮਾਤਾ ਧੰਨ ਪਿਤਾ)" },
     { "pdf": "ਦੁਨੀਅ ਾ ਕੂੜ ਦਾ ਪਸਾਰ ਾ", "name": "Duniya Koorh (ਦੁਨੀਆ ਕੂੜ)" },
     { "pdf": "ਦਸ ਪੁਰਬ ਦਸ ਾਹਰ ਾ", "name": "Das Purab Dusehra (ਦਸ ਪੁਰਬ ਦਸਾਹਰਾ)" },
     { "pdf": "ਗਰ ੀਬੀ", "name": "Gareebi (ਗਰੀਬੀ)", "merge_into": "theme_nimrata" },

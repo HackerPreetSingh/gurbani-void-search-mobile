@@ -15,6 +15,10 @@ import 'dart:io';
 
 const _jsonPath = 'assets/prakarans/predefined_prakarans.json';
 
+/// Only Gurbani goes into Collections: G = Sri Guru Granth Sahib Ji, D = Sri Dasam Granth.
+/// (The DB also has Bhai Gurdas Ji's Vaaran / Kabit, Bhai Nand Lal Ji etc.: left out.)
+const _gurbaniSources = {'G', 'D'};
+
 Never _fail(String msg) {
   stderr.writeln('✗ $msg');
   exit(1);
@@ -70,12 +74,26 @@ void main(List<String> args) {
   }
   final subs = (parent['folders'] ??= <dynamic>[]) as List<dynamic>;
 
-  var added = 0, already = 0, fromReview = 0;
+  var added = 0, already = 0, fromReview = 0, notGurbani = 0;
   for (var i = 0; i < topics.length; i++) {
     final t = topics[i];
-    final hasAny = (found[i]['sure'] as List).isNotEmpty ||
-        ((found[i]['review'] as List?) ?? const []).any((r) => approved.containsKey((r as Map)['id']));
-    if (!hasAny) continue; // nothing found / approved: no empty folder (e.g. a topic of only dharnas)
+    // what goes in: exact matches + options the user ticked, Gurbani only
+    final entries = <(Map<String, dynamic>, bool)>[
+      for (final e in (found[i]['sure'] as List).cast<Map<String, dynamic>>()) (e, false),
+    ];
+    for (final r in ((found[i]['review'] as List?) ?? const []).cast<Map<String, dynamic>>()) {
+      final pick = approved[r['id']];
+      if (pick == null) continue;
+      final options = (r['options'] as List).cast<Map<String, dynamic>>();
+      if (pick < 0 || pick >= options.length) _fail('review ${r['id']}: no option ${String.fromCharCode(97 + pick)}');
+      entries.add((options[pick], true));
+    }
+    entries.removeWhere((e) {
+      final skip = !_gurbaniSources.contains(e.$1['source']);
+      if (skip) notGurbani++;
+      return skip;
+    });
+    if (entries.isEmpty) continue; // no empty folder (e.g. a topic of only dharnas)
     Map<String, dynamic> folder;
     if (t['merge_into'] != null) {
       folder = _find(root, t['merge_into'] as String) ?? _fail('merge_into "${t['merge_into']}" not found');
@@ -101,19 +119,15 @@ void main(List<String> args) {
       if (review) fromReview++;
     }
 
-    for (final e in (found[i]['sure'] as List).cast<Map<String, dynamic>>()) {
-      add(e);
-    }
-    for (final r in ((found[i]['review'] as List?) ?? const []).cast<Map<String, dynamic>>()) {
-      final pick = approved[r['id']];
-      if (pick == null) continue;
-      final options = (r['options'] as List).cast<Map<String, dynamic>>();
-      if (pick < 0 || pick >= options.length) _fail('review ${r['id']}: no option ${String.fromCharCode(97 + pick)}');
-      add(options[pick], review: true);
+    for (final (e, review) in entries) {
+      add(e, review: review);
     }
   }
+  // topic folders A-Z (by the English name)
+  subs.sort((a, b) => '${(a as Map)['name']}'.toLowerCase().compareTo('${(b as Map)['name']}'.toLowerCase()));
 
   File(_jsonPath).writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(collections)}\n');
-  stdout.writeln('✓ Added $added Shabads ($fromReview from your review), $already were already there.');
+  stdout.writeln('✓ Added $added Shabads ($fromReview from your review), $already were already there, '
+      '$notGurbani left out (not Guru Granth Sahib / Dasam Granth).');
   stdout.writeln('  Next: dart run bin/check_prakarans.dart');
 }

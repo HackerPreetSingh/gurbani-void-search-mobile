@@ -56,3 +56,17 @@ The JSON file is the single source of truth (version 5 published 2026-12-18).
 Optional: editing in the Mac app's **Collections** tab still works: quit the app, then
 `./tool/upload_db.sh 9` (`bin/export_prakarans.dart` writes the JSON from the Mac app's
 `user_tracker.sqlite`, then step 2 runs).
+
+## Kirtan Topics from PDFs (2026-12-22)
+The "Kirtan Topics (ਕੀਰਤਨ ਪ੍ਰਕਰਣ)" folder (203 topics, A-Z) and the extra Shabads in some Themes /
+Festivals folders come from 5 Kirtan "dharna copy" PDFs (kept in `temp/`, not committed).
+Rules: **Gurbani only** (Sri Guru Granth Sahib Ji + Sri Dasam Granth), only **exact** matches
+(every Tukk of a quote is a complete DB Tukk of one Shabad); dharnas / poems / Bhai Gurdas Ji
+etc. are never added; anything unsure goes to a review list for the maintainer.
+1. `swift tool/pdf_collections/extract.swift <pdf> temp/review/<name>.txt` (text, old ASCII font)
+2. `dart run bin/pdf_collections.dart temp/review/<name>.txt temp/review/<name> <run options>`
+   (run options are in `tool/pdf_collections/<name>.json`, e.g. the topic pages from the PDF's
+   index) → `report.md`, `review.md` (tick `[x]` to add a doubtful one), `matches.json`.
+3. `dart run bin/pdf_collections_apply.dart tool/pdf_collections/<name>.json temp/review/<name>`
+   (additive; same topic name from several PDFs = one folder; `merge_into` = an existing folder),
+   then `dart run bin/check_prakarans.dart`.

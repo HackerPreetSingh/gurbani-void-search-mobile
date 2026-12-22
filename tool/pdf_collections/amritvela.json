@@ -1,6 +1,6 @@
 {
   "pdf": "1700223839064_ਅਂਮ੍ਰਿਤ_ਵੇਲੇ_ਦੀ_ਧਾਰਨਾ_ਕਾਪੀ__(1)_011116.pdf",
-  "folder": { "id": "kirtan_amrit_vela", "name": "Amrit Vela Kirtan (ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦਾ ਕੀਰਤਨ)" },
+  "folder": { "id": "kirtan_topics", "name": "Kirtan Topics (ਕੀਰਤਨ ਪ੍ਰਕਰਣ)" },
   "topics": [
     { "pdf": "ਅੰਮ੍ਰਿਤ ਬਾਣੀ", "name": "Amrit Bani (ਅੰਮ੍ਰਿਤ ਬਾਣੀ)" },
     { "pdf": "ਅੰਮ੍ਰਿਤ ਪੀਵਹੁ", "name": "Amrit Peevahu (ਅੰਮ੍ਰਿਤ ਪੀਵਹੁ)" },
@@ -52,7 +52,7 @@
     { "pdf": "ਸੁਖਦਾਤਾ", "name": "Sukhdaata (ਸੁਖਦਾਤਾ)" },
     { "pdf": "ਥਾਨ ਸੁਹਾਵਾ", "name": "Thaan Suhaava (ਥਾਨ ਸੁਹਾਵਾ)" },
     { "pdf": "ਤੁਧੁ ਜੇਵਡੁ", "name": "Tudh Jevad (ਤੁਧੁ ਜੇਵਡੁ)" },
-    { "pdf": "ਤੁਠਾ", "name": "Tuttha (ਤੁਠਾ)" },
+    { "pdf": "ਤੁਠਾ", "name": "Tootha (ਤੂਠਾ)" },
     { "pdf": "ਤੁੂਹੀ ਤੂਹੀ", "name": "Toohi Toohi (ਤੂਹੀ ਤੂਹੀ)" },
     { "pdf": "ਤੁਝ ਬਿਨ", "name": "Tujh Bin (ਤੁਝ ਬਿਨ)" },
     { "pdf": "ਉਪਮਾ", "name": "Upma (ਉਪਮਾ)" },

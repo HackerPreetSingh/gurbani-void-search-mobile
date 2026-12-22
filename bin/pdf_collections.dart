@@ -532,7 +532,7 @@ Future<void> main(List<String> args) async {
       reviewItems.add({
         'id': id,
         'options': [
-          for (final o in options.take(6)) {'shabad_id': '${o.shabadId}', 'verse_id': '${firstTukk(o).id}'}
+          for (final o in options.take(6)) {'shabad_id': '${o.shabadId}', 'verse_id': '${firstTukk(o).id}', 'source': firstTukk(o).source}
         ],
       });
     }
@@ -553,7 +553,7 @@ Future<void> main(List<String> args) async {
         final dup = !seen.add(q.cover!.shabadId);
         md.writeln('- $head: ${v(first)}${q.cover!.parts.length > 1 ? ' + ${q.cover!.parts.length - 1} more Tukks' : ''}${dup ? ' — same Shabad again in this topic (kept once)' : ''}');
         if (!dup) {
-          entries.add({'shabad_id': '${first.shabadId}', 'verse_id': '${first.id}', 'quote': q.number, 'page': q.page});
+          entries.add({'shabad_id': '${first.shabadId}', 'verse_id': '${first.id}', 'source': first.source, 'quote': q.number, 'page': q.page});
         }
       } else {
         md.writeln('- $head — ${q.reason}');
