@@ -47,7 +47,9 @@ void main(List<String> args) {
   if (topics.length != found.length) _fail('config has ${topics.length} topics, matches.json has ${found.length}');
   for (var i = 0; i < topics.length; i++) {
     String bare(Object? s) => '$s'.replaceAll(RegExp(r'\s'), '');
-    if (bare(topics[i]['pdf']) != bare(found[i]['title'])) _fail('topic ${i + 1}: config "${topics[i]['pdf']}" != PDF "${found[i]['title']}"');
+    // "pdf" (the title as read from the PDF) is optional: some PDFs only have good names in
+    // their index, then the config lists topics in index order and the count must match.
+    if (topics[i]['pdf'] != null && bare(topics[i]['pdf']) != bare(found[i]['title'])) _fail('topic ${i + 1}: config "${topics[i]['pdf']}" != PDF "${found[i]['title']}"');
   }
 
   // ticked review lines: "- [x] 5.12 ..." or "- [b] 5.12 ..."
