@@ -200,7 +200,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Makes all text in the app bolder for easier reading.',
+                              'Bold makes all text in the app heavier for easier reading.',
                               style: TextStyle(fontSize: 13, fontWeight: isBold ? boldWeight : FontWeight.normal),
                             ),
                             const SizedBox(height: 8),
@@ -210,7 +210,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                                 for (final level in TextBoldness.values)
                                   ButtonSegment(
                                     value: level,
-                                    label: Text(level.label, style: TextStyle(fontWeight: level == TextBoldness.normal ? FontWeight.normal : level.weight)),
+                                    label: Text(level.label, style: TextStyle(fontWeight: level.weight)),
                                   ),
                               ],
                               selected: {ref.watch(textBoldnessProvider).value ?? TextBoldness.normal},

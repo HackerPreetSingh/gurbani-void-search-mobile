@@ -68,7 +68,7 @@ Whether you want to search for a Shabad, read your daily Nitnem, explore Sri Gur
 • Live progress, daily averages and status (Ahead, On Track, Behind).
 
 ♿ ACCESSIBILITY & READABILITY
-• Light or Dark Mode, and Text Weight: Normal, Bold or Extra bold for easier reading.
+• Light or Dark Mode, and Text Weight: Normal or Bold for easier reading.
 
 🔒 PRIVACY FIRST & 100% OFFLINE
 • No Accounts Required: No sign-ups, no logins, no personal data collection.

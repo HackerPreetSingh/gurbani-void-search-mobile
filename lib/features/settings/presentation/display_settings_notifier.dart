@@ -43,33 +43,33 @@ final baniSettingsProvider = AsyncNotifierProvider<BaniDisplaySettingsNotifier, 
   return BaniDisplaySettingsNotifier();
 });
 
-/// Text weight chosen in About: Normal, Bold or Extra bold.
+/// Text weight chosen in About (user's choice 2026-12-23: two options only):
+/// * Normal = the former "Bold" look: text and Gurbani w700, titles w800.
+/// * Bold = the former "Extra bold" look: everything w900 (Black font file).
+/// The app's text is always drawn with the heavier styles, so [isBold] is always true
+/// (the old light look, w400/w500, is no longer offered).
 enum TextBoldness {
   normal('Normal'),
-  bold('Bold'),
-  extraBold('Extra bold');
+  bold('Bold');
 
   const TextBoldness(this.label);
   final String label;
 
-  bool get isBold => this != normal;
+  bool get isBold => true;
 
-  /// The weight used for "bold" text in this mode: w700 (Bold font file) or w900 (Black).
-  /// w800 (ExtraBold) looked almost the same as w700, so Extra bold uses the Black file.
-  FontWeight get weight => this == extraBold ? FontWeight.w900 : FontWeight.bold;
+  /// Weight for text and Gurbani Tukks: w700, or w900 in Bold.
+  FontWeight get weight => this == bold ? FontWeight.w900 : FontWeight.w700;
 
-  /// For text that is already bold in Normal mode (titles, headings): w800 or w900.
-  FontWeight get strongWeight => this == extraBold ? FontWeight.w900 : FontWeight.w800;
+  /// Weight for titles and headings: w800, or w900 in Bold.
+  FontWeight get strongWeight => this == bold ? FontWeight.w900 : FontWeight.w800;
 }
 
-/// Weight for text that is bold when the Bold / Extra bold setting is on
-/// (`isBold ? boldWeight : ...`), Gurbani Tukks included: w700, or w900 in Extra bold.
-/// Kept up to date by [TextBoldnessNotifier]. Switching Bold <-> Extra bold changes the app
-/// theme, so every widget that uses `Theme.of(context)` rebuilds and picks the new weight up.
-FontWeight boldWeight = FontWeight.bold;
+/// Weight for text and Gurbani Tukks (`isBold ? boldWeight : ...`): w700 Normal, w900 Bold.
+/// Kept up to date by [TextBoldnessNotifier]. Switching changes the app theme, so every
+/// widget that uses `Theme.of(context)` rebuilds and picks the new weight up.
+FontWeight boldWeight = FontWeight.w700;
 
-/// Weight for titles that are already bold in Normal mode
-/// (`isBold ? strongBoldWeight : FontWeight.bold`): w800, or w900 in Extra bold.
+/// Weight for titles (`isBold ? strongBoldWeight : FontWeight.bold`): w800 Normal, w900 Bold.
 FontWeight strongBoldWeight = FontWeight.w800;
 
 class TextBoldnessNotifier extends AsyncNotifier<TextBoldness> {
@@ -91,8 +91,8 @@ class TextBoldnessNotifier extends AsyncNotifier<TextBoldness> {
 
 final textBoldnessProvider = AsyncNotifierProvider<TextBoldnessNotifier, TextBoldness>(TextBoldnessNotifier.new);
 
-/// Whether text is bold (Bold or Extra bold). Watching it also rebuilds a widget when the
-/// mode changes between Bold and Extra bold (so [boldWeight] is picked up).
+/// Always true (see [TextBoldness]); kept so widgets use `isBold ? boldWeight : ...`.
+/// Watching it also rebuilds a widget when Normal / Bold changes (so [boldWeight] is picked up).
 final boldTextSettingsProvider = Provider<AsyncValue<bool>>(
   (ref) => ref.watch(textBoldnessProvider).whenData((l) => l.isBold),
 );

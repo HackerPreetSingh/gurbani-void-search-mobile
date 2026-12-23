@@ -81,7 +81,7 @@ abstract final class AppTheme {
 
   static ThemeData _build(ColorScheme cs, TextBoldness boldness) {
     final isBold = boldness.isBold;
-    final bold = boldness.weight; // w700, or w800 in Extra bold
+    final bold = boldness.weight; // w700 Normal, w900 Bold
     final isDark = cs.brightness == Brightness.dark;
     final base = (isDark ? ThemeData.dark() : ThemeData.light()).textTheme.apply(
           bodyColor: cs.onSurface,

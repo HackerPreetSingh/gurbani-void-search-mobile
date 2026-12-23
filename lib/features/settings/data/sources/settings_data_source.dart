@@ -60,11 +60,13 @@ class SettingsDataSource {
   Future<void> saveDisplaySettings(String key, DisplaySettings settings) =>
       _set(key, jsonEncode(settings.toJson()));
 
-  /// Text weight: 0 = normal, 1 = bold, 2 = extra bold. Stored in the old bold switch's key
-  /// ('true' = bold, so an existing choice is kept; 'extra' = extra bold).
-  Future<int> getBoldLevel() async => switch (await _get(boldTextKey)) { 'true' => 1, 'extra' => 2, _ => 0 };
+  /// Text weight: 0 = Normal, 1 = Bold. Stored in the old bold switch's key. Normal looks like the
+  /// former "Bold" ('true'), Bold like the former "Extra bold" ('extra'), so old choices map
+  /// naturally (former Normal / Bold -> Normal, Extra bold -> Bold) and older app versions
+  /// still show the same look.
+  Future<int> getBoldLevel() async => await _get(boldTextKey) == 'extra' ? 1 : 0;
 
-  Future<void> saveBoldLevel(int level) => _set(boldTextKey, switch (level) { 1 => 'true', 2 => 'extra', _ => 'false' });
+  Future<void> saveBoldLevel(int level) => _set(boldTextKey, level == 1 ? 'extra' : 'true');
 
   Future<ThemeMode> getThemeMode() async =>
       await _get(themeModeKey) == 'dark' ? ThemeMode.dark : ThemeMode.light;

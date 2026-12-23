@@ -15,13 +15,13 @@ Built 2026-12-23 as **1.0.1+12** (`build/app/outputs/bundle/release/app-release.
 Covered by "Fixes and improvements": Offline Voice switch fix, database transactions really atomic
 (also the reason the Collections took minutes), real Gurmukhi font files (the old ones were broken).
 Collections v7 (Kirtan Topics, 28 topics) is also online: older app versions get it too.
-Remove any line that is already in the current Play version. 478 characters.
+Remove any line that is already in the current Play version. 467 characters.
 
 ```
 <en-US>
 • Daily Path reminders for Japji Sahib, Sukhmani Sahib, Rehras Sahib and Sohila Sahib, with a Tukk of Gurbani
 • Collections: new Kirtan Topics of Gurbani Shabads; opens much faster
-• Text weight: Normal, Bold or Extra bold
+• Text weight: Normal or Bold
 • Much faster search by first letters
 • Copy a Shabad or a Tukk, or share it as a picture
 • Banis tab in groups, as a list or as boxes
