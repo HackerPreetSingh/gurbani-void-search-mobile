@@ -25,7 +25,7 @@ Welcome to **Gurbani Sagar** (`com.gurbani.search`). This document is the author
 | **Framework** | Flutter 3.29.x / Dart 3.x | Cross-platform UI engine for Android, iOS, Web, macOS, Windows, Linux. |
 | **State Management** | `flutter_riverpod` (v3.x) | Reactive state management (`NotifierProvider`, `FutureProvider`, `FamilyProvider`). |
 | **Persistence** | `sqlite3`, `drift`, `drift_flutter` | High-speed SQLite database engine and type-safe Drift ORM wrappers. |
-| **Navigation** | `go_router` (v17.x) | Declarative routing with persistent 4-tab `AppShell` (`Search`, `Banis`, `Tracker`, `About`). |
+| **Navigation** | `go_router` (v17.x) | Declarative routing with persistent 5-tab `AppShell` (`Search`, `Banis`, `Hukamnama`, `Tracker`, `About`; the user can press, hold and drag tabs to reorder, `lib/app/shell/tab_order.dart`). |
 | **Screen Power** | `wakelock_plus` (v1.7) | Prevents screen dimming/timeout during Gurbani reading and Sehaj Path. |
 | **Voice Search** | `speech_to_text` (v7.x) | Mic button in Shabad search bar; transcript → word initials → indexed search. See `docs/flows/shabad/voice_search_plan.md` §3. |
 | **Deep Links / Web**| `url_launcher` (v6.x) | External browser launching with Android 11+ Package Visibility (`<queries>`). |
@@ -186,9 +186,13 @@ Defined in `BaniMaryada` enum (`lib/features/settings/domain/models/display_sett
 
 ### **5.4 Sri Guru Granth Sahib Ji 1430 Ang Reader**
 Implemented in `SggsAngScreen` (`lib/features/search/shabad/presentation/sggs_ang_screen.dart`):
-* Integrated into the Bani list immediately following Aasa Ki Var.
-* Bottom navigation floating buttons (`< Ang X / 1430 >`).
-* Direct Ang Jump Dialog: Tapping the center Ang button opens a numeric keypad to type any Ang number (1 to 1430) and jump there instantly.
+* In the Banis tab under Popular Banis (also on the web); opens at the last Ang read.
+* Swipe left/right or the bottom arrows (`< Ang X / 1430 >`) for the next/previous Ang.
+* Direct Ang Jump Dialog: Tapping the center Ang button opens a numeric keypad to type any Ang number (only 1 to 1430 accepted) and jump there instantly.
+* Details: `docs/flows/nitnem/sggs_navigator.md`.
+
+### **5.5 Daily Hukamnama tab**
+Sri Harmandir Sahib (BaniDB), any day back to 2002, last 30 days kept offline in its own small file `hukamnama.json`; Shabads read from the offline DB. Details: `docs/flows/hukamnama/hukamnama.md`.
 
 ---
 
