@@ -98,7 +98,7 @@ void main() {
     expect((await e.runSelect('SELECT count(*) c FROM prakaran_items', [])).first['c'], count);
   });
 
-  test('v5 -> current (Kirtan Topics from PDFs, ~6000 entries): all added, user deletion kept, fast', () async {
+  test('v5 -> current (Kirtan Topics from PDFs, thousands of entries): all added, user deletion kept, fast', () async {
     final v5 = jsonDecode(File('backups/collections/predefined_prakarans_v5_online_2026-12-22.json').readAsStringSync())
         as Map<String, dynamic>;
     expect(await repo.syncPresets(v5), isTrue);
@@ -115,6 +115,25 @@ void main() {
     expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
     // ignore: avoid_print
     print('v5 -> v${v1['version']}: $count entries in ${watch.elapsedMilliseconds} ms');
+  });
+
+  test('v6 -> current: 203 Kirtan topics regrouped into fewer folders, old ones removed, fast', () async {
+    final v6 = jsonDecode(File('backups/collections/predefined_prakarans_v6_online_2026-12-23.json').readAsStringSync())
+        as Map<String, dynamic>;
+    expect(await repo.syncPresets(v6), isTrue);
+    final before = (await names('kirtan_topics')).length;
+
+    final watch = Stopwatch()..start();
+    expect(await repo.syncPresets(v1), isTrue);
+    watch.stop();
+    final kirtan = folderOf(v1, 'kirtan_topics')['folders'] as List;
+    expect(before, greaterThan(kirtan.length));
+    expect((await names('kirtan_topics')).length, kirtan.length); // the old topic folders are gone
+    final count = RegExp('"shabad_id"').allMatches(jsonEncode(v1)).length;
+    expect((await e.runSelect('SELECT count(*) c FROM prakaran_items', [])).first['c'], count);
+    expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
+    // ignore: avoid_print
+    print('v6 -> v${v1['version']}: $before -> ${kirtan.length} Kirtan topics, $count entries in ${watch.elapsedMilliseconds} ms');
   });
 
   test('an update keeps the user\'s changes and applies the publisher\'s', () async {

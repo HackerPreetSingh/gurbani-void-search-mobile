@@ -21,13 +21,19 @@ Folders can hold folders (`parent_id`) and Shabads, at any depth. Everything is 
 - Data: `assets/prakarans/predefined_prakarans.json` (built into the app) and the same file
   online (GitHub Releases + Vercel, `AppConstants.prakaransDownloadUrls`). A tree of
   `{id, name, folders, shabads: [{shabad_id, verse_id, title}]}` with a `version`.
-- Contents (version 6, 5997 entries): Prakash Purab (10 Gurus + Guru Granth Sahib Ji), Gurta Gaddi,
+- Contents (version 7, 5470 entries): Prakash Purab (10 Gurus + Guru Granth Sahib Ji), Gurta Gaddi,
   Joti Jot, Shaheedi Purab, Festivals, Bhagto Ke Dihaare (not "Jayanti"), Life Events,
-  Sangrand (Barah Maha, 12 months), Themes (19), **Kirtan Topics (ਕੀਰਤਨ ਪ੍ਰਕਰਣ)** (203 topics,
+  Sangrand (Barah Maha, 12 months), Themes (19), **Kirtan Topics (ਕੀਰਤਨ ਪ੍ਰਕਰਣ)** (28 topics,
   A-Z; see "Kirtan Topics from PDFs" below). Every `verse_id` is checked against
-  `shabads_offline.sqlite` before publishing. Version 5 (262 entries) is kept in
-  `backups/collections/`.
-  Sync of v5 -> v6 (5997 entries): ~0.8 s on the Mac (test below).
+  `shabads_offline.sqlite` before publishing. Versions 5 (262 entries) and 6 (5997 entries,
+  203 topics) are kept in `backups/collections/`.
+- Speed: `syncPresets` reads the current folders/items once, works in memory and writes
+  everything in one batch, inside one real transaction (`LocalDatabase.transaction` calls
+  `ensureOpen` on the transaction; before 2026-12-23 it didn't, so every statement was
+  written to disk on its own and the first sync of ~6000 entries took minutes on a phone).
+  Now: first sync on the emulator ~0.1 s; v5/v6 -> v7 in the tests ~30-40 ms. Indexes on
+  `prakarans.preset_id` and `prakaran_items.preset_key`. While loading, the lists show
+  `PrakaranLoading` (spinner, after 0.8 s "Setting up Collections… only the first time").
   A Shabad may appear only once per folder (items are keyed `folderId/shabadId`).
 - `prakaranPresetsReadyProvider` (once per app run, before any folder list): applies the
   built-in copy, then fetches the online copy in the background; lists refresh if it was newer.
@@ -45,7 +51,8 @@ Folders can hold folders (`parent_id`) and Shabads, at any depth. Everything is 
 
 ## Publishing an update (maintainer)
 The JSON file is the single source of truth (version 5 published 2026-12-18, version 6
-published 2026-12-22). Before a big change, keep the online copy in `backups/collections/`.
+2026-12-22, version 7 2026-12-23). Before a big change, keep the online copy in
+`backups/collections/`.
 1. **Edit** `assets/prakarans/predefined_prakarans.json` (or ask the coding assistant:
    "add <Shabad> to <folder>"). A Shabad entry only needs `"verse_id"` (verses.id of the line
    to open at); `shabad_id` and `title` are filled in. Keep folder `id`s as they are (phones
@@ -61,9 +68,11 @@ Optional: editing in the Mac app's **Collections** tab still works: quit the app
 `./tool/upload_db.sh 9` (`bin/export_prakarans.dart` writes the JSON from the Mac app's
 `user_tracker.sqlite`, then step 2 runs).
 
-## Kirtan Topics from PDFs (2026-12-22)
-The "Kirtan Topics (ਕੀਰਤਨ ਪ੍ਰਕਰਣ)" folder (203 topics, A-Z) and the extra Shabads in some Themes /
-Festivals folders come from 5 Kirtan "dharna copy" PDFs (kept in `temp/`, not committed).
+## Kirtan Topics from PDFs (2026-12-22, grouped 2026-12-23)
+The "Kirtan Topics (ਕੀਰਤਨ ਪ੍ਰਕਰਣ)" folder (28 topics, A-Z) and the extra Shabads in some Themes /
+Festivals / Life Events / Sangrand folders come from 5 Kirtan "dharna copy" PDFs (kept in `temp/`,
+not committed). The PDFs' 203 topics are grouped by meaning (same or similar topics = one folder,
+or into an existing Themes folder) in `tool/pdf_collections/topic_groups.json` (user-approved).
 Rules: **Gurbani only** (Sri Guru Granth Sahib Ji + Sri Dasam Granth), only **exact** matches
 (every Tukk of a quote is a complete DB Tukk of one Shabad); dharnas / poems / Bhai Gurdas Ji
 etc. are never added; anything unsure goes to a review list for the maintainer.
@@ -72,5 +81,8 @@ etc. are never added; anything unsure goes to a review list for the maintainer.
    (run options are in `tool/pdf_collections/<name>.json`, e.g. the topic pages from the PDF's
    index) → `report.md`, `review.md` (tick `[x]` to add a doubtful one), `matches.json`.
 3. `dart run bin/pdf_collections_apply.dart tool/pdf_collections/<name>.json temp/review/<name>`
-   (additive; same topic name from several PDFs = one folder; `merge_into` = an existing folder),
-   then `dart run bin/check_prakarans.dart`.
+   (additive; each topic goes to its group in `topic_groups.json`; `merge_into` in the PDF
+   config = an existing folder), then `dart run bin/check_prakarans.dart`.
+   To rebuild everything (e.g. after changing the groups): start from the published copy before
+   the PDFs (`git checkout 2a9fa97 -- assets/prakarans/predefined_prakarans.json`), then step 3
+   for all 5 configs.

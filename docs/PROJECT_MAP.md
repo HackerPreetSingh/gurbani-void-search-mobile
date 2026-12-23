@@ -97,7 +97,8 @@ This document maps every single feature, service, provider, screen, widget, sche
 ## 7. Feature 5: About Section, Settings & Theming
 * **About Page**: `lib/features/about/presentation/about_page.dart` (Walkthrough accordion, Bold text toggle, Night mode toggle, Web/iOS guide, Feedback mailer)
 * **Foundation Page**: `lib/features/foundation/presentation/foundation_page.dart`
-* **Display Settings Notifier**: `lib/features/settings/presentation/display_settings_notifier.dart`
+* **Display Settings Notifier**: `lib/features/settings/presentation/display_settings_notifier.dart` (also Text Weight: `TextBoldness` Normal / Bold / Extra bold, `boldWeight`)
+* **Fonts**: `assets/fonts/NotoSansGurmukhi-*.ttf` (Regular, Bold, ExtraBold, Black; OFL licence in `assets/fonts/`), family `NotoSansGurmukhi` in `lib/app/theme/app_theme.dart`
 * **Settings Data Source**: `lib/features/settings/data/sources/settings_data_source.dart` (SQLite metadata manager)
 * **Display Settings Model**: `lib/features/settings/domain/models/display_settings.dart`
 
@@ -113,5 +114,6 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **Reminders first-start question**: `lib/features/reminders/presentation/reminders_prompt_dialog.dart`
 * **Build / upload menu**: `tool/upload_db.sh` (databases, voice model, Collections: `./tool/upload_db.sh 8`)
 * **Collections check**: `bin/check_prakarans.dart`; optional Mac-app import: `bin/export_prakarans.dart`
-* **Collections from Kirtan PDFs** (Gurbani only, exact matches): `tool/pdf_collections/extract.swift` → `bin/pdf_collections.dart` (review lists in `temp/review/`) → `bin/pdf_collections_apply.dart` (configs `tool/pdf_collections/*.json`)
+* **Collections from Kirtan PDFs** (Gurbani only, exact matches): `tool/pdf_collections/extract.swift` → `bin/pdf_collections.dart` (review lists in `temp/review/`) → `bin/pdf_collections_apply.dart` (configs `tool/pdf_collections/*.json`, topic groups `tool/pdf_collections/topic_groups.json`)
+* **Collections loading message**: `lib/features/prakaran/presentation/widgets/prakaran_loading.dart`
 * **Scroll performance test (device)**: `integration_test/scroll_perf_test.dart` + `test_driver/perf_driver.dart` (run with `--keep-app-running`)

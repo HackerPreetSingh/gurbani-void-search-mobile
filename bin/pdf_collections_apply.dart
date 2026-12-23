@@ -15,6 +15,9 @@ import 'dart:io';
 
 const _jsonPath = 'assets/prakarans/predefined_prakarans.json';
 
+/// Topics with the same or a similar meaning, merged into one folder (from all PDFs).
+const _groupsPath = 'tool/pdf_collections/topic_groups.json';
+
 /// Only Gurbani goes into Collections: G = Sri Guru Granth Sahib Ji, D = Sri Dasam Granth.
 /// (The DB also has Bhai Gurdas Ji's Vaaran / Kabit, Bhai Nand Lal Ji etc.: left out.)
 const _gurbaniSources = {'G', 'D'};
@@ -56,6 +59,12 @@ void main(List<String> args) {
     if (topics[i]['pdf'] != null && bare(topics[i]['pdf']) != bare(found[i]['title'])) _fail('topic ${i + 1}: config "${topics[i]['pdf']}" != PDF "${found[i]['title']}"');
   }
 
+  // similar topics share one folder (or go into an existing one): topic name -> group
+  final groups = <String, Map<String, dynamic>>{
+    for (final g in (jsonDecode(File(_groupsPath).readAsStringSync())['groups'] as List).cast<Map<String, dynamic>>())
+      for (final m in (g['members'] as List).cast<String>()) m: g,
+  };
+
   // ticked review lines: "- [x] 5.12 ..." or "- [b] 5.12 ..."
   final approved = <String, int>{}; // "5.12" -> option index
   if (reviewFile.existsSync()) {
@@ -95,13 +104,17 @@ void main(List<String> args) {
     });
     if (entries.isEmpty) continue; // no empty folder (e.g. a topic of only dharnas)
     Map<String, dynamic> folder;
-    if (t['merge_into'] != null) {
-      folder = _find(root, t['merge_into'] as String) ?? _fail('merge_into "${t['merge_into']}" not found');
+    final group = groups[(t['name'] as String).split(' (').first];
+    final into = t['merge_into'] ?? group?['into'];
+    if (into != null) {
+      folder = _find(root, into as String) ?? _fail('merge_into "$into" not found');
     } else {
-      final id = '${parentCfg['id']}_${_slug(t['name'] as String)}';
+      if (group == null) stderr.writeln('! "${t['name']}" is in no group of $_groupsPath: own folder');
+      final id = (group?['id'] as String?) ?? '${parentCfg['id']}_${_slug(t['name'] as String)}';
+      final name = group?['name'] ?? t['name'];
       folder = _find(root, id) ??
           (() {
-            final f = <String, dynamic>{'id': id, 'name': t['name'], 'shabads': <dynamic>[]};
+            final f = <String, dynamic>{'id': id, 'name': name, 'shabads': <dynamic>[]};
             subs.add(f);
             return f;
           })();

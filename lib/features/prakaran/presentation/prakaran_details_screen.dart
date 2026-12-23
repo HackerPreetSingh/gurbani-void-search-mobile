@@ -5,6 +5,7 @@ import '../../settings/presentation/display_settings_notifier.dart';
 import '../domain/models/prakaran_models.dart';
 import '../data/prakaran_repository.dart';
 import 'widgets/prakaran_folder_tile.dart';
+import 'widgets/prakaran_loading.dart';
 
 /// A folder: its sub-folders first, then its Shabads.
 class PrakaranDetailsScreen extends ConsumerWidget {
@@ -39,7 +40,7 @@ class PrakaranDetailsScreen extends ConsumerWidget {
           final folders = foldersAsync.value;
           final items = itemsAsync.value;
           if (folders == null || items == null) {
-            return const Center(child: CircularProgressIndicator());
+            return const PrakaranLoading();
           }
           if (folders.isEmpty && items.isEmpty) {
             return const Center(
@@ -93,7 +94,7 @@ class PrakaranDetailsScreen extends ConsumerWidget {
                     leading: const Icon(Icons.music_note_outlined),
                     title: Text(
                       item.titleGurmukhi,
-                      style: TextStyle(fontSize: 18, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                      style: TextStyle(fontSize: 18, fontWeight: isBold ? boldWeight : FontWeight.normal),
                     ),
                     trailing: IconButton(
                       icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent),

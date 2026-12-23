@@ -43,28 +43,49 @@ final baniSettingsProvider = AsyncNotifierProvider<BaniDisplaySettingsNotifier, 
   return BaniDisplaySettingsNotifier();
 });
 
-class BoldTextSettingsNotifier extends AsyncNotifier<bool> {
+/// Text weight chosen in About: Normal, Bold or Extra bold.
+enum TextBoldness {
+  normal('Normal'),
+  bold('Bold'),
+  extraBold('Extra bold');
+
+  const TextBoldness(this.label);
+  final String label;
+
+  bool get isBold => this != normal;
+
+  /// The weight used for "bold" text in this mode.
+  FontWeight get weight => this == extraBold ? FontWeight.w800 : FontWeight.bold;
+}
+
+/// Weight for text that is bold when the Bold / Extra bold setting is on
+/// (`isBold ? boldWeight : ...`): w700, or w800 in Extra bold. Kept up to date by
+/// [TextBoldnessNotifier]. Switching Bold <-> Extra bold changes the app theme, so every
+/// widget that uses `Theme.of(context)` rebuilds and picks the new weight up.
+FontWeight boldWeight = FontWeight.bold;
+
+class TextBoldnessNotifier extends AsyncNotifier<TextBoldness> {
   @override
-  Future<bool> build() async {
-    return ref.watch(settingsDataSourceProvider).getBoldTextSettings();
+  Future<TextBoldness> build() async {
+    final level = TextBoldness.values[await ref.watch(settingsDataSourceProvider).getBoldLevel()];
+    boldWeight = level.weight;
+    return level;
   }
 
-  Future<void> toggleBoldText() async {
-    final current = state.value ?? false;
-    final updated = !current;
-    state = AsyncData(updated);
-    await ref.read(settingsDataSourceProvider).saveBoldTextSettings(updated);
-  }
-
-  Future<void> setBoldText(bool val) async {
-    state = AsyncData(val);
-    await ref.read(settingsDataSourceProvider).saveBoldTextSettings(val);
+  Future<void> setLevel(TextBoldness level) async {
+    boldWeight = level.weight;
+    state = AsyncData(level);
+    await ref.read(settingsDataSourceProvider).saveBoldLevel(level.index);
   }
 }
 
-final boldTextSettingsProvider = AsyncNotifierProvider<BoldTextSettingsNotifier, bool>(() {
-  return BoldTextSettingsNotifier();
-});
+final textBoldnessProvider = AsyncNotifierProvider<TextBoldnessNotifier, TextBoldness>(TextBoldnessNotifier.new);
+
+/// Whether text is bold (Bold or Extra bold). Watching it also rebuilds a widget when the
+/// mode changes between Bold and Extra bold (so [boldWeight] is picked up).
+final boldTextSettingsProvider = Provider<AsyncValue<bool>>(
+  (ref) => ref.watch(textBoldnessProvider).whenData((l) => l.isBold),
+);
 
 class ThemeModeNotifier extends AsyncNotifier<ThemeMode> {
   @override

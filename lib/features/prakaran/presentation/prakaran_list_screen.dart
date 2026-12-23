@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/prakaran_repository.dart';
 import 'widgets/prakaran_folder_tile.dart';
+import 'widgets/prakaran_loading.dart';
 
 /// Two tabs: Collections (predefined folders) and the user's own folders.
 /// Both are editable; folders can hold folders and Shabads.
@@ -66,7 +67,7 @@ class _RootFolders extends ConsumerWidget {
                     refreshPrakarans(ref);
                   },
                 ),
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const PrakaranLoading(),
           error: (e, _) => Center(child: Text('Error: $e')),
         );
   }

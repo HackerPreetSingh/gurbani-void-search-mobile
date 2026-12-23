@@ -55,7 +55,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• Create Occasion Folders: Build personal folders (e.g. 'Anand Karaj', 'Morning Routine', 'Gurpurab Keertan', 'Sukhmani Sahib Tukks') and save Shabads into them.\n"
           "• Instant Access: Tap the folder icon on the top-left of the Search home screen to view all your folders.\n"
           "• Exact Tukk Highlighting: Tapping any saved entry inside a folder automatically opens the Shabad and scrolls straight to the exact Tukk you saved.\n"
-          "• Collections: Ready-made folders for Gurpurabs, Shaheedi Purabs, festivals, Sangrand, life events (Anand Karaj, Antim Ardas…) and themes. They update by themselves when new Shabads are added.",
+          "• Collections: Ready-made folders for Gurpurabs, Shaheedi Purabs, festivals, Sangrand, life events (Anand Karaj, Antim Ardas…), themes and Kirtan Topics (ਕੀਰਤਨ ਪ੍ਰਕਰਣ). They update by themselves when new Shabads are added. The first time (and after an update) setting them up takes a few seconds.",
     },
     "nitnem": {
       "title": "4. Nitnem & Banis (Daily Routine)",
@@ -116,7 +116,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "prakaran": {
       "title": "੩. ਪ੍ਰਕਰਣ (ਕਸਟਮ ਸ਼ਬਦ ਫੋਲਡਰ)",
       "description":
-          "ਆਪਣੇ ਕਸਟਮ ਫੋਲਡਰ (ਜਿਵੇਂ: ਆਨੰਦ ਕਾਰਜ, ਸਵੇਰ ਦੀ ਰੁਟੀਨ) ਬਣਾਓ ਅਤੇ ਵੱਖ-ਵੱਖ ਮੌਕਿਆਂ ਲਈ ਸ਼ਬਦਾਂ ਨੂੰ ਸੁਵਿਧਾਜਨਕ ਢੰਗ ਨਾਲ ਸੰਭਾਲੋ। Search ਟੈਬ ਵਿੱਚ ਉੱਪਰ ਖੱਬੇ ਪਾਸੇ ਵਾਲੇ ਆਈਕਨ ਤੋਂ ਸੰਭਾਲੇ ਹੋਏ ਫੋਲਡਰ ਖੋਲ੍ਹੋ। ਕਿਸੇ ਵੀ ਸੰਭਾਲੀ ਹੋਈ ਐਂਟਰੀ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਸਿੱਧਾ ਉਸੇ ਤੁਕ 'ਤੇ ਪਹੁੰਚ ਜਾਵੋਗੇ। Collections ਵਿੱਚ ਗੁਰਪੁਰਬਾਂ, ਸ਼ਹੀਦੀ ਪੁਰਬਾਂ, ਤਿਉਹਾਰਾਂ, ਸੰਗਰਾਂਦ, ਜੀਵਨ ਸੰਸਕਾਰਾਂ (ਅਨੰਦ ਕਾਰਜ, ਅੰਤਿਮ ਅਰਦਾਸ ਆਦਿ) ਅਤੇ ਵਿਸ਼ਿਆਂ ਲਈ ਤਿਆਰ ਫੋਲਡਰ ਹਨ, ਜੋ ਨਵੇਂ ਸ਼ਬਦ ਜੁੜਨ 'ਤੇ ਆਪਣੇ ਆਪ ਅੱਪਡੇਟ ਹੋ ਜਾਂਦੇ ਹਨ।",
+          "ਆਪਣੇ ਕਸਟਮ ਫੋਲਡਰ (ਜਿਵੇਂ: ਆਨੰਦ ਕਾਰਜ, ਸਵੇਰ ਦੀ ਰੁਟੀਨ) ਬਣਾਓ ਅਤੇ ਵੱਖ-ਵੱਖ ਮੌਕਿਆਂ ਲਈ ਸ਼ਬਦਾਂ ਨੂੰ ਸੁਵਿਧਾਜਨਕ ਢੰਗ ਨਾਲ ਸੰਭਾਲੋ। Search ਟੈਬ ਵਿੱਚ ਉੱਪਰ ਖੱਬੇ ਪਾਸੇ ਵਾਲੇ ਆਈਕਨ ਤੋਂ ਸੰਭਾਲੇ ਹੋਏ ਫੋਲਡਰ ਖੋਲ੍ਹੋ। ਕਿਸੇ ਵੀ ਸੰਭਾਲੀ ਹੋਈ ਐਂਟਰੀ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਸਿੱਧਾ ਉਸੇ ਤੁਕ 'ਤੇ ਪਹੁੰਚ ਜਾਵੋਗੇ। Collections ਵਿੱਚ ਗੁਰਪੁਰਬਾਂ, ਸ਼ਹੀਦੀ ਪੁਰਬਾਂ, ਤਿਉਹਾਰਾਂ, ਸੰਗਰਾਂਦ, ਜੀਵਨ ਸੰਸਕਾਰਾਂ (ਅਨੰਦ ਕਾਰਜ, ਅੰਤਿਮ ਅਰਦਾਸ ਆਦਿ) ਵਿਸ਼ਿਆਂ ਅਤੇ ਕੀਰਤਨ ਪ੍ਰਕਰਣਾਂ ਲਈ ਤਿਆਰ ਫੋਲਡਰ ਹਨ, ਜੋ ਨਵੇਂ ਸ਼ਬਦ ਜੁੜਨ 'ਤੇ ਆਪਣੇ ਆਪ ਅੱਪਡੇਟ ਹੋ ਜਾਂਦੇ ਹਨ। ਪਹਿਲੀ ਵਾਰ (ਅਤੇ ਅੱਪਡੇਟ ਮਗਰੋਂ) ਇਹਨਾਂ ਨੂੰ ਤਿਆਰ ਕਰਨ ਵਿੱਚ ਕੁਝ ਸਕਿੰਟ ਲੱਗਦੇ ਹਨ।",
     },
     "nitnem": {
       "title": "੪. ਨਿਤਨੇਮ ਅਤੇ ਬਾਣੀਆਂ",
@@ -172,20 +172,37 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 ),
                 child: Column(
                   children: [
-                    SwitchListTile(
-                      secondary: Icon(Icons.format_bold, size: 28, color: cs.primary),
+                    ListTile(
+                      leading: Icon(Icons.format_bold, size: 28, color: cs.primary),
                       title: Text(
-                        'Bold Text Mode (A-Z Bold)',
+                        'Text Weight',
                         style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
                       ),
-                      subtitle: Text(
-                        'Make all text across the entire app bold for easier reading.',
-                        style: TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Makes all text in the app bolder for easier reading.',
+                              style: TextStyle(fontSize: 13, fontWeight: isBold ? boldWeight : FontWeight.normal),
+                            ),
+                            const SizedBox(height: 8),
+                            SegmentedButton<TextBoldness>(
+                              showSelectedIcon: false,
+                              segments: [
+                                for (final level in TextBoldness.values)
+                                  ButtonSegment(
+                                    value: level,
+                                    label: Text(level.label, style: TextStyle(fontWeight: level == TextBoldness.normal ? FontWeight.normal : level.weight)),
+                                  ),
+                              ],
+                              selected: {ref.watch(textBoldnessProvider).value ?? TextBoldness.normal},
+                              onSelectionChanged: (s) => ref.read(textBoldnessProvider.notifier).setLevel(s.first),
+                            ),
+                          ],
+                        ),
                       ),
-                      value: isBold,
-                      onChanged: (_) {
-                        ref.read(boldTextSettingsProvider.notifier).toggleBoldText();
-                      },
                     ),
                     const Divider(height: 1),
                     SwitchListTile(
@@ -200,7 +217,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       ),
                       subtitle: Text(
                         'Switch to dark colors for comfortable reading in low light / night.',
-                        style: TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                        style: TextStyle(fontSize: 13, fontWeight: isBold ? boldWeight : FontWeight.normal),
                       ),
                       value: isDark,
                       onChanged: (_) {
@@ -220,7 +237,8 @@ class _AboutPageState extends ConsumerState<AboutPage> {
               ),
               const SizedBox(height: 12),
 
-              Card(
+              // Not on the web: there the databases can't be downloaded from here.
+              if (!kIsWeb) Card(
                 color: cardColor,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -238,12 +256,13 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Offline Gurbani Database',
-                              style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.bold : FontWeight.w600),
+                              'Gurbani Databases (offline)',
+                              style: TextStyle(fontSize: 16, fontWeight: isBold ? boldWeight : FontWeight.w600),
                             ),
                             Text(
-                              'Download or update the full offline database',
-                              style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                              'Shabads (Sri Guru Granth Sahib Ji, Dasam Granth, Vaaran…) and Nitnem Banis, '
+                              'about 330 MB. Download them again to get the latest corrections.',
+                              style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? boldWeight : FontWeight.normal),
                             ),
                           ],
                         ),
@@ -256,7 +275,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         ),
-                        child: Text('Update', style: TextStyle(fontWeight: isBold ? FontWeight.w900 : FontWeight.bold)),
+                        child: Text('Download again', style: TextStyle(fontWeight: isBold ? FontWeight.w900 : FontWeight.bold)),
                       ),
                     ],
                   ),
@@ -274,13 +293,13 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                   child: ListTile(
                     leading: Icon(Icons.delete_outline, color: cs.error, size: 28),
                     title: Text(
-                      'Remove Downloaded Data',
-                      style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.bold : FontWeight.w600),
+                      'Remove Offline Data',
+                      style: TextStyle(fontSize: 16, fontWeight: isBold ? boldWeight : FontWeight.w600),
                     ),
                     subtitle: Text(
-                      'Frees space: deletes the Gurbani database and offline voice. '
-                      'Settings, history, Tracker and Prakarans are kept.',
-                      style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                      'Frees up to about 600 MB: deletes the Shabads and Nitnem databases and the offline voice. '
+                      'Settings, history, Trackers and Prakarans are kept.',
+                      style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? boldWeight : FontWeight.normal),
                     ),
                     onTap: _confirmRemoveDownloadedData,
                   ),
@@ -337,7 +356,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 _isPunjabiLanguage 
                     ? 'ਕਿਸੇ ਵੀ ਫੀਚਰ \'ਤੇ ਦਬਾਓ ਅਤੇ ਉਸ ਬਾਰੇ ਪੂਰੀ ਜਾਣਕਾਰੀ ਪੜ੍ਹੋ:'
                     : 'Tap on any feature below to expand and learn how to use it:',
-                style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant, fontWeight: isBold ? boldWeight : FontWeight.normal),
               ),
               const SizedBox(height: 16),
 
@@ -407,7 +426,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                                 style: TextStyle(
                                   fontSize: 15.5,
                                   height: 1.6,
-                                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                                   color: cs.onSurface,
                                 ),
                               ),
@@ -455,7 +474,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       const SizedBox(height: 12),
                       Text(
                         'Gurbani Sagar is fully accessible on any web browser, tablet, or Apple iPhone flawlessly!',
-                        style: TextStyle(fontSize: 14.5, height: 1.5, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                        style: TextStyle(fontSize: 14.5, height: 1.5, fontWeight: isBold ? boldWeight : FontWeight.normal),
                       ),
                       const SizedBox(height: 16),
                       InkWell(
@@ -498,7 +517,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       const SizedBox(height: 8),
                       Text(
                         '🎉 Done! Gurbani Sagar will appear as an app icon on your iPhone home screen and work offline just like a native app!',
-                        style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: cs.primary, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                        style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: cs.primary, fontWeight: isBold ? boldWeight : FontWeight.normal),
                       ),
                     ],
                   ),
@@ -538,7 +557,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       const SizedBox(height: 8),
                       Text(
                         'Have a suggestion, feedback, or found an issue? Reach out directly to help us improve Gurbani Sagar for the entire Sangat.',
-                        style: TextStyle(fontSize: 14.5, height: 1.5, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                        style: TextStyle(fontSize: 14.5, height: 1.5, fontWeight: isBold ? boldWeight : FontWeight.normal),
                       ),
                       const SizedBox(height: 16),
                       Wrap(
@@ -595,7 +614,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 style: TextStyle(
                   fontSize: 15,
                   height: 1.5,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                   color: cs.onSurface,
                 ),
               ),
@@ -615,7 +634,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                   fontSize: 14,
                   height: 1.5,
                   color: cs.onSurfaceVariant,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                 ),
               ),
               const SizedBox(height: 12),
@@ -629,7 +648,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                   style: textTheme.bodySmall?.copyWith(
                     fontSize: 14,
                     fontStyle: FontStyle.italic,
-                    fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                    fontWeight: isBold ? boldWeight : FontWeight.normal,
                   ),
                 ),
               ),
@@ -682,7 +701,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Database Update', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Text('Download Gurbani Databases', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     IconButton(
                       icon: const Icon(Icons.close),
                       onPressed: () => Navigator.pop(context),
@@ -739,7 +758,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(status, style: TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
+              Text(status, style: TextStyle(fontSize: 13, fontWeight: isBold ? boldWeight : FontWeight.normal)),
               const SizedBox(height: 6),
               // The Beta note is always bold and boxed, so it stands out.
               Container(
@@ -791,7 +810,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   Widget _buildRemindersTile(ColorScheme cs, bool isBold) {
     final on = ref.watch(dailyRemindersProvider).value ?? false;
     final exact = on ? (ref.watch(reminderExactProvider).value ?? true) : true;
-    final small = TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal);
+    final small = TextStyle(fontSize: 13, fontWeight: isBold ? boldWeight : FontWeight.normal);
     final times = [
       for (final s in DailyReminders.slots)
         '${TimeOfDay(hour: s.hour, minute: s.minute).format(context)} ${s.baniName}',
@@ -924,16 +943,17 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     if (yes == true) notifier.download(turnOnWhenDone: true);
   }
 
-  /// Deletes both downloaded databases and the offline voice model (frees ~550 MB).
+  /// Deletes both downloaded databases and the offline voice model (frees up to ~600 MB).
   Future<void> _confirmRemoveDownloadedData() async {
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remove downloaded data?'),
+        title: const Text('Remove offline data?'),
         content: const Text(
-          'This deletes the offline Gurbani database and the offline voice (about 550 MB).\n\n'
-          'Your settings, search history, Tracker and Prakarans are kept.\n\n'
-          'To use the app again, download the database again (needs internet).',
+          'This deletes the Shabads database (about 270 MB), the Nitnem database (about 60 MB) '
+          'and the offline voice (about 260 MB, if downloaded).\n\n'
+          'Your settings, search history, Trackers and Prakarans are kept.\n\n'
+          'To use the app again, download the Gurbani databases again (needs internet).',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -946,7 +966,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     await ref.read(voiceModelDownloadProvider.notifier).deleteModel();
     await ref.read(databaseDownloadProvider.notifier).removeDownloadedDatabases();
     messenger.showSnackBar(
-      const SnackBar(content: Text('Downloaded data removed. Download the database again to use the app.')),
+      const SnackBar(content: Text('Offline data removed. Download the Gurbani databases again to use the app.')),
     );
   }
 
@@ -1032,7 +1052,9 @@ class _ManualDownloadView extends ConsumerWidget {
           Icon(Icons.cloud_download, size: 48, color: cs.primary),
           const SizedBox(height: 16),
           const Text(
-            'Click below to refresh the offline Gurbani database files.',
+            'Downloads the latest Shabads database (about 270 MB) and Nitnem database (about 60 MB) '
+            'and replaces the ones on this phone. Your settings, history, Trackers and Prakarans are kept.\n\n'
+            'Use Wi-Fi if you can.',
             textAlign: TextAlign.center,
           ),
           if (downloadState.status == DownloadStatus.error)
@@ -1047,12 +1069,12 @@ class _ManualDownloadView extends ConsumerWidget {
           ElevatedButton(
             onPressed: () => downloadNotifier.downloadDatabase(),
             style: ElevatedButton.styleFrom(backgroundColor: cs.primary, foregroundColor: cs.onPrimary),
-            child: const Text('Start Download'),
+            child: const Text('Download (about 330 MB)'),
           ),
         ] else if (downloadState.status == DownloadStatus.success) ...[
           const Icon(Icons.check_circle, size: 48, color: Colors.green),
           const SizedBox(height: 16),
-          const Text('Database updated successfully!'),
+          const Text('The Shabads and Nitnem databases are up to date.', textAlign: TextAlign.center),
           const SizedBox(height: 24),
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -1083,7 +1105,7 @@ class BulletPoint extends StatelessWidget {
               text,
               style: TextStyle(
                 fontSize: 14.5,
-                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                fontWeight: isBold ? boldWeight : FontWeight.normal,
               ),
             ),
           ),

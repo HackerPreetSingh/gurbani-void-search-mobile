@@ -46,7 +46,7 @@ class GurbaniHeader extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                fontWeight: isBold ? boldWeight : FontWeight.normal,
                 color: isDark ? Colors.blueGrey.shade200 : Colors.blueGrey,
               ),
             ),
@@ -57,7 +57,7 @@ class GurbaniHeader extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                fontWeight: isBold ? boldWeight : FontWeight.normal,
                 color: isDark ? Colors.grey.shade400 : Colors.grey,
               ),
             ),

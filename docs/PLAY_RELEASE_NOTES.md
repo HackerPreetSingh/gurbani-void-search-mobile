@@ -10,22 +10,23 @@ move the block under **Released** with its version and date.
 
 ## Next release
 
-Built 2026-12-22 as **1.0.1+11** (`build/app/outputs/bundle/release/app-release.aab`), not uploaded yet
-(+8 to +10 were built earlier the same day without the latest changes: use +11).
-Offline Voice switch fix (turns on only after the download) is covered by "Fixes and improvements".
-Collections v6 (Kirtan Topics) is also online already: older app versions get it too.
-Remove any line that is already in the current Play version. 456 characters.
+Built 2026-12-23 as **1.0.1+12** (`build/app/outputs/bundle/release/app-release.aab`), not uploaded yet
+(+8 to +11 were built earlier without the latest changes: use +12).
+Covered by "Fixes and improvements": Offline Voice switch fix, database transactions really atomic
+(also the reason the Collections took minutes), real Gurmukhi font files (the old ones were broken).
+Collections v7 (Kirtan Topics, 28 topics) is also online: older app versions get it too.
+Remove any line that is already in the current Play version. 478 characters.
 
 ```
 <en-US>
-• Daily Path reminders for Japji Sahib, Sukhmani Sahib, Rehras Sahib and Sohila Sahib, with a Tukk of Gurbani (set in About)
-• Collections: new Kirtan Topics, 200+ topics of Gurbani Shabads
+• Daily Path reminders for Japji Sahib, Sukhmani Sahib, Rehras Sahib and Sohila Sahib, with a Tukk of Gurbani
+• Collections: new Kirtan Topics of Gurbani Shabads; opens much faster
+• Text weight: Normal, Bold or Extra bold
 • Much faster search by first letters
-• Copy a whole Shabad, or share it as a picture
-• Press and hold a Tukk to copy it
+• Copy a Shabad or a Tukk, or share it as a picture
 • Banis tab in groups, as a list or as boxes
 • Next / previous Bani, in your own order
-• More reliable database download
+• Clearer About page; more reliable database download
 • Fixes and improvements
 </en-US>
 ```

@@ -150,28 +150,56 @@ class PrakaranRepository {
       var stamp = DateTime.now();
       DateTime next() => stamp = stamp.add(const Duration(microseconds: 1));
 
-      Future<void> walk(List folders, String? parentRowId) async {
+      // Everything is read once and written in a few batches: the Collections have
+      // thousands of Shabads, and one query per Shabad took minutes on a phone.
+      final folderByPreset = <String, Map<String, Object?>>{};
+      final folderById = <String, Map<String, Object?>>{};
+      for (final r in await executor.runSelect('SELECT id, name, preset_id, preset_name FROM prakarans', [])) {
+        folderById[r['id'] as String] = r;
+        final p = r['preset_id'] as String?;
+        if (p != null) folderByPreset.putIfAbsent(p, () => r);
+      }
+      final linkedKeys = <String>{};
+      final ownItem = <String, int>{}; // 'folderRowId/shabadId' -> id, the user's own (not from the JSON)
+      final presetItems = <(int, String)>[]; // (id, preset_key)
+      for (final r in await executor.runSelect('SELECT id, prakaran_id, shabad_id, preset_key FROM prakaran_items', [])) {
+        final key = r['preset_key'] as String?;
+        if (key != null) {
+          linkedKeys.add(key);
+          presetItems.add((r['id'] as int, key));
+        } else {
+          ownItem.putIfAbsent('${r['prakaran_id']}/${r['shabad_id']}', () => r['id'] as int);
+        }
+      }
+
+      const insertFolderSql =
+          'INSERT INTO prakarans (id, name, created_at, parent_id, preset_id, preset_name) VALUES (?, ?, ?, ?, ?, ?)';
+      const updateFolderSql = 'UPDATE prakarans SET name = ?, preset_id = ?, preset_name = ?, parent_id = ? WHERE id = ?';
+      const insertItemSql = 'INSERT INTO prakaran_items (prakaran_id, shabad_id, verse_id, title_gurmukhi, created_at, preset_key) '
+          'VALUES (?, ?, ?, ?, ?, ?)';
+      const linkItemSql = 'UPDATE prakaran_items SET preset_key = ? WHERE id = ?';
+      const deleteItemSql = 'DELETE FROM prakaran_items WHERE id = ?';
+      const statements = [insertFolderSql, updateFolderSql, insertItemSql, linkItemSql, deleteItemSql];
+      final writes = <ArgumentsForBatchedStatement>[];
+      void write(String sql, List<Object?> args) =>
+          writes.add(ArgumentsForBatchedStatement(statements.indexOf(sql), args));
+
+      void walk(List folders, String? parentRowId) {
         for (final f in folders.cast<Map<String, dynamic>>()) {
           final presetId = f['id'] as String;
           final name = f['name'] as String;
           folderIds.add(presetId);
           String? rowId;
-          final rows = await executor.runSelect(
-              'SELECT id, name, preset_name FROM prakarans WHERE preset_id = ? OR id = ? LIMIT 1', [presetId, presetId]);
-          if (rows.isNotEmpty) {
-            final row = rows.first;
+          final row = folderByPreset[presetId] ?? folderById[presetId];
+          if (row != null) {
             rowId = row['id'] as String;
             final userRenamed = row['preset_name'] != null && row['name'] != row['preset_name'];
             // parent_id follows the JSON, so the publisher can regroup folders.
-            await executor.runCustom(
-                'UPDATE prakarans SET name = ?, preset_id = ?, preset_name = ?, parent_id = ? WHERE id = ?',
-                [userRenamed ? row['name'] : name, presetId, name, parentRowId, rowId]);
+            write(updateFolderSql, [userRenamed ? row['name'] : name, presetId, name, parentRowId, rowId]);
             seen.add('f:$presetId');
           } else if (seen.add('f:$presetId')) {
             final folder = Prakaran.create(name, parentId: parentRowId, createdAt: next());
-            await _insertFolder(executor, Prakaran(
-              id: folder.id, name: name, createdAt: folder.createdAt, parentId: parentRowId, presetId: presetId,
-            ), name);
+            write(insertFolderSql, [folder.id, name, folder.createdAt.toIso8601String(), parentRowId, presetId, name]);
             rowId = folder.id;
           }
           if (rowId == null) continue; // deleted by the user
@@ -179,32 +207,29 @@ class PrakaranRepository {
             final shabadId = s['shabad_id'].toString();
             final key = '$presetId/$shabadId';
             itemKeys.add(key);
-            final linked = await executor.runSelect('SELECT 1 FROM prakaran_items WHERE preset_key = ? LIMIT 1', [key]);
-            if (linked.isEmpty) {
-              final own = await executor.runSelect(
-                'SELECT id FROM prakaran_items WHERE prakaran_id = ? AND shabad_id = ? AND preset_key IS NULL LIMIT 1',
-                [rowId, shabadId],
-              );
-              if (own.isNotEmpty) {
-                await executor.runCustom('UPDATE prakaran_items SET preset_key = ? WHERE id = ?', [key, own.first['id']]);
+            if (linkedKeys.add(key)) {
+              final own = ownItem.remove('$rowId/$shabadId');
+              if (own != null) {
+                write(linkItemSql, [key, own]);
               } else if (!seen.contains('s:$key')) {
-                await _insertItem(executor, rowId, shabadId, s['verse_id']?.toString(), s['title'] as String, next(), key);
+                write(insertItemSql,
+                    [rowId, shabadId, s['verse_id']?.toString(), s['title'] as String, next().toIso8601String(), key]);
               }
             }
             seen.add('s:$key');
           }
-          await walk(f['folders'] as List? ?? const [], rowId);
+          walk(f['folders'] as List? ?? const [], rowId);
         }
       }
 
-      await walk(json['folders'] as List? ?? const [], null);
+
+      walk(json['folders'] as List? ?? const [], null);
 
       // Shabads the publisher removed.
-      for (final r in await executor.runSelect('SELECT id, preset_key FROM prakaran_items WHERE preset_key IS NOT NULL', [])) {
-        if (!itemKeys.contains(r['preset_key'])) {
-          await executor.runCustom('DELETE FROM prakaran_items WHERE id = ?', [r['id']]);
-        }
+      for (final (id, key) in presetItems) {
+        if (!itemKeys.contains(key)) write(deleteItemSql, [id]);
       }
+      if (writes.isNotEmpty) await executor.runBatched(BatchedStatements(statements, writes));
       // Folders the publisher removed: delete the empty ones (deepest first, so a
       // parent emptied by it goes too); keep the rest as the user's own.
       for (var changed = true; changed;) {
@@ -276,7 +301,11 @@ final prakaranRepositoryProvider = Provider<PrakaranRepository>((ref) {
 final FutureProvider<void> prakaranPresetsReadyProvider = FutureProvider<void>((ref) async {
   final repo = ref.watch(prakaranRepositoryProvider);
   try {
-    await repo.syncPresets(jsonDecode(await rootBundle.loadString(predefinedPrakaransAsset)) as Map<String, dynamic>);
+    final watch = Stopwatch()..start();
+    final json = jsonDecode(await rootBundle.loadString(predefinedPrakaransAsset)) as Map<String, dynamic>;
+    if (await repo.syncPresets(json)) {
+      debugPrint('Predefined Prakarans: built-in version ${json['version']} applied in ${watch.elapsedMilliseconds} ms');
+    }
   } catch (e) {
     // A bad/missing file must never block the user's own folders.
     debugPrint('Predefined Prakarans: built-in copy failed ($e)');

@@ -79,6 +79,9 @@ class TrackerSchema {
       await addColumns('prakarans', ['parent_id', 'preset_id', 'preset_name', 'sort_order INTEGER']);
       await addColumns('prakaran_items', ['preset_key', 'sort_order INTEGER']);
       await executor.runCustom('CREATE INDEX IF NOT EXISTS idx_prakarans_parent ON prakarans (parent_id)');
+      // Collections sync looks folders / items up by these (thousands of entries).
+      await executor.runCustom('CREATE INDEX IF NOT EXISTS idx_prakarans_preset ON prakarans (preset_id)');
+      await executor.runCustom('CREATE INDEX IF NOT EXISTS idx_prakaran_items_preset_key ON prakaran_items (preset_key)');
     } catch (_) {}
   }
 }

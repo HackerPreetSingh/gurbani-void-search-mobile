@@ -76,7 +76,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeHindi,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                   color: defaultHindiColor,
                 )),
           ],
@@ -86,7 +86,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeEnglish,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                   color: defaultTranslitColor,
                 )),
           ],
@@ -96,7 +96,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeEnglish,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                   color: Colors.amber.shade700,
                 )),
           ],
@@ -113,7 +113,7 @@ class GurbaniVerseView extends ConsumerWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: settings.fontSizePunjabiMeaning,
-                      fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isBold ? boldWeight : FontWeight.normal,
                       color: defaultPunjabiMeaningColor,
                     ),
                   ),
@@ -135,7 +135,7 @@ class GurbaniVerseView extends ConsumerWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: settings.fontSizeMeaning,
-                      fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isBold ? boldWeight : FontWeight.normal,
                       fontStyle: FontStyle.italic,
                       color: defaultEnglishMeaningColor,
                     ),
@@ -153,7 +153,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeMeaning,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                   color: Colors.deepOrange,
                 )),
           ],
@@ -163,7 +163,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeHindiMeaning,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                   color: Colors.brown.shade300,
                 )),
           ],
