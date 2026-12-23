@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../features/settings/presentation/display_settings_notifier.dart';
@@ -122,6 +123,9 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       fontFamily: 'NotoSansGurmukhi',
+      // Web: Latin text needs its own Bold / Black files (see pubspec.yaml, RobotoLatin);
+      // phones use the system font, which has all weights.
+      fontFamilyFallback: kIsWeb ? const ['RobotoLatin'] : null,
       brightness: cs.brightness,
       colorScheme: cs,
       scaffoldBackgroundColor: cs.surface,
