@@ -9,7 +9,7 @@ import 'gurbani_settings_control.dart';
 /// * Nitnem Banis ([isBani] true): saved under the Bani settings, and also shows
 ///   the Maryada choice and (Jaap Sahib only) the paragraph view switch.
 ///
-/// Spanish, Urdu and English transliteration are supported by [DisplaySettings]
+/// Spanish and Urdu transliteration are supported by [DisplaySettings]
 /// but not offered here yet; add a [GurbaniSettingsControl] to show them.
 class DisplaySettingsDialog extends ConsumerWidget {
   const DisplaySettingsDialog({
@@ -144,6 +144,15 @@ class DisplaySettingsDialog extends ConsumerWidget {
               size: s.fontSizeHindi,
               onToggle: (_) => notifier.change((s) => s.copyWith(showHindi: !s.showHindi)),
               onSizeChanged: (v) => notifier.change((s) => s.copyWith(fontSizeHindi: v)),
+            ),
+            const Divider(),
+            // --- ENGLISH TRANSLITERATION (size shared with Urdu, see [GurbaniVerseView]) ---
+            GurbaniSettingsControl(
+              label: 'English Transliteration',
+              isVisible: s.showTransliteration,
+              size: s.fontSizeEnglish,
+              onToggle: (_) => notifier.change((s) => s.copyWith(showTransliteration: !s.showTransliteration)),
+              onSizeChanged: (v) => notifier.change((s) => s.copyWith(fontSizeEnglish: v)),
             ),
             const Divider(),
             GurbaniSettingsControl(

@@ -29,7 +29,7 @@ class BanisNotifier extends AsyncNotifier<List<Bani>> {
             updatedAt: r['updated'],
           ),
       ];
-      return _sortByUserOrder(webBanis);
+      return _sortByUserOrder(_withSggs(webBanis));
     }
 
     final db = ref.watch(nitnemDatabaseProvider);
@@ -37,18 +37,20 @@ class BanisNotifier extends AsyncNotifier<List<Bani>> {
     print('${AppConstants.logTag} [${DateTime.now()}] PROVIDER_RESULT: Found ${rows.length} banis in Nitnem database');
     
     final dbBanis = rows.map((r) => Bani.fromMap(r)).toList();
-    
-    // Inject SGGS if not present
-    if (!dbBanis.any((b) => b.id == AppConstants.sggsVirtualId)) {
-      dbBanis.add(Bani(
+    return _sortByUserOrder(_withSggs(dbBanis));
+  }
+
+  /// Adds Sri Guru Granth Sahib Ji (opens the Ang reader) to [banis], phone and web.
+  static List<Bani> _withSggs(List<Bani> banis) {
+    if (!banis.any((b) => b.id == AppConstants.sggsVirtualId)) {
+      banis.add(const Bani(
         id: AppConstants.sggsVirtualId,
         namePa: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ',
         nameEn: 'Sri Guru Granth Sahib Ji',
         userOrder: -1, // Will be handled by sorting
       ));
     }
-
-    return _sortByUserOrder(dbBanis);
+    return banis;
   }
 
   /// The user's own order (dragged in the list, kept with the user's settings
@@ -100,6 +102,32 @@ class BanisNotifier extends AsyncNotifier<List<Bani>> {
     }
   }
 }
+
+/// Last Ang read in Sri Guru Granth Sahib Ji, or null if never opened.
+class SggsLastAngNotifier extends AsyncNotifier<int?> {
+  @override
+  Future<int?> build() async {
+    try {
+      final ang = await ref.watch(settingsDataSourceProvider).getSggsLastAng();
+      return ang != null && ang >= 1 && ang <= AppConstants.sggsAngCount ? ang : null;
+    } catch (_) {
+      return null; // e.g. browser storage blocked
+    }
+  }
+
+  Future<void> set(int ang) async {
+    try {
+      await future; // the stored value must not overwrite this one later
+    } catch (_) {}
+    if (state.value == ang) return;
+    state = AsyncData(ang);
+    try {
+      await ref.read(settingsDataSourceProvider).saveSggsLastAng(ang);
+    } catch (_) {}
+  }
+}
+
+final sggsLastAngProvider = AsyncNotifierProvider<SggsLastAngNotifier, int?>(SggsLastAngNotifier.new);
 
 final baniDetailsProvider = FutureProvider.family<List<BaniVerse>, int>((ref, baniId) async {
   print('${AppConstants.logTag} [${DateTime.now()}] PROVIDER_FETCH: baniDetailsProvider(id: $baniId, Web: $kIsWeb)');

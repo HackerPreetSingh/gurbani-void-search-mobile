@@ -46,7 +46,8 @@ class AppShell extends StatelessWidget {
     
     // Hide global elements when viewing a Shabad/Bani, tracker details, or in a creation flow
     final isDetailView = currentPath.startsWith('/shabad') || 
-                         currentPath.startsWith('/nitnem/') || 
+                         currentPath.startsWith('/nitnem/') ||
+                         currentPath.startsWith('/sggs/') ||
                          currentPath.startsWith('/tracker/') ||
                          currentPath.contains('/create');
 

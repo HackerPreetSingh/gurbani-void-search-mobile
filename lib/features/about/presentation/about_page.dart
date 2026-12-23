@@ -63,6 +63,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "Read the daily Banis, grouped like a Gutka Sahib, in your own order.\n\n"
           "• Groups: Nitnem (Amritvela, Evening & Night), Popular Banis, Dasam Bani, Life events, Seasons, more Banis from Sri Guru Granth Sahib, Vaaran and Bhagat Bani. Tap a group's title to open or close it.\n"
           "• List or Boxes: Use the buttons at the top of the Banis tab to show the Banis as a list or as coloured boxes.\n"
+          "• Bani Names in English: Tap 'ਪੰ | EN' at the top of the Banis tab to show the Bani names in Gurmukhi or English.\n"
           "• My Order: The third button shows one list. Hold and drag any Bani up or down to match your personal daily Maryada; this order is used everywhere.\n"
           "• Next / Previous Bani: The arrows at the bottom of a Bani (and the 'Next' button at its end) open the next or previous Bani in your order.\n"
           "• Jump to any Pauri: Tap the list icon in any Bani to jump straight to a Pauri, Chhand or section (Sukhmani Sahib: its 24 Ashtapadis, with dark blue Saloks; it reopens where you left off).\n"
@@ -72,9 +73,10 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       "title": "5. Whole Sri Guru Granth Sahib Ji (1430 Angs)",
       "description":
           "Read the entire holy scripture Ang-by-Ang directly inside the app.\n\n"
-          "• Convenient Access: Sri Guru Granth Sahib Ji is in the Banis tab, under Popular Banis.\n"
-          "• Ang Turning Arrows: Use the bottom left and right floating arrows to turn Angs smoothly from Ang 1 to Ang 1430.\n"
-          "• Direct Ang Jump: Tap the 'Ang X / 1430' button at the bottom to open a numeric keypad dialog, type any Ang number (e.g. 500), and jump there instantly.\n"
+          "• Convenient Access: Sri Guru Granth Sahib Ji is at the top of the Banis tab (and under Popular Banis).\n"
+          "• Continue Reading: It opens at the last Ang you read ('Continue at Ang X').\n"
+          "• Turning Angs: Swipe left or right, or use the arrows at the bottom, to go to the next or previous Ang (Ang 1 to Ang 1430).\n"
+          "• Direct Ang Jump: Tap 'Go to Ang' (Banis tab) or the 'Ang X / 1430' button at the bottom, type any Ang number (e.g. 500), and jump there instantly.\n"
           "• Reading Options: Fully supports Pinch-to-Zoom, Larivaar script, Vishrams, and translations.",
     },
     "tracker": {
@@ -121,12 +123,12 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "nitnem": {
       "title": "੪. ਨਿਤਨੇਮ ਅਤੇ ਬਾਣੀਆਂ",
       "description":
-          "ਬਾਣੀਆਂ ਗੁਟਕਾ ਸਾਹਿਬ ਵਾਂਗ ਸਮੂਹਾਂ ਵਿੱਚ ਹਨ: ਨਿਤਨੇਮ (ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਸ਼ਾਮ ਅਤੇ ਰਾਤ), ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ, ਦਸਮ ਬਾਣੀ, ਜੀਵਨ ਸੰਸਕਾਰ, ਰੁੱਤਾਂ, ਹੋਰ ਬਾਣੀਆਂ, ਵਾਰਾਂ ਅਤੇ ਭਗਤ ਬਾਣੀ। ਸਮੂਹ ਦੇ ਨਾਮ 'ਤੇ ਦਬਾ ਕੇ ਉਸਨੂੰ ਖੋਲ੍ਹੋ ਜਾਂ ਬੰਦ ਕਰੋ। ਉੱਪਰਲੇ ਬਟਨਾਂ ਨਾਲ ਸੂਚੀ ਜਾਂ ਰੰਗਦਾਰ ਡੱਬੇ ਚੁਣੋ। ਤੀਜੇ ਬਟਨ ਵਿੱਚ ਕਿਸੇ ਵੀ ਬਾਣੀ ਨੂੰ ਦਬਾ ਕੇ ਉੱਪਰ ਜਾਂ ਹੇਠਾਂ ਖਿਸਕਾਓ ਅਤੇ ਆਪਣੀ ਮਰਯਾਦਾ ਅਨੁਸਾਰ ਕ੍ਰਮ ਬਣਾਓ। ਬਾਣੀ ਦੇ ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰ ਤੁਹਾਡੇ ਕ੍ਰਮ ਅਨੁਸਾਰ ਅਗਲੀ ਜਾਂ ਪਿਛਲੀ ਬਾਣੀ ਖੋਲ੍ਹਦੇ ਹਨ। ਸੂਚੀ ਵਾਲੇ ਆਈਕਨ ਨਾਲ ਕਿਸੇ ਵੀ ਪਉੜੀ ਜਾਂ ਹਿੱਸੇ 'ਤੇ ਜਾਓ: ਸੁਖਮਨੀ ਸਾਹਿਬ ਦੀਆਂ ੨੪ ਅਸ਼ਟਪਦੀਆਂ ਹਨ (ਸਲੋਕ ਗੂੜ੍ਹੇ ਨੀਲੇ ਰੰਗ ਵਿੱਚ), ਅਤੇ ਇਹ ਉੱਥੋਂ ਹੀ ਖੁੱਲ੍ਹਦੀ ਹੈ ਜਿੱਥੇ ਤੁਸੀਂ ਛੱਡੀ ਸੀ। ਲੜੀਵਾਰ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਦੀ ਵੀ ਸਹੂਲਤ ਹੈ।",
+          "ਬਾਣੀਆਂ ਗੁਟਕਾ ਸਾਹਿਬ ਵਾਂਗ ਸਮੂਹਾਂ ਵਿੱਚ ਹਨ: ਨਿਤਨੇਮ (ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਸ਼ਾਮ ਅਤੇ ਰਾਤ), ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ, ਦਸਮ ਬਾਣੀ, ਜੀਵਨ ਸੰਸਕਾਰ, ਰੁੱਤਾਂ, ਹੋਰ ਬਾਣੀਆਂ, ਵਾਰਾਂ ਅਤੇ ਭਗਤ ਬਾਣੀ। ਸਮੂਹ ਦੇ ਨਾਮ 'ਤੇ ਦਬਾ ਕੇ ਉਸਨੂੰ ਖੋਲ੍ਹੋ ਜਾਂ ਬੰਦ ਕਰੋ। ਉੱਪਰਲੇ ਬਟਨਾਂ ਨਾਲ ਸੂਚੀ ਜਾਂ ਰੰਗਦਾਰ ਡੱਬੇ ਚੁਣੋ। ਉੱਪਰ 'ਪੰ | EN' ਦਬਾ ਕੇ ਬਾਣੀਆਂ ਦੇ ਨਾਮ ਗੁਰਮੁਖੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਵੇਖੋ। ਤੀਜੇ ਬਟਨ ਵਿੱਚ ਕਿਸੇ ਵੀ ਬਾਣੀ ਨੂੰ ਦਬਾ ਕੇ ਉੱਪਰ ਜਾਂ ਹੇਠਾਂ ਖਿਸਕਾਓ ਅਤੇ ਆਪਣੀ ਮਰਯਾਦਾ ਅਨੁਸਾਰ ਕ੍ਰਮ ਬਣਾਓ। ਬਾਣੀ ਦੇ ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰ ਤੁਹਾਡੇ ਕ੍ਰਮ ਅਨੁਸਾਰ ਅਗਲੀ ਜਾਂ ਪਿਛਲੀ ਬਾਣੀ ਖੋਲ੍ਹਦੇ ਹਨ। ਸੂਚੀ ਵਾਲੇ ਆਈਕਨ ਨਾਲ ਕਿਸੇ ਵੀ ਪਉੜੀ ਜਾਂ ਹਿੱਸੇ 'ਤੇ ਜਾਓ: ਸੁਖਮਨੀ ਸਾਹਿਬ ਦੀਆਂ ੨੪ ਅਸ਼ਟਪਦੀਆਂ ਹਨ (ਸਲੋਕ ਗੂੜ੍ਹੇ ਨੀਲੇ ਰੰਗ ਵਿੱਚ), ਅਤੇ ਇਹ ਉੱਥੋਂ ਹੀ ਖੁੱਲ੍ਹਦੀ ਹੈ ਜਿੱਥੇ ਤੁਸੀਂ ਛੱਡੀ ਸੀ। ਲੜੀਵਾਰ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਦੀ ਵੀ ਸਹੂਲਤ ਹੈ।",
     },
     "sggs": {
       "title": "੫. ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ (੧੪੩੦ ਅੰਗ)",
       "description":
-          "ਬਾਣੀਆਂ ਟੈਬ ਵਿੱਚ 'ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ' ਹੇਠਾਂ ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਪੜ੍ਹੋ। ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰਾਂ ਨਾਲ ਅੰਗ ਬਦਲੋ ਜਾਂ 'Ang X / 1430' 'ਤੇ ਦਬਾ ਕੇ ਮਨਚਾਹਾ ਅੰਗ ਨੰਬਰ ਲਿਖੋ ਅਤੇ ਤੁਰੰਤ ਉਸ ਅੰਗ 'ਤੇ ਪਹੁੰਚੋ।",
+          "ਬਾਣੀਆਂ ਟੈਬ ਦੇ ਸਭ ਤੋਂ ਉੱਪਰ (ਅਤੇ 'ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ' ਹੇਠਾਂ) ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਪੜ੍ਹੋ। ਇਹ ਉਸੇ ਅੰਗ 'ਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਿੱਥੇ ਤੁਸੀਂ ਛੱਡਿਆ ਸੀ ('Continue at Ang X')। ਸੱਜੇ-ਖੱਬੇ ਸਵਾਈਪ ਕਰਕੇ ਜਾਂ ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰਾਂ ਨਾਲ ਅੰਗ ਬਦਲੋ। 'Go to Ang' ਜਾਂ 'Ang X / 1430' 'ਤੇ ਦਬਾ ਕੇ ਮਨਚਾਹਾ ਅੰਗ ਨੰਬਰ (੧-੧੪੩੦) ਲਿਖੋ ਅਤੇ ਤੁਰੰਤ ਉਸ ਅੰਗ 'ਤੇ ਪਹੁੰਚੋ।",
     },
     "tracker": {
       "title": "੬. ਨਿਤਨੇਮ ਟਰੈਕਰ (ਆਤਮਿਕ ਤਰੱਕੀ)",

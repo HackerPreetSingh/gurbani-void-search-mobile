@@ -92,6 +92,9 @@ abstract final class AppConstants {
   /// Virtual ID used for Sri Guru Granth Sahib Ji in the Bani tab.
   static const int sggsVirtualId = 9999999;
 
+  /// Angs of Sri Guru Granth Sahib Ji.
+  static const int sggsAngCount = 1430;
+
   // --- LITURGICAL CONSTANTS ---
 
   /// The default order of Banis by ID. 

@@ -17,6 +17,8 @@ class SettingsDataSource {
   static const voiceEngineKey = 'voice_engine';
   static const baniOrderKey = 'bani_order';
   static const banisViewKey = 'banis_view';
+  static const sggsLastAngKey = 'sggs_last_ang';
+  static const banisNamesEnglishKey = 'banis_names_english';
   static const dailyRemindersKey = 'daily_reminders_enabled';
   static const remindersScheduledOnKey = 'daily_reminders_scheduled_on';
 
@@ -94,6 +96,16 @@ class SettingsDataSource {
   Future<String?> getBanisView() => _get(banisViewKey);
 
   Future<void> saveBanisView(String value) => _set(banisViewKey, value);
+
+  /// Last Ang read in Sri Guru Granth Sahib Ji (1-1430), or null if never opened.
+  Future<int?> getSggsLastAng() async => int.tryParse(await _get(sggsLastAngKey) ?? '');
+
+  Future<void> saveSggsLastAng(int ang) => _set(sggsLastAngKey, ang.toString());
+
+  /// Banis home page: Bani names in English (true) or Gurmukhi (false, default).
+  Future<bool> getBanisNamesEnglish() async => await _get(banisNamesEnglishKey) == 'true';
+
+  Future<void> saveBanisNamesEnglish(bool english) => _set(banisNamesEnglishKey, english.toString());
 
   /// Daily Path reminders (About page): true/false once decided, null before
   /// (they are on by default; the app asks for permission at first start).

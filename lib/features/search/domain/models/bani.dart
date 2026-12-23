@@ -7,7 +7,7 @@ class Bani {
   final int userOrder;
   final String? updatedAt;
 
-  Bani({
+  const Bani({
     required this.id,
     required this.namePa,
     required this.nameEn,

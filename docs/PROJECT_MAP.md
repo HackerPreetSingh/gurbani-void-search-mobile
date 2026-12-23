@@ -58,7 +58,9 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **Bani "Jump to" list**: `lib/features/search/bani/domain/bani_outline.dart` (sections + Pauris from the Nitnem DB; Asa di Vaar Chant 1–24) and `lib/features/search/bani/presentation/widgets/bani_jump_sheet.dart`
 * **Bani Settings Dialog**: `lib/features/search/bani/presentation/widgets/bani_settings_dialog.dart` (Multi-Maryada selector)
 * **Jaap Sahib Paragraph View**: `lib/features/search/bani/presentation/widgets/bani_paragraph_view.dart`
-* **Whole SGGS 1430 Ang Reader**: `lib/features/search/shabad/presentation/sggs_ang_screen.dart`
+* **Whole SGGS 1430 Ang Reader**: `lib/features/search/shabad/presentation/sggs_ang_screen.dart` (swipe / arrows between Angs, `GoToAngDialog` 1-1430; last Ang in `sggsLastAngProvider`, key `sggs_last_ang`; web reads BaniDB `/angs/{ang}/G`)
+* **SGGS card (top of Banis tab)**: `lib/features/search/presentation/widgets/sggs_card.dart` ("Continue at Ang X", "Go to Ang")
+* **English Bani names (Banis home only, "ਪੰ | EN")**: `lib/features/search/domain/bani_names_en.dart` (key `banis_names_english`)
 
 ### **Shared Display Components**
 * **Verse View Widget**: `lib/features/search/shared/presentation/widgets/gurbani_verse_view.dart`
