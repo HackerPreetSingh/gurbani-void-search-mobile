@@ -172,7 +172,7 @@ class _ShabadScreenState extends ConsumerState<ShabadScreen> {
                         ],
                       ),
                       SliverToBoxAdapter(
-                        child: GurbaniHeader(firstVerse: verses.first),
+                        child: GurbaniHeader(firstVerse: verses.first, settings: settings),
                       ),
                       SliverPadding(
                         padding: EdgeInsets.zero,

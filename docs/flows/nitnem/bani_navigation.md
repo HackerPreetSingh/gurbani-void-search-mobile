@@ -32,7 +32,16 @@ columns of the verses on screen (after the Maryada filter):
 - Reopens at the last Ashtapadi read (settings key `sukhmani_ashtapadi_index`, saved on jump
   and on leaving; same index meaning as before, so old saved values still work).
 
+## 4. Banis home page: Bani names in Gurmukhi or English
+- "ਪੰ | EN" in the app bar of the Banis tab (this page only; Bani screens keep their Gurmukhi titles).
+  Saved as `banis_names_english` (`BanisNamesEnglishNotifier` in `nitnem_screen.dart`).
+- English names: `lib/features/search/domain/bani_names_en.dart` (usual names written by hand for every
+  Bani of the Nitnem DB, e.g. Japji Sahib, Rehras Sahib; any new Bani from a later DB gets its `name_en`
+  tidied, e.g. "dhukh bha(n)janee" -> "Dhukh Bhanjanee").
+- The group headers stay Gurmukhi with the English group name under them.
+
 ## Tests
-`test/features/bani/bani_outline_test.dart` (outline rules + real DB: 24 Ashtapadis, Japji
+`test/features/search/domain/bani_names_en_test.dart` (every Bani of the real Nitnem DB has an English name)
+and `test/features/bani/bani_outline_test.dart` (outline rules + real DB: 24 Ashtapadis, Japji
 Pauris) and `bani_jump_widget_test.dart` (real Sukhmani Sahib: Jump to Ashtapadi 20). The real-DB
 tests are skipped when `assets/database/nitnem_offline.sqlite` is missing.

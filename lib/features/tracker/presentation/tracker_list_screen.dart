@@ -108,7 +108,7 @@ class _TrackerCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isBold = ref.watch(boldTextSettingsProvider).value ?? false;
+    final isBold = watchAppTextBold(ref);
 
     return Card(
       elevation: 2,
@@ -128,7 +128,7 @@ class _TrackerCard extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       goal.title,
-                      style: TextStyle(fontSize: 18, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+                      style: TextStyle(fontSize: 18, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
                     ),
                   ),
                   _buildTypeBadge(goal.templateType),
@@ -173,7 +173,7 @@ class _TrackerCard extends ConsumerWidget {
                               if (status.expectedPerDay != null)
                                 Text(
                                   'Expected: ${status.expectedPerDay} / day',
-                                  style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w500),
+                                  style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.primary, fontWeight: appWeight(FontWeight.w500)),
                                 ),
                               Text(
                                 'Avg: ${status.averagePerDay.toStringAsFixed(1)} / day',
@@ -236,7 +236,7 @@ class _TrackerCard extends ConsumerWidget {
         children: [
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 4),
-          Text(label, style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.bold)),
+          Text(label, style: TextStyle(fontSize: 12, color: color, fontWeight: appWeight(FontWeight.bold))),
         ],
       ),
     );
@@ -265,7 +265,7 @@ class _TrackerCard extends ConsumerWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 13),
+          style: TextStyle(color: color, fontWeight: appWeight(FontWeight.bold), fontSize: 13),
         ),
         const SizedBox(width: 4),
         Text(

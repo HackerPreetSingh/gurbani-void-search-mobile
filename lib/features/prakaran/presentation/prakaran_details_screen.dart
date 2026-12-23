@@ -16,7 +16,8 @@ class PrakaranDetailsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final foldersAsync = ref.watch(subFoldersProvider(prakaran.id));
     final itemsAsync = ref.watch(prakaranItemsProvider(prakaran.id));
-    final isBold = ref.watch(boldTextSettingsProvider).value ?? false;
+    // Saved Tukks are Gurbani: Normal / Bold from the Shabad display settings.
+    final gurbaniWeight = ref.watch(shabadSettingsProvider).value?.gurbaniWeight ?? FontWeight.w700;
     // The name may have been changed (renamed from inside a sub-screen).
     final name =
         ref.watch(prakaransProvider).value?.where((p) => p.id == prakaran.id).firstOrNull?.name ?? prakaran.name;
@@ -94,7 +95,7 @@ class PrakaranDetailsScreen extends ConsumerWidget {
                     leading: const Icon(Icons.music_note_outlined),
                     title: Text(
                       item.titleGurmukhi,
-                      style: TextStyle(fontSize: 18, fontWeight: isBold ? boldWeight : FontWeight.normal),
+                      style: TextStyle(fontSize: 18, fontWeight: gurbaniWeight),
                     ),
                     trailing: IconButton(
                       icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent),

@@ -186,9 +186,17 @@ This guarantees that searching **`ਮਰਤੲਦ`** or **`ਮਰਤਏਦ`** ma
 
 ### **4.4 Full 1430 Ang Sri Guru Granth Sahib Ji Reader (`sggs_ang_screen.dart`)**
 
-* Integrated into the Bani list immediately following Aasa Ki Var.
-* Bottom navigation floating buttons (`< Ang X / 1430 >`).
-* **Direct Ang Jump Dialog**: Tapping the center `Ang X / 1430` button opens a numeric keypad to type any Ang number (1 to 1430) and jump there instantly.
+* In the Banis tab under Popular Banis (also on the web); opens at the last Ang read.
+* **Swipe** left/right or the bottom arrows (`< Ang X / 1430 >`) for the next/previous Ang.
+* **Direct Ang Jump Dialog**: Tapping the center `Ang X / 1430` button opens a numeric keypad to type any Ang number (only 1 to 1430 accepted) and jump there instantly.
+* Details: `docs/flows/nitnem/sggs_navigator.md`.
+
+### **4.5 Daily Hukamnama Tab (`hukamnama_screen.dart`)**
+
+* Today's Hukamnama of Sri Harmandir Sahib (BaniDB), previous/next day, any day back to 2002.
+* Last 30 days kept offline in a small file of its own (date + Shabad IDs); the Shabads come from the offline Shabads DB.
+* Main tabs can be moved: press, hold and drag a tab in the bottom bar.
+* Details: `docs/flows/hukamnama/hukamnama.md`.
 
 ---
 

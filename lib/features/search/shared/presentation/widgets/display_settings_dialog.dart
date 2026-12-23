@@ -9,7 +9,7 @@ import 'gurbani_settings_control.dart';
 /// * Nitnem Banis ([isBani] true): saved under the Bani settings, and also shows
 ///   the Maryada choice and (Jaap Sahib only) the paragraph view switch.
 ///
-/// Spanish, Urdu and English transliteration are supported by [DisplaySettings]
+/// Spanish and Urdu transliteration are supported by [DisplaySettings]
 /// but not offered here yet; add a [GurbaniSettingsControl] to show them.
 class DisplaySettingsDialog extends ConsumerWidget {
   const DisplaySettingsDialog({
@@ -55,6 +55,25 @@ class DisplaySettingsDialog extends ConsumerWidget {
               onChanged: (val) => ref
                   .read(themeModeSettingsProvider.notifier)
                   .setThemeMode(val ? ThemeMode.dark : ThemeMode.light),
+            ),
+            const Divider(),
+            // --- GURBANI TEXT WEIGHT (reading screens only; the app's text: About > Text Weight) ---
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('Gurbani Text', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                ),
+                SegmentedButton<bool>(
+                  showSelectedIcon: false,
+                  style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('Normal', style: TextStyle(fontWeight: FontWeight.w700))),
+                    ButtonSegment(value: true, label: Text('Bold', style: TextStyle(fontWeight: FontWeight.w900))),
+                  ],
+                  selected: {s.gurbaniBold},
+                  onSelectionChanged: (v) => notifier.change((s) => s.copyWith(gurbaniBold: v.first)),
+                ),
+              ],
             ),
             const Divider(),
             if (isBani) ...[
@@ -144,6 +163,15 @@ class DisplaySettingsDialog extends ConsumerWidget {
               size: s.fontSizeHindi,
               onToggle: (_) => notifier.change((s) => s.copyWith(showHindi: !s.showHindi)),
               onSizeChanged: (v) => notifier.change((s) => s.copyWith(fontSizeHindi: v)),
+            ),
+            const Divider(),
+            // --- ENGLISH TRANSLITERATION (size shared with Urdu, see [GurbaniVerseView]) ---
+            GurbaniSettingsControl(
+              label: 'English Transliteration',
+              isVisible: s.showTransliteration,
+              size: s.fontSizeEnglish,
+              onToggle: (_) => notifier.change((s) => s.copyWith(showTransliteration: !s.showTransliteration)),
+              onSizeChanged: (v) => notifier.change((s) => s.copyWith(fontSizeEnglish: v)),
             ),
             const Divider(),
             GurbaniSettingsControl(

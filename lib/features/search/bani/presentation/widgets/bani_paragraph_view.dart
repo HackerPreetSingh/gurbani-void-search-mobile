@@ -25,7 +25,7 @@ class BaniParagraphView extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final baseStyle = TextStyle(
       fontSize: settings.fontSizeGurmukhi,
-      fontWeight: FontWeight.w500,
+      fontWeight: settings.gurbaniWeight, // Gurbani Normal / Bold (display settings)
       height: 1.5,
       color: isDark ? Colors.white : Colors.black,
     );

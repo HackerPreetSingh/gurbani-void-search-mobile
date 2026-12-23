@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../settings/presentation/display_settings_notifier.dart';
+
 import '../domain/daily_reminders.dart';
 
 /// First start: asks whether the user wants the Daily Path reminders.
@@ -24,7 +26,7 @@ Future<bool?> showRemindersPromptDialog(BuildContext context) {
             children: [
               const Text('A gentle reminder with a Tukk of Gurbani:'),
               const SizedBox(height: 8),
-              for (final t in times) Text('•  $t', style: const TextStyle(fontWeight: FontWeight.w600)),
+              for (final t in times) Text('•  $t', style: TextStyle(fontWeight: appWeight(FontWeight.w600))),
               const SizedBox(height: 8),
               const Text('Tap a reminder to open its Bani.'),
               const SizedBox(height: 12),

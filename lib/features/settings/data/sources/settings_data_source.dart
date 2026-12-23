@@ -17,6 +17,9 @@ class SettingsDataSource {
   static const voiceEngineKey = 'voice_engine';
   static const baniOrderKey = 'bani_order';
   static const banisViewKey = 'banis_view';
+  static const sggsLastAngKey = 'sggs_last_ang';
+  static const banisNamesEnglishKey = 'banis_names_english';
+  static const tabOrderKey = 'tab_order';
   static const dailyRemindersKey = 'daily_reminders_enabled';
   static const remindersScheduledOnKey = 'daily_reminders_scheduled_on';
 
@@ -57,11 +60,13 @@ class SettingsDataSource {
   Future<void> saveDisplaySettings(String key, DisplaySettings settings) =>
       _set(key, jsonEncode(settings.toJson()));
 
-  /// Text weight: 0 = normal, 1 = bold, 2 = extra bold. Stored in the old bold switch's key
-  /// ('true' = bold, so an existing choice is kept; 'extra' = extra bold).
-  Future<int> getBoldLevel() async => switch (await _get(boldTextKey)) { 'true' => 1, 'extra' => 2, _ => 0 };
+  /// Text weight: 0 = Normal, 1 = Bold. Stored in the old bold switch's key. Normal looks like the
+  /// former "Bold" ('true'), Bold like the former "Extra bold" ('extra'), so old choices map
+  /// naturally (former Normal / Bold -> Normal, Extra bold -> Bold) and older app versions
+  /// still show the same look.
+  Future<int> getBoldLevel() async => await _get(boldTextKey) == 'extra' ? 1 : 0;
 
-  Future<void> saveBoldLevel(int level) => _set(boldTextKey, switch (level) { 1 => 'true', 2 => 'extra', _ => 'false' });
+  Future<void> saveBoldLevel(int level) => _set(boldTextKey, level == 1 ? 'extra' : 'true');
 
   Future<ThemeMode> getThemeMode() async =>
       await _get(themeModeKey) == 'dark' ? ThemeMode.dark : ThemeMode.light;
@@ -94,6 +99,29 @@ class SettingsDataSource {
   Future<String?> getBanisView() => _get(banisViewKey);
 
   Future<void> saveBanisView(String value) => _set(banisViewKey, value);
+
+  /// Last Ang read in Sri Guru Granth Sahib Ji (1-1430), or null if never opened.
+  Future<int?> getSggsLastAng() async => int.tryParse(await _get(sggsLastAngKey) ?? '');
+
+  Future<void> saveSggsLastAng(int ang) => _set(sggsLastAngKey, ang.toString());
+
+  /// Banis home page: Bani names in English (true) or Gurmukhi (false, default).
+  Future<bool> getBanisNamesEnglish() async => await _get(banisNamesEnglishKey) == 'true';
+
+  Future<void> saveBanisNamesEnglish(bool english) => _set(banisNamesEnglishKey, english.toString());
+
+  /// Order of the main tabs (their paths, e.g. ['/', '/nitnem', ...]), or null if never changed.
+  Future<List<String>?> getTabOrder() async {
+    final value = await _get(tabOrderKey);
+    if (value == null) return null;
+    try {
+      return [for (final p in jsonDecode(value) as List) p as String];
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveTabOrder(List<String> paths) => _set(tabOrderKey, jsonEncode(paths));
 
   /// Daily Path reminders (About page): true/false once decided, null before
   /// (they are on by default; the app asks for permission at first start).

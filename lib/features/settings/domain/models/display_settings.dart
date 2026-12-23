@@ -1,3 +1,5 @@
+import 'dart:ui' show FontWeight;
+
 enum BaniMaryada {
   sgpc,     // SGPC / Darbar Sahib Maryada (DEFAULT)
   taksal,   // Damdami Taksal Maryada
@@ -37,6 +39,16 @@ class DisplaySettings {
   final double fontSizeHindiMeaning;
   final BaniMaryada maryada;
 
+  /// Gurbani text weight on reading screens (Tukks, meanings, transliteration, Ang/Raag line):
+  /// false = Normal (w700), true = Bold (w900). Separate from the app's Text Weight in About.
+  final bool gurbaniBold;
+
+  /// Weight of the Gurbani reading text: w700 Normal, w900 Bold.
+  FontWeight get gurbaniWeight => gurbaniBold ? FontWeight.w900 : FontWeight.w700;
+
+  /// Weight of headings on reading screens: w800 Normal, w900 Bold.
+  FontWeight get gurbaniStrongWeight => gurbaniBold ? FontWeight.w900 : FontWeight.w800;
+
   bool get showPunjabiTeekaSs => showPunjabiMeaning && punjabiTeekaSource == PunjabiTeekaSource.ss;
   bool get showPunjabiTeekaFt => showPunjabiMeaning && punjabiTeekaSource == PunjabiTeekaSource.ft;
   bool get showPunjabiTeekaMs => showPunjabiMeaning && punjabiTeekaSource == PunjabiTeekaSource.ms;
@@ -64,6 +76,7 @@ class DisplaySettings {
     required this.fontSizePunjabiMeaning,
     required this.fontSizeHindiMeaning,
     this.maryada = BaniMaryada.sgpc,
+    this.gurbaniBold = false,
   });
 
   factory DisplaySettings.defaults() {
@@ -111,6 +124,7 @@ class DisplaySettings {
       'fontSizePunjabiMeaning': fontSizePunjabiMeaning,
       'fontSizeHindiMeaning': fontSizeHindiMeaning,
       'maryada': maryada.name,
+      'gurbaniBold': gurbaniBold,
     };
   }
 
@@ -154,6 +168,7 @@ class DisplaySettings {
       fontSizePunjabiMeaning: (json['fontSizePunjabiMeaning'] as num?)?.toDouble() ?? d.fontSizePunjabiMeaning,
       fontSizeHindiMeaning: (json['fontSizeHindiMeaning'] as num?)?.toDouble() ?? d.fontSizeHindiMeaning,
       maryada: maryadaVal,
+      gurbaniBold: json['gurbaniBold'] == true,
     );
   }
 
@@ -177,6 +192,7 @@ class DisplaySettings {
     double? fontSizePunjabiMeaning,
     double? fontSizeHindiMeaning,
     BaniMaryada? maryada,
+    bool? gurbaniBold,
   }) {
     return DisplaySettings(
       showEnglishMeaning: showEnglishMeaning ?? this.showEnglishMeaning,
@@ -198,6 +214,7 @@ class DisplaySettings {
       fontSizePunjabiMeaning: fontSizePunjabiMeaning ?? this.fontSizePunjabiMeaning,
       fontSizeHindiMeaning: fontSizeHindiMeaning ?? this.fontSizeHindiMeaning,
       maryada: maryada ?? this.maryada,
+      gurbaniBold: gurbaniBold ?? this.gurbaniBold,
     );
   }
 }

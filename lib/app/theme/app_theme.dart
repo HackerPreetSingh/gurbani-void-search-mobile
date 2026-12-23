@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../features/settings/presentation/display_settings_notifier.dart';
@@ -79,14 +80,23 @@ abstract final class AppTheme {
     return _build(cs, boldness);
   }
 
+  static const _gurmukhiFont = 'NotoSansGurmukhi';
+  static const _webFallback = ['RobotoLatin'];
+
   static ThemeData _build(ColorScheme cs, TextBoldness boldness) {
     final isBold = boldness.isBold;
-    final bold = boldness.weight; // w700, or w800 in Extra bold
+    final bold = boldness.weight; // w700 Normal, w900 Bold
     final isDark = cs.brightness == Brightness.dark;
-    final base = (isDark ? ThemeData.dark() : ThemeData.light()).textTheme.apply(
+    var base = (isDark ? ThemeData.dark() : ThemeData.light()).textTheme.apply(
           bodyColor: cs.onSurface,
           displayColor: cs.onSurface,
         );
+    // Web: the base styles carry the browser platform's own font (e.g. ".AppleSystemUIFont" on a
+    // Mac), which wins over ThemeData.fontFamily; Gurmukhi then came from a downloaded Regular-only
+    // font and Normal / Bold looked the same. So the fonts are named on every style there.
+    // (Phones: the system fonts have all weights; unchanged.)
+    if (kIsWeb) base = base.apply(fontFamily: _gurmukhiFont, fontFamilyFallback: _webFallback);
+    TextStyle web(TextStyle s) => kIsWeb ? s.copyWith(fontFamily: _gurmukhiFont, fontFamilyFallback: _webFallback) : s;
     TextStyle? b(TextStyle? s, {double? size, FontWeight? weight}) =>
         s?.copyWith(fontSize: size, fontWeight: weight ?? bold, color: cs.onSurface);
 
@@ -116,12 +126,17 @@ abstract final class AppTheme {
             labelLarge: base.labelLarge?.copyWith(fontSize: 15),
           );
 
-    final selectedLabel = TextStyle(fontSize: 14, fontWeight: isBold ? bold : FontWeight.w600, color: cs.onSurface);
-    final unselectedLabel = TextStyle(fontSize: 14, fontWeight: isBold ? bold : FontWeight.w500, color: cs.onSurfaceVariant);
+    // Tab labels replace the text style (not merged with the text theme), so they name the fonts too.
+    final selectedLabel = web(TextStyle(fontSize: 14, fontWeight: isBold ? bold : FontWeight.w600, color: cs.onSurface));
+    final unselectedLabel =
+        web(TextStyle(fontSize: 14, fontWeight: isBold ? bold : FontWeight.w500, color: cs.onSurfaceVariant));
 
     return ThemeData(
       useMaterial3: true,
-      fontFamily: 'NotoSansGurmukhi',
+      fontFamily: _gurmukhiFont,
+      // Web: Latin text needs its own Bold / Black files (see pubspec.yaml, RobotoLatin);
+      // phones use the system font, which has all weights.
+      fontFamilyFallback: kIsWeb ? _webFallback : null,
       brightness: cs.brightness,
       colorScheme: cs,
       scaffoldBackgroundColor: cs.surface,
@@ -172,7 +187,7 @@ abstract final class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: isDark ? cs.surfaceContainerHighest : AppPalette.surmai,
-        contentTextStyle: TextStyle(color: isDark ? cs.onSurface : Colors.white, fontSize: 15),
+        contentTextStyle: web(TextStyle(color: isDark ? cs.onSurface : Colors.white, fontSize: 15)),
         behavior: SnackBarBehavior.floating,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: cs.primary),
@@ -191,8 +206,9 @@ abstract final class AppTheme {
         iconTheme: WidgetStateProperty.resolveWith(
           (s) => IconThemeData(color: s.contains(WidgetState.selected) ? cs.onSecondaryContainer : cs.onSurfaceVariant),
         ),
+        // 5 tabs: a bit smaller so "Hukamnama" fits on narrow phones.
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? selectedLabel : unselectedLabel,
+          (s) => (s.contains(WidgetState.selected) ? selectedLabel : unselectedLabel).copyWith(fontSize: 12.5),
         ),
       ),
     );

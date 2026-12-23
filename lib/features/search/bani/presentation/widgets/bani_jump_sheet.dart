@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../settings/presentation/display_settings_notifier.dart';
 import '../../domain/bani_outline.dart';
 
 /// "Jump to" list of a Bani: its sections (ਅਸਟਪਦੀ ੧, ਪਉੜੀ ੫, Raag headings…) and their
@@ -75,7 +77,7 @@ class _JumpListState extends State<_JumpList> {
           key: current ? _currentKey : null,
           selected: current,
           selectedTileColor: theme.colorScheme.secondaryContainer.withValues(alpha: 0.5),
-          title: Text(section.title!, style: const TextStyle(fontWeight: FontWeight.w600)),
+          title: Text(section.title!, style: TextStyle(fontWeight: appWeight(FontWeight.w600))),
           subtitle: !open && section.stanzas.isNotEmpty
               ? Text(section.stanzas.first.firstLine, maxLines: 1, overflow: TextOverflow.ellipsis)
               : null,

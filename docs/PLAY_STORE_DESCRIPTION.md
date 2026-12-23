@@ -35,12 +35,11 @@ Whether you want to search for a Shabad, read your daily Nitnem, explore Sri Gur
 • Gurmukhi First-Letter Search: Type word initials in Gurmukhi (e.g. 'ਸਸਗ' to find 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ').
 • English Phonetic Search: Search using Roman characters (e.g. 'kejjb' to find 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ').
 • Middle-of-Line Search: Search using continuous initials starting from anywhere in a Tukk (e.g. 'sgepjc' for 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ').
-• In-App Custom Keyboard: Switch seamlessly between Punjabi (Gurmukhi) and English phonetic keyboard layouts.
-• Search History: Access and reload recent searches with a single tap.
+• In-App Keyboard: Punjabi (Gurmukhi) and English layouts; recent searches in one tap.
 
 📖 RESPECTFUL READING & CUSTOMIZATION
-• Display Controls: Toggle Punjabi meanings, English meanings, Transliterations, Hindi text, Vishrams (colored pauses), and Larivaar (continuous script).
-• Guided Recitation: Main Vishram pauses highlighted in Green and secondary pauses in Blue.
+• Display Controls: Toggle Punjabi meanings, English meanings, English and Hindi transliteration, Hindi text, Vishrams (colored pauses), and Larivaar (continuous script).
+• Guided Recitation: Main Vishram pauses in Orange, secondary pauses in Green.
 • Pinch-to-Zoom: Enlarge or shrink font size using a two-finger pinch gesture anywhere on the screen.
 • Navigation Arrows: Easily jump to the previous or next Shabad in scripture sequence.
 
@@ -50,27 +49,31 @@ Whether you want to search for a Shabad, read your daily Nitnem, explore Sri Gur
 
 ੴ NITNEM & BANIS (DAILY ROUTINE)
 • Custom Routine Ordering: Hold and drag any Bani up or down to match your personal Maryada routine.
+• Bani Names in Gurmukhi or English: One tap switches the Bani names on the Banis page.
 • Jump to any Pauri: Every Bani has a "Jump to" list of its sections and Pauris (Sukhmani Sahib: 24 Ashtapadis with dark blue Saloks; Asa di Vaar: Chant 1–24).
 • Full Banis Included: Japji Sahib, Jaap Sahib, Tav Prasad Savaiye, Chaupai Sahib, Anand Sahib, Rehras Sahib, Kirtan Sohila, Sukhmani Sahib, Aasa Ki Var, and more.
 
 📜 SRI GURU GRANTH SAHIB JI (1430 ANGS)
-• Complete Scripture Reader: Access full 1430 Angs directly inside the Banis tab.
-• Ang-by-Ang Navigation: Turn Angs smoothly using bottom arrows or tap 'Ang X / 1430' to type an Ang number and jump instantly.
+• Complete Scripture Reader: Access full 1430 Angs directly inside the Banis tab; it opens at the last Ang you read.
+• Ang-by-Ang Navigation: Swipe or use the bottom arrows to turn Angs, or tap 'Ang X / 1430' to type an Ang number and jump instantly.
+
+🌅 DAILY HUKAMNAMA
+• Today's Hukamnama from Sri Harmandir Sahib, Sri Amritsar, in its own tab.
+• Read the Hukamnama of any day back to 2002; the last 30 days are saved for reading without internet.
+• Your Own Tab Order: Press and hold any tab at the bottom and drag it to another place.
 
 📊 NITNEM TRACKER (SPIRITUAL PROGRESS)
-• Goal Templates: Setup progress trackers for Mool Mantar Jaap, Waheguru Simran, Bani counts, or Sehaj Path.
-• Flexible Units: Log progress in Raw Units, Maalas (1 Maala = 108 units), or Angs.
-• Flexible Duration: Set fixed target dates or choose 'No End Date' for continuous daily tracking.
-• Past Date Logging: Easily back-log progress for past dates if you missed a day.
-• Live Analytics: View live progress bars, daily averages, expected targets, and color-coded status badges (Ahead, On Track, Behind).
+• Goals for Mool Mantar Jaap, Waheguru Simran, Bani counts or Sehaj Path, in units, Maalas (108) or Angs.
+• Fixed target date or 'No End Date'; log today or past days.
+• Live progress, daily averages and status (Ahead, On Track, Behind).
 
 ♿ ACCESSIBILITY & READABILITY
-• 24/7 Light Theme Lock: High-contrast light interface immune to device dark mode shifts.
-• A-Z Bold Text Mode: Dedicated toggle in About page to make all text across the app bold for easier reading.
+• Light or Dark Mode, and Text Weight: Normal or Bold for easier reading.
 
 🔒 PRIVACY FIRST & 100% OFFLINE
 • No Accounts Required: No sign-ups, no logins, no personal data collection.
-• Zero Ads & Zero Tracking: No analytics SDKs, no ad networks, no data sharing. Your spiritual progress remains strictly on your device.
+• Works Offline: Search, Banis and all 1430 Angs work without internet after the one-time database download; only new Hukamnamas need a connection.
+• Zero Ads & Zero Tracking: No ads, no analytics, no data sharing. Your progress stays on your device.
 
 May this small tool be a companion on your spiritual journey.
 ```
@@ -86,7 +89,9 @@ May this small tool be a companion on your spiritual journey.
 • ਤੇਜ਼ ਸ਼ਬਦ ਖੋਜ: ਪੰਜਾਬੀ ਦੇ ਪਹਿਲੇ ਅੱਖਰਾਂ (ਸਸਗ), ਅੰਗਰੇਜ਼ੀ ਫੋਨੇਟਿਕ (kejjb) ਜਾਂ ਤੁਕ ਦੇ ਵਿਚਕਾਰਲੇ ਅੱਖਰਾਂ (sgepjc) ਨਾਲ ਖੋਜ ਕਰੋ।
 • ਕਸਟਮ ਕੀਬੋਰਡ: ਪੰਜਾਬੀ ਅਤੇ ਅੰਗਰੇਜ਼ੀ ਲੇਆਉਟ ਵਿਚਕਾਰ ਤੁਰੰਤ ਬਦਲੋ।
 • ਨਿਤਨੇਮ ਅਤੇ ਬਾਣੀਆਂ: ਆਪਣੀ ਮਰਯਾਦਾ ਅਨੁਸਾਰ ਬਾਣੀਆਂ ਦਾ ਕ੍ਰਮ ਬਦਲੋ। ਸੁਖਮਨੀ ਸਾਹਿਬ ੨੪ ਅਸ਼ਟਪਦੀਆਂ ਵਿੱਚ ਉਪਲਬਧ ਹੈ।
-• ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ (੧੪੩੦ ਅੰਗ): ਅੰਗ-ਬਾਈ-ਅੰਗ ਪੜ੍ਹੋ ਜਾਂ ਸਿੱਧਾ ਮਨਚਾਹੇ ਅੰਗ 'ਤੇ ਜਾਓ।
+• ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ (੧੪੩੦ ਅੰਗ): ਅੰਗ-ਬਾਈ-ਅੰਗ ਪੜ੍ਹੋ (ਸਵਾਈਪ ਜਾਂ ਤੀਰ), ਉਸੇ ਅੰਗ ਤੋਂ ਅੱਗੇ ਪੜ੍ਹੋ ਜਿੱਥੇ ਛੱਡਿਆ ਸੀ, ਜਾਂ ਸਿੱਧਾ ਮਨਚਾਹੇ ਅੰਗ 'ਤੇ ਜਾਓ।
+• ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ: ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਦਾ ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਤੇ ੨੦੦੨ ਤੋਂ ਕਿਸੇ ਵੀ ਦਿਨ ਦਾ ਹੁਕਮਨਾਮਾ; ਪਿਛਲੇ ੩੦ ਦਿਨ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ।
+• ਆਪਣੀ ਮਰਜ਼ੀ ਦੇ ਟੈਬ: ਹੇਠਾਂ ਕਿਸੇ ਵੀ ਟੈਬ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਖਿੱਚ ਕੇ ਹੋਰ ਥਾਂ 'ਤੇ ਲੈ ਜਾਓ।
 • ਪ੍ਰਕਰਣ (ਸ਼ਬਦ ਫੋਲਡਰ): ਵੱਖ-ਵੱਖ ਮੌਕਿਆਂ ਲਈ ਸ਼ਬਦ ਅਤੇ ਤੁਕਾਂ ਸੰਭਾਲੋ।
 • ਨਿਤਨੇਮ ਟਰੈਕਰ: ਮੂਲ ਮੰਤਰ, ਸਿਮਰਨ (ਮਾਲਾ) ਅਤੇ ਸਹਿਜ ਪਾਠ ਦੇ ਟੀਚੇ ਬਣਾਓ ਅਤੇ ਲਾਈਵ ਪ੍ਰਗਤੀ ਵੇਖੋ।
 • ਪੂਰਨ ਆਫਲਾਈਨ ਅਤੇ ਪ੍ਰਾਈਵੇਟ: ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ, ਕੋਈ ਡਾਟਾ ਇੱਕਠਾ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ।

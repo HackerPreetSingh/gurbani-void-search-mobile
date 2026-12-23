@@ -6,8 +6,6 @@ import '../../domain/verse_text.dart';
 import '../../../../settings/domain/models/display_settings.dart';
 import '../../../domain/providers/search_providers.dart';
 
-import '../../../../settings/presentation/display_settings_notifier.dart';
-
 class GurbaniVerseView extends ConsumerWidget {
   final GurbaniSearchResult verse;
   final DisplaySettings settings;
@@ -44,7 +42,8 @@ class GurbaniVerseView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isBold = ref.watch(boldTextSettingsProvider).value ?? false;
+    // Gurbani Normal / Bold from this screen's display settings (not the app's Text Weight).
+    final weight = settings.gurbaniWeight;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final bool hasHindi = _isValidText(verse.transliterationHi);
@@ -68,7 +67,7 @@ class GurbaniVerseView extends ConsumerWidget {
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onLongPressStart: (d) => showCopyMenu(context, d.globalPosition, verse.gurmukhi),
-            child: _buildGurmukhiText(context, ref, verse.gurmukhi, verse.visraams, settings, isBold),
+            child: _buildGurmukhiText(context, ref, verse.gurmukhi, verse.visraams, settings),
           ),
           if (settings.showHindi && hasHindi) ...[
             const SizedBox(height: 4),
@@ -76,7 +75,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeHindi,
-                  fontWeight: isBold ? boldWeight : FontWeight.normal,
+                  fontWeight: weight,
                   color: defaultHindiColor,
                 )),
           ],
@@ -86,7 +85,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeEnglish,
-                  fontWeight: isBold ? boldWeight : FontWeight.normal,
+                  fontWeight: weight,
                   color: defaultTranslitColor,
                 )),
           ],
@@ -96,7 +95,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeEnglish,
-                  fontWeight: isBold ? boldWeight : FontWeight.normal,
+                  fontWeight: weight,
                   color: Colors.amber.shade700,
                 )),
           ],
@@ -113,7 +112,7 @@ class GurbaniVerseView extends ConsumerWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: settings.fontSizePunjabiMeaning,
-                      fontWeight: isBold ? boldWeight : FontWeight.normal,
+                      fontWeight: weight,
                       color: defaultPunjabiMeaningColor,
                     ),
                   ),
@@ -135,7 +134,7 @@ class GurbaniVerseView extends ConsumerWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: settings.fontSizeMeaning,
-                      fontWeight: isBold ? boldWeight : FontWeight.normal,
+                      fontWeight: weight,
                       fontStyle: FontStyle.italic,
                       color: defaultEnglishMeaningColor,
                     ),
@@ -153,7 +152,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeMeaning,
-                  fontWeight: isBold ? boldWeight : FontWeight.normal,
+                  fontWeight: weight,
                   color: Colors.deepOrange,
                 )),
           ],
@@ -163,7 +162,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeHindiMeaning,
-                  fontWeight: isBold ? boldWeight : FontWeight.normal,
+                  fontWeight: weight,
                   color: Colors.brown.shade300,
                 )),
           ],
@@ -172,11 +171,11 @@ class GurbaniVerseView extends ConsumerWidget {
     );
   }
 
-  Widget _buildGurmukhiText(BuildContext context, WidgetRef ref, String gurmukhi, String? visraamsJson, DisplaySettings settings, bool isBold) {
+  Widget _buildGurmukhiText(BuildContext context, WidgetRef ref, String gurmukhi, String? visraamsJson, DisplaySettings settings) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final baseStyle = TextStyle(
       fontSize: settings.fontSizeGurmukhi,
-      fontWeight: isBold ? FontWeight.w900 : FontWeight.w500,
+      fontWeight: settings.gurbaniWeight, // Normal w700, Bold w900
       height: 1.4,
       color: gurmukhiColor ?? (isDark ? Colors.white : Colors.black),
     );

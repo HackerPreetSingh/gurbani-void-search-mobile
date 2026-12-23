@@ -40,7 +40,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       "title": "2. Reading Shabads & Display Controls",
       "description":
           "Enjoy a peaceful, respectful, and customizable reading experience when viewing any Shabad.\n\n"
-          "• Display Settings Menu: Tap the gear icon (⚙️) in the top-right bar while reading a Shabad to toggle Punjabi meanings, English meanings, English Transliteration, Hindi text, Vishrams (colored pauses), and Larivaar (continuous text).\n"
+          "• Display Settings Menu: Tap the gear icon (⚙️) in the top-right bar while reading a Shabad to choose Gurbani Text Normal or Bold, and to toggle Punjabi meanings, English meanings, English Transliteration, Hindi text, Vishrams (colored pauses), and Larivaar (continuous text).\n"
           "• Vishram Pauses: When enabled, main pauses are highlighted in Orange and secondary pauses in Green to guide proper Gurbani recitation.\n"
           "• Pinch-to-Zoom: Pinch anywhere on the reading screen with two fingers to instantly enlarge or reduce font size.\n"
           "• Shabad Navigation: Tap the left or right floating arrows at the bottom of the screen to jump directly to the previous or next Shabad in the original scripture.\n"
@@ -63,6 +63,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "Read the daily Banis, grouped like a Gutka Sahib, in your own order.\n\n"
           "• Groups: Nitnem (Amritvela, Evening & Night), Popular Banis, Dasam Bani, Life events, Seasons, more Banis from Sri Guru Granth Sahib, Vaaran and Bhagat Bani. Tap a group's title to open or close it.\n"
           "• List or Boxes: Use the buttons at the top of the Banis tab to show the Banis as a list or as coloured boxes.\n"
+          "• Bani Names in English: Tap 'ਪੰ | EN' at the top of the Banis tab to show the Bani names in Gurmukhi or English.\n"
           "• My Order: The third button shows one list. Hold and drag any Bani up or down to match your personal daily Maryada; this order is used everywhere.\n"
           "• Next / Previous Bani: The arrows at the bottom of a Bani (and the 'Next' button at its end) open the next or previous Bani in your order.\n"
           "• Jump to any Pauri: Tap the list icon in any Bani to jump straight to a Pauri, Chhand or section (Sukhmani Sahib: its 24 Ashtapadis, with dark blue Saloks; it reopens where you left off).\n"
@@ -73,8 +74,9 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       "description":
           "Read the entire holy scripture Ang-by-Ang directly inside the app.\n\n"
           "• Convenient Access: Sri Guru Granth Sahib Ji is in the Banis tab, under Popular Banis.\n"
-          "• Ang Turning Arrows: Use the bottom left and right floating arrows to turn Angs smoothly from Ang 1 to Ang 1430.\n"
-          "• Direct Ang Jump: Tap the 'Ang X / 1430' button at the bottom to open a numeric keypad dialog, type any Ang number (e.g. 500), and jump there instantly.\n"
+          "• Continue Reading: It opens at the last Ang you read.\n"
+          "• Turning Angs: Swipe left or right, or use the arrows at the bottom, to go to the next or previous Ang (Ang 1 to Ang 1430).\n"
+          "• Direct Ang Jump: Tap the 'Ang X / 1430' button at the bottom, type any Ang number (e.g. 500), and jump there instantly.\n"
           "• Reading Options: Fully supports Pinch-to-Zoom, Larivaar script, Vishrams, and translations.",
     },
     "tracker": {
@@ -100,6 +102,15 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• The first time you open the app, it asks whether you want them.\n"
           "• Turn them on or off with 'Daily Path Reminders' at the top of this page.",
     },
+    "hukamnama": {
+      "title": "8. Daily Hukamnama & Your Own Tab Order",
+      "description":
+          "Read the daily Hukamnama of Sri Harmandir Sahib, Sri Amritsar, in the Hukamnama tab.\n\n"
+          "• Any Day: Use the arrows for the previous or next day, or tap the date to choose any day back to 2002.\n"
+          "• Without Internet: The last 30 days are kept on your phone (only the date and the Shabads), so they open offline too.\n"
+          "• Same Settings: Meanings, transliteration, Vishrams and text size follow your Display Settings (gear icon). Pull down to refresh.\n"
+          "• Your Own Tab Order: Press and hold any tab at the bottom (Search, Banis, Hukamnama, Tracker, About) and drag it to another place.",
+    },
   };
 
   static const Map<String, Map<String, String>> _walkthroughPunjabi = {
@@ -111,7 +122,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "reading": {
       "title": "੨. ਸ਼ਬਦ ਪੜ੍ਹਨਾ ਅਤੇ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ",
       "description":
-          "ਸ਼ਬਦ ਪੜ੍ਹਦੇ ਸਮੇਂ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਗੀਅਰ (⚙️) ਆਈਕਨ ਦਬਾ ਕੇ ਪੰਜਾਬੀ/ਅੰਗਰੇਜ਼ੀ ਅਰਥ, ਉਚਾਰਨ (Transliteration), ਹਿੰਦੀ ਲਿਖਤ, ਵਿਸ਼ਰਾਮ (ਰੰਗਦਾਰ ਠਹਿਰਾਵ - ਮੁੱਖ ਠਹਿਰਾਵ ਨਾਰੰਗੀ/Orange ਅਤੇ ਸਹਾਇਕ ਠਹਿਰਾਵ ਹਰੇ/Green ਰੰਗ ਵਿੱਚ), ਅਤੇ ਲੜੀਵਾਰ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ। ਦੋ ਉਂਗਲਾਂ ਨਾਲ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਕਰਕੇ ਲਿਖਤ ਦਾ ਆਕਾਰ ਵਧਾਓ ਜਾਂ ਘਟਾਓ। ਹੇਠਾਂ ਖੱਬੇ/ਸੱਜੇ ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਸ਼ਬਦ 'ਤੇ ਜਾਓ। ਫੋਲਡਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ ਜਾਂ ਕੋਈ ਖਾਸ ਤੁਕ ਸੰਭਾਲੋ। ਉੱਪਰ ਸ਼ੇਅਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ (ਸਿਰਫ਼ ਗੁਰਬਾਣੀ ਦੀਆਂ ਤੁਕਾਂ) ਕਾਪੀ ਕਰੋ ਜਾਂ ਸਕਰੀਨ ਦੀ ਤਸਵੀਰ ਸਾਂਝੀ ਕਰੋ। ਕਿਸੇ ਇੱਕ ਤੁਕ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ 'Copy Tukk' ਦਬਾ ਕੇ ਉਹ ਤੁਕ ਕਾਪੀ ਕਰੋ।",
+          "ਸ਼ਬਦ ਪੜ੍ਹਦੇ ਸਮੇਂ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਗੀਅਰ (⚙️) ਆਈਕਨ ਦਬਾ ਕੇ ਗੁਰਬਾਣੀ ਦਾ ਅੱਖਰ (Normal / Bold) ਚੁਣੋ, ਅਤੇ ਪੰਜਾਬੀ/ਅੰਗਰੇਜ਼ੀ ਅਰਥ, ਉਚਾਰਨ (Transliteration), ਹਿੰਦੀ ਲਿਖਤ, ਵਿਸ਼ਰਾਮ (ਰੰਗਦਾਰ ਠਹਿਰਾਵ - ਮੁੱਖ ਠਹਿਰਾਵ ਨਾਰੰਗੀ/Orange ਅਤੇ ਸਹਾਇਕ ਠਹਿਰਾਵ ਹਰੇ/Green ਰੰਗ ਵਿੱਚ), ਅਤੇ ਲੜੀਵਾਰ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ। ਦੋ ਉਂਗਲਾਂ ਨਾਲ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਕਰਕੇ ਲਿਖਤ ਦਾ ਆਕਾਰ ਵਧਾਓ ਜਾਂ ਘਟਾਓ। ਹੇਠਾਂ ਖੱਬੇ/ਸੱਜੇ ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਸ਼ਬਦ 'ਤੇ ਜਾਓ। ਫੋਲਡਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ ਜਾਂ ਕੋਈ ਖਾਸ ਤੁਕ ਸੰਭਾਲੋ। ਉੱਪਰ ਸ਼ੇਅਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ (ਸਿਰਫ਼ ਗੁਰਬਾਣੀ ਦੀਆਂ ਤੁਕਾਂ) ਕਾਪੀ ਕਰੋ ਜਾਂ ਸਕਰੀਨ ਦੀ ਤਸਵੀਰ ਸਾਂਝੀ ਕਰੋ। ਕਿਸੇ ਇੱਕ ਤੁਕ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ 'Copy Tukk' ਦਬਾ ਕੇ ਉਹ ਤੁਕ ਕਾਪੀ ਕਰੋ।",
     },
     "prakaran": {
       "title": "੩. ਪ੍ਰਕਰਣ (ਕਸਟਮ ਸ਼ਬਦ ਫੋਲਡਰ)",
@@ -121,12 +132,12 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "nitnem": {
       "title": "੪. ਨਿਤਨੇਮ ਅਤੇ ਬਾਣੀਆਂ",
       "description":
-          "ਬਾਣੀਆਂ ਗੁਟਕਾ ਸਾਹਿਬ ਵਾਂਗ ਸਮੂਹਾਂ ਵਿੱਚ ਹਨ: ਨਿਤਨੇਮ (ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਸ਼ਾਮ ਅਤੇ ਰਾਤ), ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ, ਦਸਮ ਬਾਣੀ, ਜੀਵਨ ਸੰਸਕਾਰ, ਰੁੱਤਾਂ, ਹੋਰ ਬਾਣੀਆਂ, ਵਾਰਾਂ ਅਤੇ ਭਗਤ ਬਾਣੀ। ਸਮੂਹ ਦੇ ਨਾਮ 'ਤੇ ਦਬਾ ਕੇ ਉਸਨੂੰ ਖੋਲ੍ਹੋ ਜਾਂ ਬੰਦ ਕਰੋ। ਉੱਪਰਲੇ ਬਟਨਾਂ ਨਾਲ ਸੂਚੀ ਜਾਂ ਰੰਗਦਾਰ ਡੱਬੇ ਚੁਣੋ। ਤੀਜੇ ਬਟਨ ਵਿੱਚ ਕਿਸੇ ਵੀ ਬਾਣੀ ਨੂੰ ਦਬਾ ਕੇ ਉੱਪਰ ਜਾਂ ਹੇਠਾਂ ਖਿਸਕਾਓ ਅਤੇ ਆਪਣੀ ਮਰਯਾਦਾ ਅਨੁਸਾਰ ਕ੍ਰਮ ਬਣਾਓ। ਬਾਣੀ ਦੇ ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰ ਤੁਹਾਡੇ ਕ੍ਰਮ ਅਨੁਸਾਰ ਅਗਲੀ ਜਾਂ ਪਿਛਲੀ ਬਾਣੀ ਖੋਲ੍ਹਦੇ ਹਨ। ਸੂਚੀ ਵਾਲੇ ਆਈਕਨ ਨਾਲ ਕਿਸੇ ਵੀ ਪਉੜੀ ਜਾਂ ਹਿੱਸੇ 'ਤੇ ਜਾਓ: ਸੁਖਮਨੀ ਸਾਹਿਬ ਦੀਆਂ ੨੪ ਅਸ਼ਟਪਦੀਆਂ ਹਨ (ਸਲੋਕ ਗੂੜ੍ਹੇ ਨੀਲੇ ਰੰਗ ਵਿੱਚ), ਅਤੇ ਇਹ ਉੱਥੋਂ ਹੀ ਖੁੱਲ੍ਹਦੀ ਹੈ ਜਿੱਥੇ ਤੁਸੀਂ ਛੱਡੀ ਸੀ। ਲੜੀਵਾਰ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਦੀ ਵੀ ਸਹੂਲਤ ਹੈ।",
+          "ਬਾਣੀਆਂ ਗੁਟਕਾ ਸਾਹਿਬ ਵਾਂਗ ਸਮੂਹਾਂ ਵਿੱਚ ਹਨ: ਨਿਤਨੇਮ (ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਸ਼ਾਮ ਅਤੇ ਰਾਤ), ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ, ਦਸਮ ਬਾਣੀ, ਜੀਵਨ ਸੰਸਕਾਰ, ਰੁੱਤਾਂ, ਹੋਰ ਬਾਣੀਆਂ, ਵਾਰਾਂ ਅਤੇ ਭਗਤ ਬਾਣੀ। ਸਮੂਹ ਦੇ ਨਾਮ 'ਤੇ ਦਬਾ ਕੇ ਉਸਨੂੰ ਖੋਲ੍ਹੋ ਜਾਂ ਬੰਦ ਕਰੋ। ਉੱਪਰਲੇ ਬਟਨਾਂ ਨਾਲ ਸੂਚੀ ਜਾਂ ਰੰਗਦਾਰ ਡੱਬੇ ਚੁਣੋ। ਉੱਪਰ 'ਪੰ | EN' ਦਬਾ ਕੇ ਬਾਣੀਆਂ ਦੇ ਨਾਮ ਗੁਰਮੁਖੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਵੇਖੋ। ਤੀਜੇ ਬਟਨ ਵਿੱਚ ਕਿਸੇ ਵੀ ਬਾਣੀ ਨੂੰ ਦਬਾ ਕੇ ਉੱਪਰ ਜਾਂ ਹੇਠਾਂ ਖਿਸਕਾਓ ਅਤੇ ਆਪਣੀ ਮਰਯਾਦਾ ਅਨੁਸਾਰ ਕ੍ਰਮ ਬਣਾਓ। ਬਾਣੀ ਦੇ ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰ ਤੁਹਾਡੇ ਕ੍ਰਮ ਅਨੁਸਾਰ ਅਗਲੀ ਜਾਂ ਪਿਛਲੀ ਬਾਣੀ ਖੋਲ੍ਹਦੇ ਹਨ। ਸੂਚੀ ਵਾਲੇ ਆਈਕਨ ਨਾਲ ਕਿਸੇ ਵੀ ਪਉੜੀ ਜਾਂ ਹਿੱਸੇ 'ਤੇ ਜਾਓ: ਸੁਖਮਨੀ ਸਾਹਿਬ ਦੀਆਂ ੨੪ ਅਸ਼ਟਪਦੀਆਂ ਹਨ (ਸਲੋਕ ਗੂੜ੍ਹੇ ਨੀਲੇ ਰੰਗ ਵਿੱਚ), ਅਤੇ ਇਹ ਉੱਥੋਂ ਹੀ ਖੁੱਲ੍ਹਦੀ ਹੈ ਜਿੱਥੇ ਤੁਸੀਂ ਛੱਡੀ ਸੀ। ਲੜੀਵਾਰ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਦੀ ਵੀ ਸਹੂਲਤ ਹੈ।",
     },
     "sggs": {
       "title": "੫. ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ (੧੪੩੦ ਅੰਗ)",
       "description":
-          "ਬਾਣੀਆਂ ਟੈਬ ਵਿੱਚ 'ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ' ਹੇਠਾਂ ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਪੜ੍ਹੋ। ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰਾਂ ਨਾਲ ਅੰਗ ਬਦਲੋ ਜਾਂ 'Ang X / 1430' 'ਤੇ ਦਬਾ ਕੇ ਮਨਚਾਹਾ ਅੰਗ ਨੰਬਰ ਲਿਖੋ ਅਤੇ ਤੁਰੰਤ ਉਸ ਅੰਗ 'ਤੇ ਪਹੁੰਚੋ।",
+          "ਬਾਣੀਆਂ ਟੈਬ ਵਿੱਚ 'ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ' ਹੇਠਾਂ ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਪੜ੍ਹੋ। ਇਹ ਉਸੇ ਅੰਗ 'ਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਿੱਥੇ ਤੁਸੀਂ ਛੱਡਿਆ ਸੀ। ਸੱਜੇ-ਖੱਬੇ ਸਵਾਈਪ ਕਰਕੇ ਜਾਂ ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰਾਂ ਨਾਲ ਅੰਗ ਬਦਲੋ। 'Ang X / 1430' 'ਤੇ ਦਬਾ ਕੇ ਮਨਚਾਹਾ ਅੰਗ ਨੰਬਰ (੧-੧੪੩੦) ਲਿਖੋ ਅਤੇ ਤੁਰੰਤ ਉਸ ਅੰਗ 'ਤੇ ਪਹੁੰਚੋ।",
     },
     "tracker": {
       "title": "੬. ਨਿਤਨੇਮ ਟਰੈਕਰ (ਆਤਮਿਕ ਤਰੱਕੀ)",
@@ -138,12 +149,17 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       "description":
           "ਦਿਨ ਵਿੱਚ ਚਾਰ ਵਾਰ, ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਨਵੀਂ ਤੁਕ ਨਾਲ ਪਾਠ ਦੀ ਯਾਦ: ਸਵੇਰੇ ੪ ਵਜੇ ਅੰਮ੍ਰਿਤ ਵੇਲਾ (ਜਪੁਜੀ ਸਾਹਿਬ), ਬਾਅਦ ਦੁਪਹਿਰ ੪ ਵਜੇ ਸੁਖਮਨੀ ਸਾਹਿਬ, ਸ਼ਾਮ ੭ ਵਜੇ ਰਹਰਾਸਿ ਸਾਹਿਬ ਅਤੇ ਰਾਤ ੧੦ ਵਜੇ ਸੋਹਿਲਾ ਸਾਹਿਬ। ਯਾਦ ਵਾਲੇ ਸੁਨੇਹੇ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਉਹ ਬਾਣੀ ਸਿੱਧੀ ਖੁੱਲ੍ਹ ਜਾਂਦੀ ਹੈ। ਐਪ ਪਹਿਲੀ ਵਾਰ ਖੋਲ੍ਹਣ 'ਤੇ ਪੁੱਛਦੀ ਹੈ ਕਿ ਕੀ ਤੁਸੀਂ ਇਹ ਯਾਦ ਚਾਹੁੰਦੇ ਹੋ। ਇਸ ਪੰਨੇ ਦੇ ਉੱਪਰ 'Daily Path Reminders' ਨਾਲ ਇਹਨਾਂ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ।",
     },
+    "hukamnama": {
+      "title": "੮. ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਅਤੇ ਟੈਬਾਂ ਦਾ ਆਪਣਾ ਕ੍ਰਮ",
+      "description":
+          "Hukamnama ਟੈਬ ਵਿੱਚ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ ਦਾ ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ। ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਦਿਨ ਦਾ ਹੁਕਮਨਾਮਾ ਵੇਖੋ, ਜਾਂ ਮਿਤੀ 'ਤੇ ਦਬਾ ਕੇ ੨੦੦੨ ਤੋਂ ਹੁਣ ਤੱਕ ਕੋਈ ਵੀ ਦਿਨ ਚੁਣੋ। ਪਿਛਲੇ ੩੦ ਦਿਨ ਫ਼ੋਨ ਵਿੱਚ ਸੰਭਾਲੇ ਰਹਿੰਦੇ ਹਨ (ਸਿਰਫ਼ ਮਿਤੀ ਅਤੇ ਸ਼ਬਦ), ਇਸ ਲਈ ਇਹ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਅਰਥ, ਉਚਾਰਨ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਤੁਹਾਡੀਆਂ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ ਅਨੁਸਾਰ ਹਨ। ਹੇਠਾਂ ਦਿੱਤੇ ਕਿਸੇ ਵੀ ਟੈਬ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਖਿੱਚ ਕੇ ਹੋਰ ਥਾਂ 'ਤੇ ਲੈ ਜਾਓ; ਇਸ ਤਰ੍ਹਾਂ ਟੈਬਾਂ ਦਾ ਆਪਣਾ ਕ੍ਰਮ ਬਣਾਓ।",
+    },
   };
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final isBold = ref.watch(boldTextSettingsProvider).value ?? false;
+    final isBold = watchAppTextBold(ref);
     final themeMode = ref.watch(themeModeSettingsProvider).value ?? ThemeMode.light;
     final isDark = themeMode == ThemeMode.dark;
     final cs = Theme.of(context).colorScheme;
@@ -176,7 +192,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       leading: Icon(Icons.format_bold, size: 28, color: cs.primary),
                       title: Text(
                         'Text Weight',
-                        style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+                        style: TextStyle(fontSize: 16, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
                       ),
                       subtitle: Padding(
                         padding: const EdgeInsets.only(top: 4),
@@ -184,7 +200,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Makes all text in the app bolder for easier reading.',
+                              'For the app\'s own text (tabs, lists, Tracker, this page). Gurbani has its own Normal / Bold in the reading settings (gear icon).',
                               style: TextStyle(fontSize: 13, fontWeight: isBold ? boldWeight : FontWeight.normal),
                             ),
                             const SizedBox(height: 8),
@@ -194,7 +210,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                                 for (final level in TextBoldness.values)
                                   ButtonSegment(
                                     value: level,
-                                    label: Text(level.label, style: TextStyle(fontWeight: level == TextBoldness.normal ? FontWeight.normal : level.weight)),
+                                    label: Text(level.label, style: TextStyle(fontWeight: level.weight)),
                                   ),
                               ],
                               selected: {ref.watch(textBoldnessProvider).value ?? TextBoldness.normal},
@@ -213,7 +229,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       ),
                       title: Text(
                         'Night Mode (Dark Theme)',
-                        style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+                        style: TextStyle(fontSize: 16, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
                       ),
                       subtitle: Text(
                         'Switch to dark colors for comfortable reading in low light / night.',
@@ -275,7 +291,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         ),
-                        child: Text('Download again', style: TextStyle(fontWeight: isBold ? FontWeight.w900 : FontWeight.bold)),
+                        child: Text('Download again', style: TextStyle(fontWeight: isBold ? strongBoldWeight : FontWeight.bold)),
                       ),
                     ],
                   ),
@@ -320,7 +336,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       style: textTheme.titleLarge?.copyWith(
                         color: cs.primary,
                         fontSize: 20,
-                        fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                        fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                       ),
                     ),
                   ),
@@ -406,7 +422,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                                     item['title']!,
                                     style: TextStyle(
                                       fontSize: 18,
-                                      fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                                      fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                                       color: isExpanded ? cs.primary : cs.onSurface,
                                     ),
                                   ),
@@ -464,7 +480,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                               'Web App & Apple iPhone (iOS) Access',
                               style: TextStyle(
                                 fontSize: 18,
-                                fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                                fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                                 color: cs.primary,
                               ),
                             ),
@@ -499,7 +515,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                               const SizedBox(width: 8),
                               Text(
                                 'gurbani-sagar.web.app',
-                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: cs.primary),
+                                style: TextStyle(fontSize: 15, fontWeight: appWeight(FontWeight.bold), color: cs.primary),
                               ),
                             ],
                           ),
@@ -508,7 +524,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       const SizedBox(height: 16),
                       Text(
                         'Apple iPhone (iOS) Installation Guide:',
-                        style: TextStyle(fontSize: 15, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+                        style: TextStyle(fontSize: 15, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
                       const BulletPoint(text: '1. Open Safari on your iPhone and go to the web link above.'),
@@ -548,7 +564,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                               'Feedback & Suggestions',
                               style: TextStyle(
                                 fontSize: 18,
-                                fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                                fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                               ),
                             ),
                           ),
@@ -605,7 +621,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 'About Gurbani Sagar',
                 style: textTheme.titleLarge?.copyWith(
                   fontSize: 20,
-                  fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                  fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 12),
@@ -624,7 +640,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 'Special Thanks & Credits:',
                 style: textTheme.titleMedium?.copyWith(
                   fontSize: 18,
-                  fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                  fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 12),
@@ -664,7 +680,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   static const _email = 'hempreetsingh001@gmail.com';
 
   /// Guide sections in display order, with their icons.
-  static const _featureKeys = ['search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker', 'reminders'];
+  static const _featureKeys = ['search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker', 'reminders', 'hukamnama'];
   static const _featureIcons = [
     Icons.search,
     Icons.menu_book,
@@ -673,6 +689,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     Icons.import_contacts,
     Icons.track_changes,
     Icons.notifications_active_outlined,
+    Icons.wb_sunny_outlined,
   ];
 
   /// Copies [text] and confirms it in a SnackBar.
@@ -701,7 +718,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Download Gurbani Databases', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    Text('Download Gurbani Databases', style: TextStyle(fontSize: 18, fontWeight: appWeight(FontWeight.bold))),
                     IconButton(
                       icon: const Icon(Icons.close),
                       onPressed: () => Navigator.pop(context),
@@ -743,14 +760,14 @@ class _AboutPageState extends ConsumerState<AboutPage> {
             children: [
               Text(
                 'Offline Voice Search',
-                style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+                style: TextStyle(fontSize: 16, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(color: cs.secondary, borderRadius: BorderRadius.circular(6)),
                 child: Text(
                   'BETA',
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: cs.onSecondary),
+                  style: TextStyle(fontSize: 10, fontWeight: appWeight(FontWeight.bold), color: cs.onSecondary),
                 ),
               ),
             ],
@@ -821,7 +838,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           secondary: Icon(on ? Icons.notifications_active : Icons.notifications_none, size: 28, color: cs.primary),
           title: Text(
             'Daily Path Reminders',
-            style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+            style: TextStyle(fontSize: 16, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
           ),
           subtitle: Text(
             'A gentle reminder with a Tukk of Gurbani: $times. Tap it to open the Bani.',
@@ -1099,7 +1116,7 @@ class BulletPoint extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('• ', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.secondary)),
+          Text('• ', style: TextStyle(fontWeight: appWeight(FontWeight.bold), color: Theme.of(context).colorScheme.secondary)),
           Expanded(
             child: Text(
               text,

@@ -229,10 +229,15 @@ class SqlitePunjabiSearchRepository implements PunjabiSearchRepository {
     try {
       await _metadataDataSource.ensureMetadataCached();
       final rows = await _localDataSource.getVersesForAng(ang, sourceId);
-      return rows.map((r) => _mapper.mapRow(r)).toList();
-    } catch (e) {
-      return [];
-    }
+      if (rows.isNotEmpty) return rows.map((r) => _mapper.mapRow(r)).toList();
+    } catch (_) {}
+
+    // No offline database (web): BaniDB online.
+    try {
+      final verses = await _remoteDataSource.getAng(ang, sourceId);
+      return verses.map((v) => _mapper.mapApi(v)).toList();
+    } catch (_) {}
+    return [];
   }
 
   @override

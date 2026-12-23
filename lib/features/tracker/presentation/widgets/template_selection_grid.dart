@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../settings/presentation/display_settings_notifier.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../domain/models/tracker_models.dart';
 
@@ -71,7 +73,7 @@ class TemplateSelectionGrid extends StatelessWidget {
             children: [
               Icon(icon, size: 40, color: color),
               const SizedBox(height: 8),
-              Text(label, style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 16)),
+              Text(label, style: TextStyle(color: color, fontWeight: appWeight(FontWeight.bold), fontSize: 16)),
             ],
           ),
         ),

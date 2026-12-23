@@ -42,6 +42,19 @@ class RemoteSearchDataSource {
     }
   }
 
+  /// The Tukks of one Ang ([sourceId] 'G' = Sri Guru Granth Sahib Ji), or [] on error.
+  Future<List<dynamic>> getAng(int ang, String sourceId, {CancelToken? cancelToken}) async {
+    try {
+      final res = await _dio.get(
+        '${AppConstants.banidbBaseUrl}/angs/$ang/$sourceId',
+        cancelToken: cancelToken,
+      );
+      return (res.data as Map<String, dynamic>)['page'] as List<dynamic>? ?? [];
+    } catch (e) {
+      return [];
+    }
+  }
+
   Future<List<dynamic>> getBanis({CancelToken? cancelToken}) async {
     try {
       final response = await _dio.get(

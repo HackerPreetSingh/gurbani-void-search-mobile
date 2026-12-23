@@ -43,49 +43,98 @@ final baniSettingsProvider = AsyncNotifierProvider<BaniDisplaySettingsNotifier, 
   return BaniDisplaySettingsNotifier();
 });
 
-/// Text weight chosen in About: Normal, Bold or Extra bold.
+/// Text weight chosen in About (user's choice 2026-12-23: two options only):
+/// * Normal = the former "Bold" look: text and Gurbani w700, titles w800.
+/// * Bold = the former "Extra bold" look: everything w900 (Black font file).
+/// The app's text is always drawn with the heavier styles, so [isBold] is always true
+/// (the old light look, w400/w500, is no longer offered).
 enum TextBoldness {
   normal('Normal'),
-  bold('Bold'),
-  extraBold('Extra bold');
+  bold('Bold');
 
   const TextBoldness(this.label);
   final String label;
 
-  bool get isBold => this != normal;
+  bool get isBold => true;
 
-  /// The weight used for "bold" text in this mode.
-  FontWeight get weight => this == extraBold ? FontWeight.w800 : FontWeight.bold;
+  /// Weight for text and Gurbani Tukks: w700, or w900 in Bold.
+  FontWeight get weight => this == bold ? FontWeight.w900 : FontWeight.w700;
+
+  /// Weight for titles and headings: w800, or w900 in Bold.
+  FontWeight get strongWeight => this == bold ? FontWeight.w900 : FontWeight.w800;
 }
 
-/// Weight for text that is bold when the Bold / Extra bold setting is on
-/// (`isBold ? boldWeight : ...`): w700, or w800 in Extra bold. Kept up to date by
-/// [TextBoldnessNotifier]. Switching Bold <-> Extra bold changes the app theme, so every
-/// widget that uses `Theme.of(context)` rebuilds and picks the new weight up.
-FontWeight boldWeight = FontWeight.bold;
+/// Weight for app text (`isBold ? boldWeight : ...`): w700 Normal, w900 Bold.
+/// Kept up to date by [TextBoldnessNotifier]. Not used for Gurbani on reading screens
+/// (that is [DisplaySettings.gurbaniWeight]).
+FontWeight boldWeight = FontWeight.w700;
+
+/// Weight for app titles (`isBold ? strongBoldWeight : FontWeight.bold`): w800 Normal, w900 Bold.
+FontWeight strongBoldWeight = FontWeight.w800;
+
+bool _appBold = false;
+
+/// App text that has its own weight (a heading, a label): that weight in Normal, w900 in Bold.
+FontWeight appWeight(FontWeight normal) => _appBold ? FontWeight.w900 : normal;
 
 class TextBoldnessNotifier extends AsyncNotifier<TextBoldness> {
   @override
   Future<TextBoldness> build() async {
     final level = TextBoldness.values[await ref.watch(settingsDataSourceProvider).getBoldLevel()];
-    boldWeight = level.weight;
+    _apply(level);
     return level;
   }
 
   Future<void> setLevel(TextBoldness level) async {
-    boldWeight = level.weight;
+    _apply(level);
     state = AsyncData(level);
+    _redrawEverything();
     await ref.read(settingsDataSourceProvider).saveBoldLevel(level.index);
+  }
+
+  static void _apply(TextBoldness level) {
+    boldWeight = level.weight;
+    strongBoldWeight = level.strongWeight;
+    _appBold = level == TextBoldness.bold;
+  }
+
+  /// The weights are plain values read while building, so after a change every screen is built
+  /// again once (state such as scroll positions and open screens is kept). Happens only when
+  /// the user switches Normal / Bold.
+  static void _redrawEverything() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      void mark(Element e) {
+        e.markNeedsBuild();
+        e.visitChildren(mark);
+      }
+
+      WidgetsBinding.instance.rootElement?.visitChildren(mark);
+    });
   }
 }
 
 final textBoldnessProvider = AsyncNotifierProvider<TextBoldnessNotifier, TextBoldness>(TextBoldnessNotifier.new);
 
-/// Whether text is bold (Bold or Extra bold). Watching it also rebuilds a widget when the
-/// mode changes between Bold and Extra bold (so [boldWeight] is picked up).
-final boldTextSettingsProvider = Provider<AsyncValue<bool>>(
-  (ref) => ref.watch(textBoldnessProvider).whenData((l) => l.isBold),
-);
+/// The app's text weights (About > Text Weight), for app text only (tabs, lists, Tracker,
+/// Collections, About...). Gurbani on reading screens has its own Normal / Bold in the
+/// display settings ([DisplaySettings.gurbaniBold]).
+typedef AppTextWeight = ({FontWeight text, FontWeight strong});
+
+/// Watch this in widgets that use [boldWeight] / [strongBoldWeight]: its value changes when
+/// Normal / Bold changes, so they redraw at once (a provider whose value stays the same,
+/// like the old always-true `boldTextSettingsProvider`, does not make widgets redraw).
+final appTextWeightProvider = Provider<AppTextWeight>((ref) {
+  final level = ref.watch(textBoldnessProvider).value ?? TextBoldness.normal;
+  return (text: level.weight, strong: level.strongWeight);
+});
+
+/// For app widgets (`final isBold = watchAppTextBold(ref);`): watches [appTextWeightProvider]
+/// so the widget redraws when About > Text Weight changes, and returns true (app text always
+/// uses [boldWeight] / [strongBoldWeight]: w700 / w800 Normal, w900 Bold).
+bool watchAppTextBold(WidgetRef ref) {
+  ref.watch(appTextWeightProvider);
+  return true;
+}
 
 class ThemeModeNotifier extends AsyncNotifier<ThemeMode> {
   @override

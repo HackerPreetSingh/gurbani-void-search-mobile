@@ -7,7 +7,9 @@ This document maps every single feature, service, provider, screen, widget, sche
 ## 1. App Shell, Router & Core Configuration
 * **App Entry Point**: `lib/main.dart` (Initializes Flutter bindings & pre-fetches database paths)
 * **Router & Navigation**: `lib/app/router/app_router.dart` (GoRouter setup for all screens)
-* **App Shell Layout**: `lib/app/shell/app_shell.dart` (4 persistent tabs: Search, Banis, Tracker, About)
+* **App Shell Layout**: `lib/app/shell/app_shell.dart` (5 tabs: Search, Banis, Hukamnama, Tracker, About; press and hold a tab and drag it to reorder)
+* **Tab order**: `lib/app/shell/tab_order.dart` (`tabOrderProvider`, key `tab_order`; new tabs in updates are added at the end)
+* **Hukamnama tab** (Sri Harmandir Sahib, BaniDB `/v2/hukamnamas/today` and `/{y}/{m}/{d}`, archive from 2002): `lib/features/hukamnama/` (`data/hukamnama_repository.dart`: last 30 days in its own small file `hukamnama.json` (date + Shabad IDs) in the app documents folder, web in memory; Shabads read from the offline Shabads DB via `shabadDetailsProvider`, never written; `presentation/hukamnama_screen.dart`; flow: `docs/flows/hukamnama/hukamnama.md`)
 * **App Theme**: `lib/app/theme/app_theme.dart` (Material 3 Light/Dark themes & MuktaGurmukhi font config)
 * **App Constants**: `lib/core/constants/app_constants.dart` (Global constants, database download URLs)
 * **Core Providers**: `lib/core/di/core_providers.dart` (Riverpod dependency injection setup)
@@ -58,7 +60,8 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **Bani "Jump to" list**: `lib/features/search/bani/domain/bani_outline.dart` (sections + Pauris from the Nitnem DB; Asa di Vaar Chant 1–24) and `lib/features/search/bani/presentation/widgets/bani_jump_sheet.dart`
 * **Bani Settings Dialog**: `lib/features/search/bani/presentation/widgets/bani_settings_dialog.dart` (Multi-Maryada selector)
 * **Jaap Sahib Paragraph View**: `lib/features/search/bani/presentation/widgets/bani_paragraph_view.dart`
-* **Whole SGGS 1430 Ang Reader**: `lib/features/search/shabad/presentation/sggs_ang_screen.dart`
+* **Whole SGGS 1430 Ang Reader**: `lib/features/search/shabad/presentation/sggs_ang_screen.dart` (swipe / arrows between Angs, `GoToAngDialog` 1-1430; last Ang in `sggsLastAngProvider`, key `sggs_last_ang`; web reads BaniDB `/angs/{ang}/G`)
+* **English Bani names (Banis home only, "ਪੰ | EN")**: `lib/features/search/domain/bani_names_en.dart` (key `banis_names_english`)
 
 ### **Shared Display Components**
 * **Verse View Widget**: `lib/features/search/shared/presentation/widgets/gurbani_verse_view.dart`
@@ -97,8 +100,8 @@ This document maps every single feature, service, provider, screen, widget, sche
 ## 7. Feature 5: About Section, Settings & Theming
 * **About Page**: `lib/features/about/presentation/about_page.dart` (Walkthrough accordion, Bold text toggle, Night mode toggle, Web/iOS guide, Feedback mailer)
 * **Foundation Page**: `lib/features/foundation/presentation/foundation_page.dart`
-* **Display Settings Notifier**: `lib/features/settings/presentation/display_settings_notifier.dart` (also Text Weight: `TextBoldness` Normal / Bold / Extra bold, `boldWeight`)
-* **Fonts**: `assets/fonts/NotoSansGurmukhi-*.ttf` (Regular, Bold, ExtraBold, Black; OFL licence in `assets/fonts/`), family `NotoSansGurmukhi` in `lib/app/theme/app_theme.dart`
+* **Display Settings Notifier**: `lib/features/settings/presentation/display_settings_notifier.dart` (also the app's Text Weight in About, for app text only: `TextBoldness` Normal / Bold; `boldWeight` w700 / w900, `strongBoldWeight` w800 / w900 for titles, `appWeight(x)` for text with its own weight (x in Normal, w900 in Bold); widgets watch `appTextWeightProvider` via `watchAppTextBold(ref)` and everything is redrawn once on a change). Gurbani on reading screens (Tukks, meanings, transliteration, Ang/Raag header, search results, saved Tukks): `DisplaySettings.gurbaniBold` (gear: "Gurbani Text Normal / Bold", w700 / w900), separate for Shabads and Banis
+* **Fonts**: `assets/fonts/NotoSansGurmukhi-*.ttf` (Regular, Bold, ExtraBold, Black; OFL licence in `assets/fonts/`), family `NotoSansGurmukhi` in `lib/app/theme/app_theme.dart`. Web only: Latin fallback `RobotoLatin` (`assets/fonts/Roboto-*.ttf`, Regular/Bold/ExtraBold/Black, OFL `OFL-Roboto.txt`), because Flutter web downloads only Roboto Regular (Normal and Bold looked the same there); phones use the system font
 * **Settings Data Source**: `lib/features/settings/data/sources/settings_data_source.dart` (SQLite metadata manager)
 * **Display Settings Model**: `lib/features/settings/domain/models/display_settings.dart`
 

@@ -213,7 +213,7 @@ gurbani_voice_search/
     ├── main.dart                        # App entry point & database initialization
     ├── app/
     │   ├── router/app_router.dart       # GoRouter routes setup
-    │   ├── shell/app_shell.dart         # Persistent 4-tab AppShell layout
+    │   ├── shell/app_shell.dart         # 5 tabs (Search, Banis, Hukamnama, Tracker, About), reorderable
     │   └── theme/app_theme.dart         # Light/Dark themes & MuktaGurmukhi font config
     │
     ├── core/

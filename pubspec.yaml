@@ -100,8 +100,8 @@ flutter:
   uses-material-design: true
 
   # Gurmukhi text font (Noto Sans Gurmukhi, SIL Open Font License: assets/fonts/OFL-NotoSansGurmukhi.txt).
-  # Same look as Android's own Gurmukhi font; ExtraBold / Black for the "Extra bold" text setting.
-  # Latin text falls back to the system font.
+  # Same look as Android's own Gurmukhi font; Bold / ExtraBold / Black for the Text Weight setting.
+  # Latin text: phones use the system font (all weights); the web uses RobotoLatin below.
   fonts:
     - family: NotoSansGurmukhi
       fonts:
@@ -111,6 +111,17 @@ flutter:
         - asset: assets/fonts/NotoSansGurmukhi-ExtraBold.ttf
           weight: 800
         - asset: assets/fonts/NotoSansGurmukhi-Black.ttf
+          weight: 900
+    # Latin text on the web (Roboto, SIL Open Font License: assets/fonts/OFL-Roboto.txt). Flutter web
+    # only downloads Roboto Regular, so Normal (w700) and Bold (w900) looked the same there.
+    - family: RobotoLatin
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Roboto-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Roboto-Black.ttf
           weight: 900
 
   # To add assets to your application, add an assets section, like this:
