@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/models/gurbani_search_result.dart';
+import '../../domain/verse_text.dart';
 import '../../../../settings/domain/models/display_settings.dart';
 import '../../../domain/providers/search_providers.dart';
 
@@ -20,10 +22,24 @@ class GurbaniVerseView extends ConsumerWidget {
     this.gurmukhiColor,
   });
 
-  bool _isValidText(String? str) {
-    if (str == null) return false;
-    final trimmed = str.trim();
-    return trimmed.isNotEmpty && !trimmed.toLowerCase().contains('null');
+  bool _isValidText(String? str) => VerseText.isValid(str);
+
+  /// Long press on the Gurmukhi Tukk: a small "Copy Tukk" menu at the finger.
+  /// Copies the Gurmukhi only (no meanings or transliteration).
+  static Future<void> showCopyMenu(BuildContext context, Offset at, String gurmukhi) async {
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final choice = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromRect(at & const Size(1, 1), Offset.zero & overlay.size),
+      items: const [
+        PopupMenuItem(value: 'copy', child: ListTile(leading: Icon(Icons.copy), title: Text('Copy Tukk'))),
+      ],
+    );
+    if (choice != 'copy' || !context.mounted) return;
+    await Clipboard.setData(ClipboardData(text: gurmukhi.trim()));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Tukk copied'), duration: Duration(seconds: 2)));
+    }
   }
 
   @override
@@ -49,14 +65,18 @@ class GurbaniVerseView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _buildGurmukhiText(context, ref, verse.gurmukhi, verse.visraams, settings, isBold),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onLongPressStart: (d) => showCopyMenu(context, d.globalPosition, verse.gurmukhi),
+            child: _buildGurmukhiText(context, ref, verse.gurmukhi, verse.visraams, settings, isBold),
+          ),
           if (settings.showHindi && hasHindi) ...[
             const SizedBox(height: 4),
             Text(verse.transliterationHi!,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeHindi,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                   color: defaultHindiColor,
                 )),
           ],
@@ -66,7 +86,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeEnglish,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                   color: defaultTranslitColor,
                 )),
           ],
@@ -76,7 +96,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeEnglish,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                   color: Colors.amber.shade700,
                 )),
           ],
@@ -84,24 +104,16 @@ class GurbaniVerseView extends ConsumerWidget {
           // --- PUNJABI MEANING ---
           if (settings.showPunjabiMeaning) ...[
             () {
-              String? punjabiText;
-              if (settings.punjabiTeekaSource == PunjabiTeekaSource.ft) {
-                punjabiText = verse.translationPaFt ?? verse.translationPaSs ?? verse.translationPa;
-              } else if (settings.punjabiTeekaSource == PunjabiTeekaSource.ms) {
-                punjabiText = verse.translationPaMs ?? verse.translationPaSs ?? verse.translationPa;
-              } else {
-                punjabiText = verse.translationPaSs ?? verse.translationPa;
-              }
-
-              if (_isValidText(punjabiText)) {
+              final punjabiText = VerseText.punjabiMeaning(verse, settings);
+              if (punjabiText != null) {
                 return Padding(
                   padding: const EdgeInsets.only(top: 6.0),
                   child: Text(
-                    punjabiText!,
+                    punjabiText,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: settings.fontSizePunjabiMeaning,
-                      fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isBold ? boldWeight : FontWeight.normal,
                       color: defaultPunjabiMeaningColor,
                     ),
                   ),
@@ -114,22 +126,16 @@ class GurbaniVerseView extends ConsumerWidget {
           // --- ENGLISH MEANING ---
           if (settings.showEnglishMeaning) ...[
             () {
-              String? englishText;
-              if (settings.englishTranslationSource == EnglishTranslationSource.ms) {
-                englishText = verse.translationEnMs ?? verse.translationEnBdb ?? verse.translation;
-              } else {
-                englishText = verse.translationEnBdb ?? verse.translation;
-              }
-
-              if (_isValidText(englishText)) {
+              final englishText = VerseText.englishMeaning(verse, settings);
+              if (englishText != null) {
                 return Padding(
                   padding: const EdgeInsets.only(top: 6.0),
                   child: Text(
-                    englishText!,
+                    englishText,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: settings.fontSizeMeaning,
-                      fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isBold ? boldWeight : FontWeight.normal,
                       fontStyle: FontStyle.italic,
                       color: defaultEnglishMeaningColor,
                     ),
@@ -147,7 +153,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeMeaning,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                   color: Colors.deepOrange,
                 )),
           ],
@@ -157,7 +163,7 @@ class GurbaniVerseView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: settings.fontSizeHindiMeaning,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                   color: Colors.brown.shade300,
                 )),
           ],

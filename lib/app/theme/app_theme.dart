@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../features/settings/presentation/display_settings_notifier.dart';
+
 /// "Surmai & Basanti" palette.
 ///
 /// Surmai (Khalsa navy blue) and Basanti (warm yellow-saffron) are the two
@@ -25,7 +27,7 @@ abstract final class AppPalette {
 }
 
 abstract final class AppTheme {
-  static ThemeData light({bool isBold = false}) {
+  static ThemeData light({TextBoldness boldness = TextBoldness.normal}) {
     final cs = ColorScheme.fromSeed(seedColor: AppPalette.surmai, brightness: Brightness.light).copyWith(
       primary: AppPalette.surmai,
       onPrimary: Colors.white,
@@ -48,10 +50,10 @@ abstract final class AppTheme {
       outline: const Color(0xFFB9AE96),
       outlineVariant: const Color(0xFFE2D9C6),
     );
-    return _build(cs, isBold);
+    return _build(cs, boldness);
   }
 
-  static ThemeData dark({bool isBold = false}) {
+  static ThemeData dark({TextBoldness boldness = TextBoldness.normal}) {
     final cs = ColorScheme.fromSeed(seedColor: AppPalette.surmai, brightness: Brightness.dark).copyWith(
       primary: AppPalette.surmaiSoft,
       onPrimary: const Color(0xFF0E1F36),
@@ -74,17 +76,19 @@ abstract final class AppTheme {
       outline: const Color(0xFF3A4760),
       outlineVariant: const Color(0xFF2A3549),
     );
-    return _build(cs, isBold);
+    return _build(cs, boldness);
   }
 
-  static ThemeData _build(ColorScheme cs, bool isBold) {
+  static ThemeData _build(ColorScheme cs, TextBoldness boldness) {
+    final isBold = boldness.isBold;
+    final bold = boldness.weight; // w700, or w800 in Extra bold
     final isDark = cs.brightness == Brightness.dark;
     final base = (isDark ? ThemeData.dark() : ThemeData.light()).textTheme.apply(
           bodyColor: cs.onSurface,
           displayColor: cs.onSurface,
         );
-    TextStyle? b(TextStyle? s, {double? size, FontWeight weight = FontWeight.bold}) =>
-        s?.copyWith(fontSize: size, fontWeight: weight, color: cs.onSurface);
+    TextStyle? b(TextStyle? s, {double? size, FontWeight? weight}) =>
+        s?.copyWith(fontSize: size, fontWeight: weight ?? bold, color: cs.onSurface);
 
     final textTheme = isBold
         ? base.copyWith(
@@ -99,7 +103,7 @@ abstract final class AppTheme {
             titleSmall: b(base.titleSmall, size: 16),
             bodyLarge: b(base.bodyLarge, size: 18),
             bodyMedium: b(base.bodyMedium, size: 16),
-            bodySmall: base.bodySmall?.copyWith(fontSize: 14, fontWeight: FontWeight.bold, color: cs.onSurfaceVariant),
+            bodySmall: base.bodySmall?.copyWith(fontSize: 14, fontWeight: bold, color: cs.onSurfaceVariant),
             labelLarge: b(base.labelLarge, size: 15),
             labelMedium: b(base.labelMedium, size: 14),
             labelSmall: b(base.labelSmall, size: 13),
@@ -112,12 +116,12 @@ abstract final class AppTheme {
             labelLarge: base.labelLarge?.copyWith(fontSize: 15),
           );
 
-    final selectedLabel = TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.w600, color: cs.onSurface);
-    final unselectedLabel = TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.w500, color: cs.onSurfaceVariant);
+    final selectedLabel = TextStyle(fontSize: 14, fontWeight: isBold ? bold : FontWeight.w600, color: cs.onSurface);
+    final unselectedLabel = TextStyle(fontSize: 14, fontWeight: isBold ? bold : FontWeight.w500, color: cs.onSurfaceVariant);
 
     return ThemeData(
       useMaterial3: true,
-      fontFamily: 'MuktaGurmukhi',
+      fontFamily: 'NotoSansGurmukhi',
       brightness: cs.brightness,
       colorScheme: cs,
       scaffoldBackgroundColor: cs.surface,
@@ -132,7 +136,7 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         titleTextStyle: textTheme.titleLarge?.copyWith(
           color: cs.onSurface,
-          fontWeight: isBold ? FontWeight.bold : FontWeight.w700,
+          fontWeight: isBold ? bold : FontWeight.w700,
           fontSize: 22,
         ),
       ),

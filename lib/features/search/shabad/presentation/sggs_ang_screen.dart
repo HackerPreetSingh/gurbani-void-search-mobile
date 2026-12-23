@@ -7,7 +7,8 @@ import '../../../settings/domain/models/display_settings.dart';
 import '../../../settings/presentation/display_settings_notifier.dart';
 import '../../shared/presentation/widgets/gurbani_verse_view.dart';
 import '../../shared/presentation/widgets/pinch_to_zoom_wrapper.dart';
-import 'widgets/shabad_settings_dialog.dart';
+import '../../shared/presentation/widgets/display_settings_dialog.dart';
+import '../../shared/presentation/widgets/share_verses_button.dart';
 
 class SggsAngScreen extends ConsumerStatefulWidget {
   final int initialAng;
@@ -19,6 +20,7 @@ class SggsAngScreen extends ConsumerStatefulWidget {
 
 class _SggsAngScreenState extends ConsumerState<SggsAngScreen> {
   late int _currentAng;
+  final _captureKey = GlobalKey(); // reading area, for "Share as image"
 
   @override
   void initState() {
@@ -50,6 +52,14 @@ class _SggsAngScreenState extends ConsumerState<SggsAngScreen> {
       appBar: AppBar(
         title: Text('Sri Guru Granth Sahib Ji - Ang $_currentAng'),
         actions: [
+          if (versesAsync.value case final verses? when verses.isNotEmpty)
+            ShareVersesButton(
+              verses: () => verses,
+              captureKey: _captureKey,
+              what: 'Ang',
+              title: 'Ang $_currentAng',
+              appBarInCapture: false,
+            ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => _showSettingsDialog(context, settings),
@@ -68,7 +78,9 @@ class _SggsAngScreenState extends ConsumerState<SggsAngScreen> {
             return Column(
               children: [
                 Expanded(
-                  child: ListView.builder(
+                  child: RepaintBoundary(
+                    key: _captureKey,
+                    child: ListView.builder(
                     key: ValueKey('ang_$_currentAng'),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     itemCount: verses.length,
@@ -78,6 +90,7 @@ class _SggsAngScreenState extends ConsumerState<SggsAngScreen> {
                         settings: settings,
                       );
                     },
+                    ),
                   ),
                 ),
                 _buildBottomNavigator(),
@@ -176,7 +189,7 @@ class _SggsAngScreenState extends ConsumerState<SggsAngScreen> {
   void _showSettingsDialog(BuildContext context, DisplaySettings settings) {
     showDialog(
       context: context,
-      builder: (context) => ShabadSettingsDialog(initialSettings: settings),
+      builder: (context) => DisplaySettingsDialog(initialSettings: settings),
     );
   }
 }

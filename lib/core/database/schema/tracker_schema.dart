@@ -63,5 +63,25 @@ class TrackerSchema {
         await executor.runCustom('ALTER TABLE prakaran_items ADD COLUMN verse_id TEXT');
       }
     } catch (_) {}
+    // Sub-folders (parent_id) and predefined Prakarans (see PrakaranRepository.syncPresets):
+    // preset_id = folder id in the JSON (or an Occasions-tab folder), preset_name = its
+    // name as last received, preset_key = which JSON entry an item came from. Additive only.
+    Future<void> addColumns(String table, List<String> wanted) async {
+      final names = (await executor.runSelect('PRAGMA table_info($table)', [])).map((c) => c['name']).toSet();
+      for (final column in wanted) {
+        final def = column.contains(' ') ? column : '$column TEXT';
+        if (!names.contains(def.split(' ').first)) await executor.runCustom('ALTER TABLE $table ADD COLUMN $def');
+      }
+    }
+
+    // sort_order: set when the user drags rows (null = not moved yet).
+    try {
+      await addColumns('prakarans', ['parent_id', 'preset_id', 'preset_name', 'sort_order INTEGER']);
+      await addColumns('prakaran_items', ['preset_key', 'sort_order INTEGER']);
+      await executor.runCustom('CREATE INDEX IF NOT EXISTS idx_prakarans_parent ON prakarans (parent_id)');
+      // Collections sync looks folders / items up by these (thousands of entries).
+      await executor.runCustom('CREATE INDEX IF NOT EXISTS idx_prakarans_preset ON prakarans (preset_id)');
+      await executor.runCustom('CREATE INDEX IF NOT EXISTS idx_prakaran_items_preset_key ON prakaran_items (preset_key)');
+    } catch (_) {}
   }
 }

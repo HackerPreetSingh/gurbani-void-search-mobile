@@ -4,6 +4,7 @@ import '../../../../core/di/core_providers.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../models/bani.dart';
 import 'search_providers.dart';
+import '../../../settings/data/sources/settings_data_source.dart';
 
 final banisListProvider = AsyncNotifierProvider<BanisNotifier, List<Bani>>(() {
   return BanisNotifier();
@@ -15,39 +16,24 @@ class BanisNotifier extends AsyncNotifier<List<Bani>> {
     print('${AppConstants.logTag} [${DateTime.now()}] PROVIDER_FETCH: BanisNotifier (Web: $kIsWeb)');
     
     if (kIsWeb) {
+      // Web: Banis come from BaniDB; sorted below like on the phone.
       final remote = ref.watch(remoteSearchDataSourceProvider);
       final List rows = await remote.getBanis();
-      
-      final defaultOrder = AppConstants.defaultBaniOrder;
-      
-      // Sort using the same custom liturgical logic as sync
-      rows.sort((a, b) {
-        final idA = a['ID'] as int;
-        final idB = b['ID'] as int;
-        final indexA = defaultOrder.indexOf(idA);
-        final indexB = defaultOrder.indexOf(idB);
-        
-        if (indexA != -1 && indexB != -1) return indexA.compareTo(indexB);
-        if (indexA != -1) return -1;
-        if (indexB != -1) return 1;
-        return idA.compareTo(idB);
-      });
-
-      return rows.asMap().entries.map((entry) {
-        final i = entry.key;
-        final r = entry.value;
-        return Bani(
-          id: r['ID'],
-          namePa: r['gurmukhiUni'] ?? r['gurmukhi'],
-          nameEn: r['transliterations']?['english'] ?? r['transliteration'],
-          userOrder: i,
-          updatedAt: r['updated'],
-        );
-      }).toList();
+      final webBanis = [
+        for (final r in rows)
+          Bani(
+            id: r['ID'],
+            namePa: r['gurmukhiUni'] ?? r['gurmukhi'],
+            nameEn: r['transliterations']?['english'] ?? r['transliteration'],
+            userOrder: 0,
+            updatedAt: r['updated'],
+          ),
+      ];
+      return _sortByUserOrder(webBanis);
     }
 
     final db = ref.watch(nitnemDatabaseProvider);
-    final rows = await db.read((executor) => executor.runSelect('SELECT * FROM banis ORDER BY user_order ASC, id ASC', []));
+    final rows = await db.read((executor) => executor.runSelect('SELECT * FROM banis ORDER BY id ASC', []));
     print('${AppConstants.logTag} [${DateTime.now()}] PROVIDER_RESULT: Found ${rows.length} banis in Nitnem database');
     
     final dbBanis = rows.map((r) => Bani.fromMap(r)).toList();
@@ -62,25 +48,33 @@ class BanisNotifier extends AsyncNotifier<List<Bani>> {
       ));
     }
 
-    final defaultOrder = AppConstants.defaultBaniOrder;
-    dbBanis.sort((a, b) {
-      final indexA = defaultOrder.indexOf(a.id);
-      final indexB = defaultOrder.indexOf(b.id);
-      
-      if (indexA != -1 && indexB != -1) return indexA.compareTo(indexB);
-      if (indexA != -1) return -1;
-      if (indexB != -1) return 1;
-      return a.id.compareTo(b.id);
-    });
+    return _sortByUserOrder(dbBanis);
+  }
 
+  /// The user's own order (dragged in the list, kept with the user's settings
+  /// so a database update never resets it) comes first; Banis it doesn't know
+  /// yet follow in the default liturgical order, then by id.
+  Future<List<Bani>> _sortByUserOrder(List<Bani> dbBanis) async {
+    List<int> saved = const [];
+    try {
+      saved = await ref.read(settingsDataSourceProvider).getBaniOrder() ?? const [];
+    } catch (e) {
+      // No saved order (e.g. browser storage blocked): use the default order.
+      print('${AppConstants.logTag} [${DateTime.now()}] BANI_ORDER_READ_ERROR: $e');
+    }
+    final defaultOrder = AppConstants.defaultBaniOrder;
+    int rank(int id) {
+      final s = saved.indexOf(id);
+      if (s != -1) return s;
+      final d = defaultOrder.indexOf(id);
+      return d != -1 ? 100000 + d : 200000 + id;
+    }
+
+    dbBanis.sort((a, b) => rank(a.id).compareTo(rank(b.id)));
     return dbBanis;
   }
 
   Future<void> reorder(int oldIndex, int newIndex) async {
-    if (kIsWeb) {
-      // Reordering is only supported on native platforms for now
-      return;
-    }
     final currentList = state.value;
     if (currentList == null) return;
 
@@ -95,18 +89,10 @@ class BanisNotifier extends AsyncNotifier<List<Bani>> {
     // [AI_GUARD:PERMANENT_LOG] Optimistically update UI
     state = AsyncData(updatedList);
 
-    // Save to Nitnem DB
-    final db = ref.read(nitnemDatabaseProvider);
+    // Saved with the user's settings, not in the downloadable Nitnem database.
     try {
-      await db.transaction((executor) async {
-        for (int i = 0; i < updatedList.length; i++) {
-          await executor.runCustom(
-            'UPDATE banis SET user_order = ? WHERE id = ?',
-            [i, updatedList[i].id],
-          );
-        }
-      });
-      print('${AppConstants.logTag} [${DateTime.now()}] BANI_REORDER_SUCCESS: New order saved to Nitnem DB');
+      await ref.read(settingsDataSourceProvider).saveBaniOrder([for (final b in updatedList) b.id]);
+      print('${AppConstants.logTag} [${DateTime.now()}] BANI_REORDER_SUCCESS: New order saved');
     } catch (e) {
       print('${AppConstants.logTag} [${DateTime.now()}] BANI_REORDER_ERROR: $e');
       // [AI_GUARD:PERMANENT_LOG] Rollback UI on error

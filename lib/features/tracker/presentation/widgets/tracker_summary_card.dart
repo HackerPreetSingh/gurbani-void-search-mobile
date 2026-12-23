@@ -44,9 +44,9 @@ class TrackerSummaryCard extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Start: ${DateFormat('MMM dd, yyyy').format(goal.startDate)}', style: TextStyle(fontSize: 12, fontWeight: isBold ? FontWeight.bold : FontWeight.normal, color: Colors.grey)),
+                    Text('Start: ${DateFormat('MMM dd, yyyy').format(goal.startDate)}', style: TextStyle(fontSize: 12, fontWeight: isBold ? boldWeight : FontWeight.normal, color: Colors.grey)),
                     if (goal.deadlineDate != null)
-                      Text('Deadline: ${DateFormat('MMM dd, yyyy').format(goal.deadlineDate!)}', style: TextStyle(fontSize: 12, fontWeight: isBold ? FontWeight.bold : FontWeight.normal, color: Colors.grey)),
+                      Text('Deadline: ${DateFormat('MMM dd, yyyy').format(goal.deadlineDate!)}', style: TextStyle(fontSize: 12, fontWeight: isBold ? boldWeight : FontWeight.normal, color: Colors.grey)),
                   ],
                 ),
               ],
@@ -60,7 +60,7 @@ class TrackerSummaryCard extends ConsumerWidget {
   Widget _buildStatItem(String label, String value, bool isBold) {
     return Column(
       children: [
-        Text(label, style: TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.normal, color: Colors.grey)),
+        Text(label, style: TextStyle(fontSize: 14, fontWeight: isBold ? boldWeight : FontWeight.normal, color: Colors.grey)),
         const SizedBox(height: 4),
         Text(value, style: TextStyle(fontSize: 18, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold, color: AppPalette.surmaiMid)),
       ],
@@ -71,7 +71,7 @@ class TrackerSummaryCard extends ConsumerWidget {
     if (goal.dailyTarget == null) {
       return Text(
         'Average: ${status.averagePerDay.toStringAsFixed(1)} ${goal.unitName} / day',
-        style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.bold : FontWeight.w500),
+        style: TextStyle(fontSize: 16, fontWeight: isBold ? boldWeight : FontWeight.w500),
       );
     }
 
@@ -109,12 +109,12 @@ class TrackerSummaryCard extends ConsumerWidget {
           children: [
             Text(
               'Expected: ${status.expectedPerDay} ${goal.unitName} / day',
-              style: TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.w500, color: AppPalette.surmaiMid),
+              style: TextStyle(fontSize: 14, fontWeight: isBold ? boldWeight : FontWeight.w500, color: AppPalette.surmaiMid),
             ),
             const SizedBox(width: 16),
             Text(
               'Avg: ${status.averagePerDay.toStringAsFixed(1)} / day',
-              style: TextStyle(fontSize: 14, fontWeight: isBold ? FontWeight.bold : FontWeight.normal, color: Colors.grey),
+              style: TextStyle(fontSize: 14, fontWeight: isBold ? boldWeight : FontWeight.normal, color: Colors.grey),
             ),
           ],
         ),

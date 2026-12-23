@@ -60,7 +60,9 @@ Use **[docs/PROJECT_MAP.md](docs/PROJECT_MAP.md)** whenever you need to locate t
 ### **Step 4: Read Flow-Specific Deep Dives in `docs/flows/`**
 * **[docs/flows/shabad/search.md](docs/flows/shabad/search.md)**: Search query pipeline, character normalization (`GurmukhiProcessor`), and rank prioritization.
 * **[docs/flows/shabad/keyboard.md](docs/flows/shabad/keyboard.md)**: In-app custom 35-Akhar Gurmukhi keyboard (5-key x 7-row Varg layout) & English layout.
-* **[docs/flows/nitnem/reading.md](docs/flows/nitnem/reading.md)**: Multi-Maryada version filtering, Sukhmani Ashtapadi pagination, position memory, jump list, and scroll-aware navigation bar fading.
+* **[docs/flows/nitnem/reading.md](docs/flows/nitnem/reading.md)**: Multi-Maryada version filtering, Vishrams, Larivaar, Jaap Sahib paragraph view.
+* **[docs/flows/nitnem/bani_navigation.md](docs/flows/nitnem/bani_navigation.md)**: "Jump to" any section/Pauri in every Bani (Sukhmani 24 Ashtapadis, Asa di Vaar Chant 1–24).
+* **[docs/flows/shabad/prakaran.md](docs/flows/shabad/prakaran.md)**: Prakarans (folders) and the Collections: edit the JSON, publish with `./tool/upload_db.sh 8`.
 * **[docs/flows/nitnem/sggs_navigator.md](docs/flows/nitnem/sggs_navigator.md)**: Full 1430 Ang Sri Guru Granth Sahib Ji reader with Ang navigator and "Go to Ang" dialog.
 * **[docs/flows/tracker/logging.md](docs/flows/tracker/logging.md)** & **[docs/flows/tracker/analytics.md](docs/flows/tracker/analytics.md)**: Progress logging modal & live status analytics engine.
 
@@ -254,9 +256,9 @@ Gurbani Sagar operates with **three isolated SQLite databases**:
 ## 6. Feature Flows
 
 * **Shabad Search & Custom Keyboard**: Gurmukhi first-letter search, English phonetic search, middle-of-line search, custom in-app 35-Akhar 5-key-per-row Gurmukhi & English keyboard, search history, `GurmukhiProcessor`, `SqlitePunjabiSearchRepository`, search query builder, and search response processor.
-* **Nitnem Banis, Sukhmani Sahib & SGGS 1430 Angs**: Drag-and-drop Maryada reordering, Sukhmani Sahib 24-Ashtapadi pagination & dark blue Saloks, Sukhmani Ashtapadi memory in SQLite, 24-Ashtapadi quick jump list dialog with first Tukk extraction, full 1430 Ang Sri Guru Granth Sahib Ji reader with Ang turning arrows and "Go to Ang" page jump dialog, and Multi-Maryada version filtering (SGPC default, Damdami Taksal, Budha Dal, Medium).
+* **Nitnem Banis, Sukhmani Sahib & SGGS 1430 Angs**: Drag-and-drop Maryada reordering, "Jump to" list in every Bani (sections and Pauris from the Nitnem DB; Sukhmani Sahib 24 Ashtapadis with dark blue Saloks and position memory; Asa di Vaar Chant 1–24), full 1430 Ang Sri Guru Granth Sahib Ji reader with Ang turning arrows and "Go to Ang" page jump dialog, and Multi-Maryada version filtering (SGPC default, Damdami Taksal, Budha Dal, Medium).
 * **Nitnem Tracker & Spiritual Analytics**: Goal templates (Mool Mantar, Simran, Bani Count, Sehaj Path), tracking units (Raw, Maalas x108, Angs), fixed vs "No End Date" (infinite) tracking, past date logging, progress update modal, live analytics (progress bars, daily averages, expected daily targets, ahead/behind status), editing & swiping to delete logs/goals.
-* **Prakaran Custom Folders**: Creating folders, editing/renaming folders, deep-linked verse highlighting, and folder deletion.
+* **Prakaran Custom Folders & Collections**: Two tabs (Collections = predefined, My Prakarans), sub-folders at any depth, rename/delete/reorder, deep-linked verse highlighting. Collections (Prakash Purab, Gurta Gaddi, Joti Jot, Shaheedi Purab, Festivals, Bhagto Ke Dihaare, Life Events, Sangrand, Themes) live in `assets/prakarans/predefined_prakarans.json` and are published with `./tool/upload_db.sh 8`.
 * **About Section & Settings**: 24/7 Light Theme & Day/Night Mode theme toggle, A-Z Bold Text Mode switch, bundled Gurmukhi font family (`MuktaGurmukhi`), app-wide font scaling, interactive bilingual (EN/ਪੰਜਾਬੀ) feature walkthrough accordion, Web App & Apple iPhone (iOS) PWA Add-to-Home-Screen guide (`https://gurbani-voice-searcher.web.app`), and feedback email launcher (`hempreetsingh001@gmail.com`).
 
 ---

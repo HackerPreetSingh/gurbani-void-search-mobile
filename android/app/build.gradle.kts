@@ -16,11 +16,14 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.gurbani.search"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // whisper_ggml (offline voice) needs NDK 29; NDKs are backward compatible.
+    ndkVersion = "29.0.13113456"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Needed by flutter_local_notifications (scheduled reminders on older Android).
+        isCoreLibraryDesugaringEnabled = true
     }
 
     signingConfigs {
@@ -58,4 +61,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

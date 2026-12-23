@@ -2,9 +2,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/database/local_database.dart';
+import '../../../../core/database/user_data_migration.dart';
 import '../../../../core/di/core_providers.dart';
 import '../../domain/models/display_settings.dart';
 
+/// Settings are key/value rows in the `app_metadata` table.
 class SettingsDataSource {
   final LocalDatabase _database;
   static const shabadKey = 'display_settings_shabad';
@@ -12,20 +14,39 @@ class SettingsDataSource {
   static const boldTextKey = 'is_bold_text_enabled';
   static const themeModeKey = 'app_theme_mode';
   static const sukhmaniAshtapadiKey = 'sukhmani_ashtapadi_index';
+  static const voiceEngineKey = 'voice_engine';
+  static const baniOrderKey = 'bani_order';
+  static const banisViewKey = 'banis_view';
+  static const dailyRemindersKey = 'daily_reminders_enabled';
+  static const remindersScheduledOnKey = 'daily_reminders_scheduled_on';
 
-  SettingsDataSource(this._database);
+  SettingsDataSource(this._database, this._ready);
 
-  Future<DisplaySettings> getDisplaySettings(String key) async {
+  /// Completes once old settings were moved here (see UserDataMigration).
+  final Future<void> _ready;
+
+  /// The stored value for [key], or null if it was never saved.
+  Future<String?> _get(String key) async {
+    await _ready;
     final rows = await _database.read((executor) => executor.runSelect(
           'SELECT value FROM app_metadata WHERE key = ?',
           [key],
         ));
+    return rows.isEmpty ? null : rows.first['value'] as String;
+  }
 
-    if (rows.isEmpty) {
-      return DisplaySettings.defaults();
-    }
+  Future<void> _set(String key, String value) async {
+    final now = DateTime.now().toUtc().toIso8601String();
+    await _ready;
+    await _database.transaction((executor) => executor.runCustom(
+          'INSERT OR REPLACE INTO app_metadata (key, value, updated_at_utc) VALUES (?, ?, ?)',
+          [key, value, now],
+        ));
+  }
 
-    final value = rows.first['value'] as String;
+  Future<DisplaySettings> getDisplaySettings(String key) async {
+    final value = await _get(key);
+    if (value == null) return DisplaySettings.defaults();
     try {
       return DisplaySettings.fromJson(jsonDecode(value));
     } catch (_) {
@@ -33,95 +54,68 @@ class SettingsDataSource {
     }
   }
 
-  Future<void> saveDisplaySettings(String key, DisplaySettings settings) async {
-    final value = jsonEncode(settings.toJson());
-    final now = DateTime.now().toUtc().toIso8601String();
+  Future<void> saveDisplaySettings(String key, DisplaySettings settings) =>
+      _set(key, jsonEncode(settings.toJson()));
 
-    await _database.transaction((executor) async {
-      await executor.runCustom(
-        'INSERT OR REPLACE INTO app_metadata (key, value, updated_at_utc) VALUES (?, ?, ?)',
-        [key, value, now],
-      );
-    });
-  }
+  /// Text weight: 0 = normal, 1 = bold, 2 = extra bold. Stored in the old bold switch's key
+  /// ('true' = bold, so an existing choice is kept; 'extra' = extra bold).
+  Future<int> getBoldLevel() async => switch (await _get(boldTextKey)) { 'true' => 1, 'extra' => 2, _ => 0 };
 
-  Future<bool> getBoldTextSettings() async {
-    final rows = await _database.read((executor) => executor.runSelect(
-          'SELECT value FROM app_metadata WHERE key = ?',
-          [boldTextKey],
-        ));
+  Future<void> saveBoldLevel(int level) => _set(boldTextKey, switch (level) { 1 => 'true', 2 => 'extra', _ => 'false' });
 
-    if (rows.isEmpty) {
-      return false;
+  Future<ThemeMode> getThemeMode() async =>
+      await _get(themeModeKey) == 'dark' ? ThemeMode.dark : ThemeMode.light;
+
+  Future<void> saveThemeMode(ThemeMode mode) => _set(themeModeKey, mode == ThemeMode.dark ? 'dark' : 'light');
+
+  /// Stored voice engine name ('whisper' / 'system'), or null if never chosen.
+  Future<String?> getVoiceEngine() => _get(voiceEngineKey);
+
+  Future<void> saveVoiceEngine(String value) => _set(voiceEngineKey, value);
+
+  Future<int> getSukhmaniAshtapadiIndex() async => int.tryParse(await _get(sukhmaniAshtapadiKey) ?? '') ?? 0;
+
+  Future<void> saveSukhmaniAshtapadiIndex(int index) => _set(sukhmaniAshtapadiKey, index.toString());
+
+  /// Nitnem list order chosen by dragging (Bani ids), or null if never changed.
+  Future<List<int>?> getBaniOrder() async {
+    final value = await _get(baniOrderKey);
+    if (value == null) return null;
+    try {
+      return [for (final id in jsonDecode(value) as List) (id as num).toInt()];
+    } catch (_) {
+      return null;
     }
-
-    final value = rows.first['value'] as String;
-    return value == 'true';
   }
 
-  Future<void> saveBoldTextSettings(bool isBold) async {
-    final now = DateTime.now().toUtc().toIso8601String();
+  Future<void> saveBaniOrder(List<int> ids) => _set(baniOrderKey, jsonEncode(ids));
 
-    await _database.transaction((executor) async {
-      await executor.runCustom(
-        'INSERT OR REPLACE INTO app_metadata (key, value, updated_at_utc) VALUES (?, ?, ?)',
-        [boldTextKey, isBold.toString(), now],
-      );
-    });
-  }
+  /// Banis tab layout ('list', 'boxes' or 'order'), or null if never chosen.
+  Future<String?> getBanisView() => _get(banisViewKey);
 
-  Future<ThemeMode> getThemeMode() async {
-    final rows = await _database.read((executor) => executor.runSelect(
-          'SELECT value FROM app_metadata WHERE key = ?',
-          [themeModeKey],
-        ));
+  Future<void> saveBanisView(String value) => _set(banisViewKey, value);
 
-    if (rows.isEmpty) {
-      return ThemeMode.light;
-    }
+  /// Daily Path reminders (About page): true/false once decided, null before
+  /// (they are on by default; the app asks for permission at first start).
+  Future<bool?> getDailyRemindersChoice() async => switch (await _get(dailyRemindersKey)) {
+        'true' => true,
+        'false' => false,
+        _ => null,
+      };
 
-    final value = rows.first['value'] as String;
-    return value == 'dark' ? ThemeMode.dark : ThemeMode.light;
-  }
+  Future<void> saveDailyRemindersEnabled(bool on) => _set(dailyRemindersKey, on.toString());
 
-  Future<void> saveThemeMode(ThemeMode mode) async {
-    final now = DateTime.now().toUtc().toIso8601String();
-    final value = mode == ThemeMode.dark ? 'dark' : 'light';
+  /// When and how the reminders were last scheduled ('2026-12-19|true|Asia/Kolkata'), or null.
+  Future<String?> getRemindersScheduledOn() => _get(remindersScheduledOnKey);
 
-    await _database.transaction((executor) async {
-      await executor.runCustom(
-        'INSERT OR REPLACE INTO app_metadata (key, value, updated_at_utc) VALUES (?, ?, ?)',
-        [themeModeKey, value, now],
-      );
-    });
-  }
-
-  Future<int> getSukhmaniAshtapadiIndex() async {
-    final rows = await _database.read((executor) => executor.runSelect(
-          'SELECT value FROM app_metadata WHERE key = ?',
-          [sukhmaniAshtapadiKey],
-        ));
-
-    if (rows.isEmpty) {
-      return 0;
-    }
-
-    final value = rows.first['value'] as String;
-    return int.tryParse(value) ?? 0;
-  }
-
-  Future<void> saveSukhmaniAshtapadiIndex(int index) async {
-    final now = DateTime.now().toUtc().toIso8601String();
-
-    await _database.transaction((executor) async {
-      await executor.runCustom(
-        'INSERT OR REPLACE INTO app_metadata (key, value, updated_at_utc) VALUES (?, ?, ?)',
-        [sukhmaniAshtapadiKey, index.toString(), now],
-      );
-    });
-  }
+  Future<void> saveRemindersScheduledOn(String date) => _set(remindersScheduledOnKey, date);
 }
 
+/// Settings live in user_tracker.sqlite (with Tracker and Prakarans), not in
+/// the downloadable Shabad database, so a database update never resets them.
 final settingsDataSourceProvider = Provider<SettingsDataSource>((ref) {
-  return SettingsDataSource(ref.watch(localDatabaseProvider));
+  return SettingsDataSource(
+    ref.watch(userTrackerDatabaseProvider),
+    ref.watch(userDataReadyProvider.future),
+  );
 });

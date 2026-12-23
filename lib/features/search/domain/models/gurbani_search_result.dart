@@ -1,5 +1,3 @@
-import 'gurbani_corpus.dart';
-
 enum SearchResultMatch { word, initial }
 
 class GurbaniSearchResult {
@@ -58,14 +56,12 @@ class PunjabiSearchResponse {
   const PunjabiSearchResponse({
     required this.status,
     required this.query,
-    this.corpus,
     this.results = const [],
     this.source,
   });
 
   final PunjabiSearchStatus status;
   final dynamic query;
-  final GurbaniCorpusSummary? corpus;
   final List<GurbaniSearchResult> results;
   final String? source;
 }

@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:gurbani_voice_search/core/constants/app_constants.dart';
-import 'package:gurbani_voice_search/features/search/domain/services/shabad_sync_service.dart';
+import 'src/shabad_sync_service.dart';
 
 void main() async {
   // [AI_GUARD:PERMANENT_LOG] Entry point for Shabad Sync Utility
@@ -24,6 +24,10 @@ void main() async {
   db.execute('CREATE TABLE shabads (id INTEGER PRIMARY KEY, source_id TEXT, writer_id INTEGER, raag_id INTEGER, ang INTEGER)');
   db.execute('CREATE TABLE verses (id INTEGER PRIMARY KEY, shabad_id INTEGER, verse_order INTEGER, gurmukhi TEXT, transliteration TEXT, transliteration_hi TEXT, transliteration_ur TEXT, translation TEXT, translation_pa TEXT, translation_pa_ss TEXT, translation_pa_ft TEXT, translation_pa_ms TEXT, translation_en_bdb TEXT, translation_en_ms TEXT, translation_es TEXT, translation_hi TEXT, first_letter_str TEXT, initials_en TEXT, initials_pa TEXT, main_letters TEXT, visraams TEXT, source_id TEXT, raag_id INTEGER, writer_id INTEGER, ang INTEGER)');
   
+  // Amrit Keertan is a collection (mostly SGGS Shabads): which Shabads are in it,
+  // per section. Lets search filter to it.
+  db.execute('CREATE TABLE amrit_keertan (header_id INTEGER, shabad_id INTEGER, PRIMARY KEY (header_id, shabad_id))');
+  db.execute('CREATE INDEX idx_ak_shabad ON amrit_keertan (shabad_id)');
   db.execute('CREATE INDEX idx_verses_sid ON verses (shabad_id)');
   db.execute('CREATE INDEX idx_shabads_src ON shabads (source_id)');
   db.execute('CREATE INDEX idx_verses_initials_en ON verses (initials_en)');
@@ -54,6 +58,18 @@ void main() async {
       continue;
     }
 
+    if (sId == 'R') {
+      // Rehatnamas are prose chapters (BaniDB /rehats), not paged Gurbani: not searched.
+      print('\n⏭  Skipping $sName [$sId]');
+      continue;
+    }
+    if (sId == 'N') {
+      // Bhai Nand Lal Ji has no pages in BaniDB, only Shabads (ids from 30000).
+      print('\n📥 SYNCING: $sName [$sId] by Shabad id...');
+      await _syncByShabadIds(db, dio, baseUrl, sId, 30000, (count) => totalSynced += count, dbPath);
+      continue;
+    }
+
     print('\n📥 SYNCING: $sName [$sId]');
     await syncService.syncStandardSource(sId, sName, totalSynced, (count) => totalSynced += count);
     print('\n✨ Source $sId complete. Global total: $totalSynced');
@@ -77,6 +93,9 @@ Future<void> _syncSourceALegacy(Database db, Dio dio, String baseUrl, String sId
       final indexRes = await dio.get('$baseUrl/amritkeertan/index/$headerId');
       final shabads = indexRes.data['index'] as List;
       final allShabadIds = shabads.map((s) => s['ShabadID']).where((id) => id != null).toList();
+      for (final id in allShabadIds) {
+        db.execute('INSERT OR IGNORE INTO amrit_keertan VALUES (?, ?)', [headerId, _toInt(id)]);
+      }
       
       const shabadBatchSize = 40;
       for (int i = 0; i < allShabadIds.length; i += shabadBatchSize) {
@@ -103,6 +122,40 @@ Future<void> _syncSourceALegacy(Database db, Dio dio, String baseUrl, String sId
   } catch (e) {
     print('  ❌ FAIL: Source A failed: $e');
   }
+}
+
+/// Fetches Shabads one by one from [firstId] while they belong to [sId]; stops
+/// after 15 ids in a row that are missing or from another source.
+Future<void> _syncByShabadIds(Database db, Dio dio, String baseUrl, String sId, int firstId,
+    Function(int) onSynced, String dbPath) async {
+  final shabadSync = ShabadSyncService(db: db, dio: dio, baseUrl: baseUrl, dbPath: dbPath);
+  var misses = 0, shabads = 0;
+  for (var id = firstId; misses < 15; id++) {
+    Map<String, dynamic>? data;
+    for (var attempt = 0; attempt < 3 && data == null; attempt++) {
+      try {
+        final res = await dio.get('$baseUrl/shabads/$id');
+        if (res.statusCode == 404) break;
+        if (res.statusCode == 200 && res.data is Map) data = res.data as Map<String, dynamic>;
+      } catch (_) {
+        await Future.delayed(const Duration(seconds: 1));
+      }
+    }
+    final info = data?['shabadInfo'];
+    if (info is! Map || info['source']?['sourceId'] != sId) {
+      misses++;
+      continue;
+    }
+    misses = 0;
+    db.execute('BEGIN TRANSACTION');
+    for (final v in (data!['verses'] as List? ?? const [])) {
+      await shabadSync.processVerse(v, sId, id, info: info);
+      onSynced(1);
+    }
+    db.execute('COMMIT');
+    shabads++;
+  }
+  print('  ✅ $sId: $shabads Shabads');
 }
 
 Future<Map<String, dynamic>?> _fetchWithRetry(Dio dio, String url) async {

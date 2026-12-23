@@ -26,6 +26,10 @@ abstract final class AppRoute {
   static const foundation = '/foundation';
 }
 
+/// Navigator of the tabs (inside [AppShell]). Screens opened with Navigator.push
+/// (Prakarans) live here; tapping the open tab again pops back to its first screen.
+final shellNavigatorKey = GlobalKey<NavigatorState>();
+
 GoRouter createAppRouter(Ref ref) {
   final dbListenable = ValueNotifier<AsyncValue<DatabaseStatus>>(const AsyncLoading());
   
@@ -47,6 +51,7 @@ GoRouter createAppRouter(Ref ref) {
         builder: (context, state) => const FoundationPage(),
       ),
       ShellRoute(
+        navigatorKey: shellNavigatorKey,
         builder: (BuildContext context, GoRouterState state, Widget child) {
           return AppShell(currentPath: state.uri.path, child: child);
         },

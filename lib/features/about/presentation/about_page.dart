@@ -1,9 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/database/database_download_notifier.dart';
+import '../../search/data/whisper_speech_service.dart';
+import '../../reminders/data/reminder_scheduler.dart';
+import '../../reminders/domain/daily_reminders.dart';
+import '../../reminders/presentation/daily_reminders_notifier.dart';
+import '../../search/presentation/providers/voice_model_download_provider.dart';
 import '../../settings/presentation/display_settings_notifier.dart';
+import '../../settings/presentation/voice_engine_notifier.dart';
 
 class AboutPage extends ConsumerStatefulWidget {
   const AboutPage({super.key});
@@ -23,9 +31,10 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "Search instantly across Sri Guru Granth Sahib Ji, Dasam Bani, and Vaaran Bhai Gurdas Ji with zero internet required.\n\n"
           "• Gurmukhi First-Letter Search: Type the first letters of words in Gurmukhi (e.g. type 'ਸਸਗ' to find 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ').\n"
           "• Phonetic English Search: Type first letters using English/Roman characters (e.g. type 'kejjb' to find 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ').\n"
-          "• Middle-of-Line Search: You don't have to start from the beginning! Enter continuous word initials starting from anywhere in a Tukk (e.g. 'sgepjc' will find 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ').\n"
+          "• Middle-of-Tukk Search: You don't have to start from the beginning! Enter continuous word initials starting from anywhere in a Tukk (e.g. 'sgepjc' will find 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ').\n"
           "• In-App Custom Keyboard: Tap the keyboard icon in the top-right corner of the Search tab to open the keyboard menu and switch seamlessly between Punjabi (Gurmukhi) and English phonetic keyboard layouts.\n"
-          "• Search History: Tap the clock icon next to the search bar to view your recent searches and reload them with a single tap.",
+          "• Search History: Tap the clock icon next to the search bar to view your recent searches and reload them with a single tap.\n"
+          "• Voice Search: Tap the mic and recite a Tukk; the app finds the Shabad. Offline voice (Beta, slower): turn on Offline Voice Search in About; after a one-time download it also works without internet.",
     },
     "reading": {
       "title": "2. Reading Shabads & Display Controls",
@@ -35,7 +44,9 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• Vishram Pauses: When enabled, main pauses are highlighted in Orange and secondary pauses in Green to guide proper Gurbani recitation.\n"
           "• Pinch-to-Zoom: Pinch anywhere on the reading screen with two fingers to instantly enlarge or reduce font size.\n"
           "• Shabad Navigation: Tap the left or right floating arrows at the bottom of the screen to jump directly to the previous or next Shabad in the original scripture.\n"
-          "• Save to Folders: Tap the folder icon in the top-right bar to save the entire Shabad or the exact highlighted Tukk into your custom Prakaran folders.",
+          "• Save to Folders: Tap the folder icon in the top-right bar to save the entire Shabad or the exact highlighted Tukk into your custom Prakaran folders.\n"
+          "• Copy & Share: Tap the share icon in the top bar to copy the whole Shabad (Gurbani Tukks only, without meanings) or to share what is on the screen as a picture, e.g. on WhatsApp. Works for Banis and Angs too.\n"
+          "• Copy one Tukk: Press and hold any Gurbani Tukk, then tap 'Copy Tukk'.",
     },
     "prakaran": {
       "title": "3. Prakarans (Custom Shabad Folders)",
@@ -43,21 +54,25 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "Organize Gurbani Shabads for special events, programs, or daily contemplation.\n\n"
           "• Create Occasion Folders: Build personal folders (e.g. 'Anand Karaj', 'Morning Routine', 'Gurpurab Keertan', 'Sukhmani Sahib Tukks') and save Shabads into them.\n"
           "• Instant Access: Tap the folder icon on the top-left of the Search home screen to view all your folders.\n"
-          "• Exact Tukk Highlighting: Tapping any saved entry inside a folder automatically opens the Shabad and scrolls straight to the exact Tukk you saved.",
+          "• Exact Tukk Highlighting: Tapping any saved entry inside a folder automatically opens the Shabad and scrolls straight to the exact Tukk you saved.\n"
+          "• Collections: Ready-made folders for Gurpurabs, Shaheedi Purabs, festivals, Sangrand, life events (Anand Karaj, Antim Ardas…), themes and Kirtan Topics (ਕੀਰਤਨ ਪ੍ਰਕਰਣ). They update by themselves when new Shabads are added. The first time (and after an update) setting them up takes a few seconds.",
     },
     "nitnem": {
       "title": "4. Nitnem & Banis (Daily Routine)",
       "description":
-          "Read daily prayers in their exact liturgical sequence with custom routine ordering.\n\n"
-          "• Drag & Drop Reordering: Hold and drag any Bani up or down in the Nitnem list to match your personal daily Maryada routine.\n"
-          "• Sukhmani Sahib Ashtapadi Pagination: Sukhmani Sahib is split into 24 clean Ashtapadis with dark blue Salok styling and bottom page-turning arrows for effortless reading.\n"
+          "Read the daily Banis, grouped like a Gutka Sahib, in your own order.\n\n"
+          "• Groups: Nitnem (Amritvela, Evening & Night), Popular Banis, Dasam Bani, Life events, Seasons, more Banis from Sri Guru Granth Sahib, Vaaran and Bhagat Bani. Tap a group's title to open or close it.\n"
+          "• List or Boxes: Use the buttons at the top of the Banis tab to show the Banis as a list or as coloured boxes.\n"
+          "• My Order: The third button shows one list. Hold and drag any Bani up or down to match your personal daily Maryada; this order is used everywhere.\n"
+          "• Next / Previous Bani: The arrows at the bottom of a Bani (and the 'Next' button at its end) open the next or previous Bani in your order.\n"
+          "• Jump to any Pauri: Tap the list icon in any Bani to jump straight to a Pauri, Chhand or section (Sukhmani Sahib: its 24 Ashtapadis, with dark blue Saloks; it reopens where you left off).\n"
           "• Full Customization: Enjoy Vishrams, Larivaar mode, Punjabi/English meanings, and 2-finger Pinch-to-Zoom across all Banis.",
     },
     "sggs": {
       "title": "5. Whole Sri Guru Granth Sahib Ji (1430 Angs)",
       "description":
           "Read the entire holy scripture Ang-by-Ang directly inside the app.\n\n"
-          "• Convenient Access: Sri Guru Granth Sahib Ji is included directly in the Bani list (immediately after Aasa Ki Var).\n"
+          "• Convenient Access: Sri Guru Granth Sahib Ji is in the Banis tab, under Popular Banis.\n"
           "• Ang Turning Arrows: Use the bottom left and right floating arrows to turn Angs smoothly from Ang 1 to Ang 1430.\n"
           "• Direct Ang Jump: Tap the 'Ang X / 1430' button at the bottom to open a numeric keypad dialog, type any Ang number (e.g. 500), and jump there instantly.\n"
           "• Reading Options: Fully supports Pinch-to-Zoom, Larivaar script, Vishrams, and translations.",
@@ -73,38 +88,55 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• Live Analytics & Trends: View progress bars, daily averages, required daily targets, and color-coded status badges (Ahead, On Track, Behind).\n"
           "• Goal Management: Tap any goal card for detailed history logs, or swipe left on a goal card to delete it.",
     },
+    "reminders": {
+      "title": "7. Daily Path Reminders",
+      "description":
+          "Gentle reminders through the day, each with a different Tukk of Gurbani.\n\n"
+          "• 4:00 AM, Amritvela: Japji Sahib\n"
+          "• 4:00 PM: Sukhmani Sahib\n"
+          "• 7:00 PM: Rehras Sahib\n"
+          "• 10:00 PM: Sohila Sahib\n"
+          "• Tap a reminder to open its Bani straight away.\n"
+          "• The first time you open the app, it asks whether you want them.\n"
+          "• Turn them on or off with 'Daily Path Reminders' at the top of this page.",
+    },
   };
 
   static const Map<String, Map<String, String>> _walkthroughPunjabi = {
     "search": {
       "title": "੧. ਸ਼ਬਦ ਖੋਜ ਅਤੇ ਕਸਟਮ ਕੀਬੋਰਡ",
       "description":
-          "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ ਵਿੱਚ ਤੇਜ਼ੀ ਨਾਲ ਖੋਜ ਕਰੋ। ਪੰਜਾਬੀ ਦੇ ਪਹਿਲੇ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'ਸਸਗ' ਨਾਲ 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ') ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਫੋਨੇਟਿਕ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'kejjb' ਨਾਲ 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ') ਨਾਲ ਖੋਜ ਕਰੋ। ਤੁਕ ਦੇ ਵਿਚਕਾਰਲੇ ਸ਼ਬਦਾਂ ਨਾਲ ਵੀ ਖੋਜ (ਜਿਵੇਂ: 'sgepjc' ਨਾਲ 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ') ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ। ਕੀਬੋਰਡ ਦਾ ਲੇਆਉਟ ਬਦਲਣ ਲਈ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਕੀਬੋਰਡ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਪਹਿਲਾਂ ਕੀਤੀਆਂ ਖੋਜਾਂ ਵੇਖਣ ਲਈ ਘੜੀ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ।",
+          "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ ਵਿੱਚ ਤੇਜ਼ੀ ਨਾਲ ਖੋਜ ਕਰੋ। ਪੰਜਾਬੀ ਦੇ ਪਹਿਲੇ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'ਸਸਗ' ਨਾਲ 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ') ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਫੋਨੇਟਿਕ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'kejjb' ਨਾਲ 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ') ਨਾਲ ਖੋਜ ਕਰੋ। ਤੁਕ ਦੇ ਵਿਚਕਾਰਲੇ ਸ਼ਬਦਾਂ ਨਾਲ ਵੀ ਖੋਜ (ਜਿਵੇਂ: 'sgepjc' ਨਾਲ 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ') ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ। ਕੀਬੋਰਡ ਦਾ ਲੇਆਉਟ ਬਦਲਣ ਲਈ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਕੀਬੋਰਡ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਪਹਿਲਾਂ ਕੀਤੀਆਂ ਖੋਜਾਂ ਵੇਖਣ ਲਈ ਘੜੀ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਮਾਈਕ ਦਬਾ ਕੇ ਕੋਈ ਤੁਕ ਬੋਲੋ, ਐਪ ਸ਼ਬਦ ਲੱਭ ਦੇਵੇਗੀ। ਔਫਲਾਈਨ ਆਵਾਜ਼ (Beta, ਹੌਲੀ): About ਵਿੱਚ Offline Voice Search ਚਾਲੂ ਕਰੋ; ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਤੋਂ ਬਾਅਦ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਬੋਲ ਕੇ ਖੋਜ ਹੁੰਦੀ ਹੈ।",
     },
     "reading": {
       "title": "੨. ਸ਼ਬਦ ਪੜ੍ਹਨਾ ਅਤੇ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ",
       "description":
-          "ਸ਼ਬਦ ਪੜ੍ਹਦੇ ਸਮੇਂ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਗੀਅਰ (⚙️) ਆਈਕਨ ਦਬਾ ਕੇ ਪੰਜਾਬੀ/ਅੰਗਰੇਜ਼ੀ ਅਰਥ, ਉਚਾਰਨ (Transliteration), ਹਿੰਦੀ ਲਿਖਤ, ਵਿਸ਼ਰਾਮ (ਰੰਗਦਾਰ ਠਹਿਰਾਵ - ਮੁੱਖ ਠਹਿਰਾਵ ਨਾਰੰਗੀ/Orange ਅਤੇ ਸਹਾਇਕ ਠਹਿਰਾਵ ਹਰੇ/Green ਰੰਗ ਵਿੱਚ), ਅਤੇ ਲੜੀਵਾਰ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ। ਦੋ ਉਂਗਲਾਂ ਨਾਲ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਕਰਕੇ ਲਿਖਤ ਦਾ ਆਕਾਰ ਵਧਾਓ ਜਾਂ ਘਟਾਓ। ਹੇਠਾਂ ਖੱਬੇ/ਸੱਜੇ ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਸ਼ਬਦ 'ਤੇ ਜਾਓ। ਫੋਲਡਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ ਜਾਂ ਕੋਈ ਖਾਸ ਤੁਕ ਸੰਭਾਲੋ।",
+          "ਸ਼ਬਦ ਪੜ੍ਹਦੇ ਸਮੇਂ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਗੀਅਰ (⚙️) ਆਈਕਨ ਦਬਾ ਕੇ ਪੰਜਾਬੀ/ਅੰਗਰੇਜ਼ੀ ਅਰਥ, ਉਚਾਰਨ (Transliteration), ਹਿੰਦੀ ਲਿਖਤ, ਵਿਸ਼ਰਾਮ (ਰੰਗਦਾਰ ਠਹਿਰਾਵ - ਮੁੱਖ ਠਹਿਰਾਵ ਨਾਰੰਗੀ/Orange ਅਤੇ ਸਹਾਇਕ ਠਹਿਰਾਵ ਹਰੇ/Green ਰੰਗ ਵਿੱਚ), ਅਤੇ ਲੜੀਵਾਰ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ। ਦੋ ਉਂਗਲਾਂ ਨਾਲ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਕਰਕੇ ਲਿਖਤ ਦਾ ਆਕਾਰ ਵਧਾਓ ਜਾਂ ਘਟਾਓ। ਹੇਠਾਂ ਖੱਬੇ/ਸੱਜੇ ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਸ਼ਬਦ 'ਤੇ ਜਾਓ। ਫੋਲਡਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ ਜਾਂ ਕੋਈ ਖਾਸ ਤੁਕ ਸੰਭਾਲੋ। ਉੱਪਰ ਸ਼ੇਅਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ (ਸਿਰਫ਼ ਗੁਰਬਾਣੀ ਦੀਆਂ ਤੁਕਾਂ) ਕਾਪੀ ਕਰੋ ਜਾਂ ਸਕਰੀਨ ਦੀ ਤਸਵੀਰ ਸਾਂਝੀ ਕਰੋ। ਕਿਸੇ ਇੱਕ ਤੁਕ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ 'Copy Tukk' ਦਬਾ ਕੇ ਉਹ ਤੁਕ ਕਾਪੀ ਕਰੋ।",
     },
     "prakaran": {
       "title": "੩. ਪ੍ਰਕਰਣ (ਕਸਟਮ ਸ਼ਬਦ ਫੋਲਡਰ)",
       "description":
-          "ਆਪਣੇ ਕਸਟਮ ਫੋਲਡਰ (ਜਿਵੇਂ: ਆਨੰਦ ਕਾਰਜ, ਸਵੇਰ ਦੀ ਰੁਟੀਨ) ਬਣਾਓ ਅਤੇ ਵੱਖ-ਵੱਖ ਮੌਕਿਆਂ ਲਈ ਸ਼ਬਦਾਂ ਨੂੰ ਸੁਵਿਧਾਜਨਕ ਢੰਗ ਨਾਲ ਸੰਭਾਲੋ। Search ਟੈਬ ਵਿੱਚ ਉੱਪਰ ਖੱਬੇ ਪਾਸੇ ਵਾਲੇ ਆਈਕਨ ਤੋਂ ਸੰਭਾਲੇ ਹੋਏ ਫੋਲਡਰ ਖੋਲ੍ਹੋ। ਕਿਸੇ ਵੀ ਸੰਭਾਲੀ ਹੋਈ ਐਂਟਰੀ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਸਿੱਧਾ ਉਸੇ ਤੁਕ 'ਤੇ ਪਹੁੰਚ ਜਾਵੋਗੇ।",
+          "ਆਪਣੇ ਕਸਟਮ ਫੋਲਡਰ (ਜਿਵੇਂ: ਆਨੰਦ ਕਾਰਜ, ਸਵੇਰ ਦੀ ਰੁਟੀਨ) ਬਣਾਓ ਅਤੇ ਵੱਖ-ਵੱਖ ਮੌਕਿਆਂ ਲਈ ਸ਼ਬਦਾਂ ਨੂੰ ਸੁਵਿਧਾਜਨਕ ਢੰਗ ਨਾਲ ਸੰਭਾਲੋ। Search ਟੈਬ ਵਿੱਚ ਉੱਪਰ ਖੱਬੇ ਪਾਸੇ ਵਾਲੇ ਆਈਕਨ ਤੋਂ ਸੰਭਾਲੇ ਹੋਏ ਫੋਲਡਰ ਖੋਲ੍ਹੋ। ਕਿਸੇ ਵੀ ਸੰਭਾਲੀ ਹੋਈ ਐਂਟਰੀ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਸਿੱਧਾ ਉਸੇ ਤੁਕ 'ਤੇ ਪਹੁੰਚ ਜਾਵੋਗੇ। Collections ਵਿੱਚ ਗੁਰਪੁਰਬਾਂ, ਸ਼ਹੀਦੀ ਪੁਰਬਾਂ, ਤਿਉਹਾਰਾਂ, ਸੰਗਰਾਂਦ, ਜੀਵਨ ਸੰਸਕਾਰਾਂ (ਅਨੰਦ ਕਾਰਜ, ਅੰਤਿਮ ਅਰਦਾਸ ਆਦਿ) ਵਿਸ਼ਿਆਂ ਅਤੇ ਕੀਰਤਨ ਪ੍ਰਕਰਣਾਂ ਲਈ ਤਿਆਰ ਫੋਲਡਰ ਹਨ, ਜੋ ਨਵੇਂ ਸ਼ਬਦ ਜੁੜਨ 'ਤੇ ਆਪਣੇ ਆਪ ਅੱਪਡੇਟ ਹੋ ਜਾਂਦੇ ਹਨ। ਪਹਿਲੀ ਵਾਰ (ਅਤੇ ਅੱਪਡੇਟ ਮਗਰੋਂ) ਇਹਨਾਂ ਨੂੰ ਤਿਆਰ ਕਰਨ ਵਿੱਚ ਕੁਝ ਸਕਿੰਟ ਲੱਗਦੇ ਹਨ।",
     },
     "nitnem": {
       "title": "੪. ਨਿਤਨੇਮ ਅਤੇ ਬਾਣੀਆਂ",
       "description":
-          "ਆਪਣੀ ਰੋਜ਼ਾਨਾ ਦੀ ਮਰਯਾਦਾ ਅਨੁਸਾਰ ਕਿਸੇ ਵੀ ਬਾਣੀ ਨੂੰ ਦਬਾ ਕੇ ਉੱਪਰ ਜਾਂ ਹੇਠਾਂ ਖਿਸਕਾ ਕੇ ਕ੍ਰਮ ਬਦਲੋ। ਸੁਖਮਨੀ ਸਾਹਿਬ ਨੂੰ ੨੪ ਅਸ਼ਟਪਦੀਆਂ ਵਿੱਚ ਵੰਡਿਆ ਗਿਆ ਹੈ, ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਗੂੜ੍ਹੇ ਨੀਲੇ ਰੰਗ ਦੇ ਸਲੋਕ ਅਤੇ ਅੰਗ ਬਦਲਣ ਲਈ ਤੀਰ ਦਿੱਤੇ ਗਏ ਹਨ। ਲੜੀਵਾਰ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਦੀ ਵੀ ਸਹੂਲਤ ਉਪਲਬਧ ਹੈ।",
+          "ਬਾਣੀਆਂ ਗੁਟਕਾ ਸਾਹਿਬ ਵਾਂਗ ਸਮੂਹਾਂ ਵਿੱਚ ਹਨ: ਨਿਤਨੇਮ (ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਸ਼ਾਮ ਅਤੇ ਰਾਤ), ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ, ਦਸਮ ਬਾਣੀ, ਜੀਵਨ ਸੰਸਕਾਰ, ਰੁੱਤਾਂ, ਹੋਰ ਬਾਣੀਆਂ, ਵਾਰਾਂ ਅਤੇ ਭਗਤ ਬਾਣੀ। ਸਮੂਹ ਦੇ ਨਾਮ 'ਤੇ ਦਬਾ ਕੇ ਉਸਨੂੰ ਖੋਲ੍ਹੋ ਜਾਂ ਬੰਦ ਕਰੋ। ਉੱਪਰਲੇ ਬਟਨਾਂ ਨਾਲ ਸੂਚੀ ਜਾਂ ਰੰਗਦਾਰ ਡੱਬੇ ਚੁਣੋ। ਤੀਜੇ ਬਟਨ ਵਿੱਚ ਕਿਸੇ ਵੀ ਬਾਣੀ ਨੂੰ ਦਬਾ ਕੇ ਉੱਪਰ ਜਾਂ ਹੇਠਾਂ ਖਿਸਕਾਓ ਅਤੇ ਆਪਣੀ ਮਰਯਾਦਾ ਅਨੁਸਾਰ ਕ੍ਰਮ ਬਣਾਓ। ਬਾਣੀ ਦੇ ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰ ਤੁਹਾਡੇ ਕ੍ਰਮ ਅਨੁਸਾਰ ਅਗਲੀ ਜਾਂ ਪਿਛਲੀ ਬਾਣੀ ਖੋਲ੍ਹਦੇ ਹਨ। ਸੂਚੀ ਵਾਲੇ ਆਈਕਨ ਨਾਲ ਕਿਸੇ ਵੀ ਪਉੜੀ ਜਾਂ ਹਿੱਸੇ 'ਤੇ ਜਾਓ: ਸੁਖਮਨੀ ਸਾਹਿਬ ਦੀਆਂ ੨੪ ਅਸ਼ਟਪਦੀਆਂ ਹਨ (ਸਲੋਕ ਗੂੜ੍ਹੇ ਨੀਲੇ ਰੰਗ ਵਿੱਚ), ਅਤੇ ਇਹ ਉੱਥੋਂ ਹੀ ਖੁੱਲ੍ਹਦੀ ਹੈ ਜਿੱਥੇ ਤੁਸੀਂ ਛੱਡੀ ਸੀ। ਲੜੀਵਾਰ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਦੀ ਵੀ ਸਹੂਲਤ ਹੈ।",
     },
     "sggs": {
       "title": "੫. ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ (੧੪੩੦ ਅੰਗ)",
       "description":
-          "ਬਾਣੀਆਂ ਦੀ ਸੂਚੀ ਵਿੱਚ (ਆਸਾ ਕੀ ਵਾਰ ਤੋਂ ਬਾਅਦ) ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਪੜ੍ਹੋ। ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰਾਂ ਨਾਲ ਅੰਗ ਬਦਲੋ ਜਾਂ 'Ang X / 1430' 'ਤੇ ਦਬਾ ਕੇ ਮਨਚਾਹਾ ਅੰਗ ਨੰਬਰ ਲਿਖੋ ਅਤੇ ਤੁਰੰਤ ਉਸ ਅੰਗ 'ਤੇ ਪਹੁੰਚੋ।",
+          "ਬਾਣੀਆਂ ਟੈਬ ਵਿੱਚ 'ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ' ਹੇਠਾਂ ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਪੜ੍ਹੋ। ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰਾਂ ਨਾਲ ਅੰਗ ਬਦਲੋ ਜਾਂ 'Ang X / 1430' 'ਤੇ ਦਬਾ ਕੇ ਮਨਚਾਹਾ ਅੰਗ ਨੰਬਰ ਲਿਖੋ ਅਤੇ ਤੁਰੰਤ ਉਸ ਅੰਗ 'ਤੇ ਪਹੁੰਚੋ।",
     },
     "tracker": {
       "title": "੬. ਨਿਤਨੇਮ ਟਰੈਕਰ (ਆਤਮਿਕ ਤਰੱਕੀ)",
       "description":
           "ਮੂਲ ਮੰਤਰ, ਸਿਮਰਨ, ਬਾਣੀਆਂ ਦੀ ਗਿਣਤੀ ਜਾਂ ਸਹਿਜ ਪਾਠ ਲਈ ਆਪਣੇ ਟੀਚੇ ਬਣਾਓ। Raw Units, ਮਾਲਾ (੧੦੮ ਇਕਾਈਆਂ) ਅਤੇ ਅੰਗਾਂ ਦਾ ਸਮਰਥਨ ਹੈ। ਨਿਰਧਾਰਤ ਸਮਾਂ ਜਾਂ 'ਕੋਈ ਅੰਤਿਮ ਮਿਤੀ ਨਹੀਂ' ਚੁਣ ਸਕਦੇ ਹੋ। ਅੱਜ ਜਾਂ ਪਿਛਲੀਆਂ ਮਿਤੀਆਂ ਦੀ ਪ੍ਰਗਤੀ ਦਰਜ ਕਰੋ। ਲਾਈਵ ਪ੍ਰਗਤੀ ਪੱਟੀ, ਰੋਜ਼ਾਨਾ ਔਸਤ, ਉਮੀਦ ਕੀਤੀ ਪ੍ਰਗਤੀ ਅਤੇ ਰੰਗਾਂ ਰਾਹੀਂ ਸਥਿਤੀ (ਅੱਗੇ, ਸਹੀ ਰਾਹ 'ਤੇ, ਜਾਂ ਪਿੱਛੇ) ਵੇਖੋ। ਕਿਸੇ ਟੀਚੇ ਨੂੰ ਮਿਟਾਉਣ ਲਈ ਖੱਬੇ ਵੱਲ ਸਵਾਈਪ ਕਰੋ।",
+    },
+    "reminders": {
+      "title": "੭. ਰੋਜ਼ਾਨਾ ਪਾਠ ਦੀ ਯਾਦ (Reminders)",
+      "description":
+          "ਦਿਨ ਵਿੱਚ ਚਾਰ ਵਾਰ, ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਨਵੀਂ ਤੁਕ ਨਾਲ ਪਾਠ ਦੀ ਯਾਦ: ਸਵੇਰੇ ੪ ਵਜੇ ਅੰਮ੍ਰਿਤ ਵੇਲਾ (ਜਪੁਜੀ ਸਾਹਿਬ), ਬਾਅਦ ਦੁਪਹਿਰ ੪ ਵਜੇ ਸੁਖਮਨੀ ਸਾਹਿਬ, ਸ਼ਾਮ ੭ ਵਜੇ ਰਹਰਾਸਿ ਸਾਹਿਬ ਅਤੇ ਰਾਤ ੧੦ ਵਜੇ ਸੋਹਿਲਾ ਸਾਹਿਬ। ਯਾਦ ਵਾਲੇ ਸੁਨੇਹੇ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਉਹ ਬਾਣੀ ਸਿੱਧੀ ਖੁੱਲ੍ਹ ਜਾਂਦੀ ਹੈ। ਐਪ ਪਹਿਲੀ ਵਾਰ ਖੋਲ੍ਹਣ 'ਤੇ ਪੁੱਛਦੀ ਹੈ ਕਿ ਕੀ ਤੁਸੀਂ ਇਹ ਯਾਦ ਚਾਹੁੰਦੇ ਹੋ। ਇਸ ਪੰਨੇ ਦੇ ਉੱਪਰ 'Daily Path Reminders' ਨਾਲ ਇਹਨਾਂ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ।",
     },
   };
 
@@ -119,7 +151,6 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     final tintedCard = isDark ? cs.surfaceContainer : cs.primaryContainer.withValues(alpha: 0.45);
 
     final walkthroughData = _isPunjabiLanguage ? _walkthroughPunjabi : _walkthroughEnglish;
-    final featureKeys = ["search", "reading", "prakaran", "nitnem", "sggs", "tracker"];
 
     return Scaffold(
       appBar: AppBar(
@@ -141,20 +172,37 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 ),
                 child: Column(
                   children: [
-                    SwitchListTile(
-                      secondary: Icon(Icons.format_bold, size: 28, color: cs.primary),
+                    ListTile(
+                      leading: Icon(Icons.format_bold, size: 28, color: cs.primary),
                       title: Text(
-                        'Bold Text Mode (A-Z Bold)',
+                        'Text Weight',
                         style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
                       ),
-                      subtitle: Text(
-                        'Make all text across the entire app bold for easier reading.',
-                        style: TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Makes all text in the app bolder for easier reading.',
+                              style: TextStyle(fontSize: 13, fontWeight: isBold ? boldWeight : FontWeight.normal),
+                            ),
+                            const SizedBox(height: 8),
+                            SegmentedButton<TextBoldness>(
+                              showSelectedIcon: false,
+                              segments: [
+                                for (final level in TextBoldness.values)
+                                  ButtonSegment(
+                                    value: level,
+                                    label: Text(level.label, style: TextStyle(fontWeight: level == TextBoldness.normal ? FontWeight.normal : level.weight)),
+                                  ),
+                              ],
+                              selected: {ref.watch(textBoldnessProvider).value ?? TextBoldness.normal},
+                              onSelectionChanged: (s) => ref.read(textBoldnessProvider.notifier).setLevel(s.first),
+                            ),
+                          ],
+                        ),
                       ),
-                      value: isBold,
-                      onChanged: (_) {
-                        ref.read(boldTextSettingsProvider.notifier).toggleBoldText();
-                      },
                     ),
                     const Divider(height: 1),
                     SwitchListTile(
@@ -169,19 +217,28 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       ),
                       subtitle: Text(
                         'Switch to dark colors for comfortable reading in low light / night.',
-                        style: TextStyle(fontSize: 13, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                        style: TextStyle(fontSize: 13, fontWeight: isBold ? boldWeight : FontWeight.normal),
                       ),
                       value: isDark,
                       onChanged: (_) {
                         ref.read(themeModeSettingsProvider.notifier).toggleThemeMode();
                       },
                     ),
+                    if (ReminderScheduler.isSupported) ...[
+                      const Divider(height: 1),
+                      _buildRemindersTile(cs, isBold),
+                    ],
+                    if (WhisperSpeechService.isSupportedPlatform) ...[
+                      const Divider(height: 1),
+                      _buildVoiceEngineTile(cs, isBold),
+                    ],
                   ],
                 ),
               ),
               const SizedBox(height: 12),
 
-              Card(
+              // Not on the web: there the databases can't be downloaded from here.
+              if (!kIsWeb) Card(
                 color: cardColor,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -199,12 +256,13 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Offline Gurbani Database',
-                              style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.bold : FontWeight.w600),
+                              'Gurbani Databases (offline)',
+                              style: TextStyle(fontSize: 16, fontWeight: isBold ? boldWeight : FontWeight.w600),
                             ),
                             Text(
-                              'Download or update the full offline database',
-                              style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                              'Shabads (Sri Guru Granth Sahib Ji, Dasam Granth, Vaaran…) and Nitnem Banis, '
+                              'about 330 MB. Download them again to get the latest corrections.',
+                              style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? boldWeight : FontWeight.normal),
                             ),
                           ],
                         ),
@@ -217,12 +275,36 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         ),
-                        child: Text('Update', style: TextStyle(fontWeight: isBold ? FontWeight.w900 : FontWeight.bold)),
+                        child: Text('Download again', style: TextStyle(fontWeight: isBold ? FontWeight.w900 : FontWeight.bold)),
                       ),
                     ],
                   ),
                 ),
               ),
+              if (!kIsWeb) ...[
+                const SizedBox(height: 12),
+                Card(
+                  color: cardColor,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(color: cs.outlineVariant),
+                  ),
+                  child: ListTile(
+                    leading: Icon(Icons.delete_outline, color: cs.error, size: 28),
+                    title: Text(
+                      'Remove Offline Data',
+                      style: TextStyle(fontSize: 16, fontWeight: isBold ? boldWeight : FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      'Frees up to about 600 MB: deletes the Shabads and Nitnem databases and the offline voice. '
+                      'Settings, history, Trackers and Prakarans are kept.',
+                      style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? boldWeight : FontWeight.normal),
+                    ),
+                    onTap: _confirmRemoveDownloadedData,
+                  ),
+                ),
+              ],
 
               const SizedBox(height: 32),
               const Divider(),
@@ -274,17 +356,16 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 _isPunjabiLanguage 
                     ? 'ਕਿਸੇ ਵੀ ਫੀਚਰ \'ਤੇ ਦਬਾਓ ਅਤੇ ਉਸ ਬਾਰੇ ਪੂਰੀ ਜਾਣਕਾਰੀ ਪੜ੍ਹੋ:'
                     : 'Tap on any feature below to expand and learn how to use it:',
-                style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant, fontWeight: isBold ? boldWeight : FontWeight.normal),
               ),
               const SizedBox(height: 16),
 
               // Accordion List
               Column(
-                children: List.generate(featureKeys.length, (index) {
-                  final key = featureKeys[index];
-                  final item = walkthroughData[key]!;
+                children: List.generate(_featureKeys.length, (index) {
+                  final item = walkthroughData[_featureKeys[index]]!;
                   final isExpanded = _expandedIndex == index;
-                  final IconData icon = _getFeatureIcon(index);
+                  final icon = _featureIcons[index];
 
                   return Card(
                     margin: const EdgeInsets.only(bottom: 12),
@@ -345,7 +426,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                                 style: TextStyle(
                                   fontSize: 15.5,
                                   height: 1.6,
-                                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                                   color: cs.onSurface,
                                 ),
                               ),
@@ -393,33 +474,16 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       const SizedBox(height: 12),
                       Text(
                         'Gurbani Sagar is fully accessible on any web browser, tablet, or Apple iPhone flawlessly!',
-                        style: TextStyle(fontSize: 14.5, height: 1.5, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                        style: TextStyle(fontSize: 14.5, height: 1.5, fontWeight: isBold ? boldWeight : FontWeight.normal),
                       ),
                       const SizedBox(height: 16),
                       InkWell(
                         onTap: () async {
-                          final uri = Uri.parse('https://gurbani-voice-searcher.web.app');
+                          var launched = false;
                           try {
-                            final launched = await launchUrl(
-                              uri,
-                              mode: LaunchMode.externalApplication,
-                            );
-                            if (!launched) {
-                              await Clipboard.setData(const ClipboardData(text: 'https://gurbani-voice-searcher.web.app'));
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Link copied to clipboard: https://gurbani-voice-searcher.web.app')),
-                                );
-                              }
-                            }
-                          } catch (_) {
-                            await Clipboard.setData(const ClipboardData(text: 'https://gurbani-voice-searcher.web.app'));
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Link copied to clipboard: https://gurbani-voice-searcher.web.app')),
-                              );
-                            }
-                          }
+                            launched = await launchUrl(Uri.parse(_webAppUrl), mode: LaunchMode.externalApplication);
+                          } catch (_) {}
+                          if (!launched) await _copy(_webAppUrl, 'Link copied to clipboard: $_webAppUrl');
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -453,7 +517,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       const SizedBox(height: 8),
                       Text(
                         '🎉 Done! Gurbani Sagar will appear as an app icon on your iPhone home screen and work offline just like a native app!',
-                        style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: cs.primary, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                        style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: cs.primary, fontWeight: isBold ? boldWeight : FontWeight.normal),
                       ),
                     ],
                   ),
@@ -478,11 +542,14 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                         children: [
                           Icon(Icons.email_outlined, color: cs.primary, size: 28),
                           const SizedBox(width: 12),
-                          Text(
-                            'Feedback & Suggestions',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                          // Expanded: on narrow phones the title wraps instead of overflowing.
+                          Expanded(
+                            child: Text(
+                              'Feedback & Suggestions',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -490,7 +557,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       const SizedBox(height: 8),
                       Text(
                         'Have a suggestion, feedback, or found an issue? Reach out directly to help us improve Gurbani Sagar for the entire Sangat.',
-                        style: TextStyle(fontSize: 14.5, height: 1.5, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                        style: TextStyle(fontSize: 14.5, height: 1.5, fontWeight: isBold ? boldWeight : FontWeight.normal),
                       ),
                       const SizedBox(height: 16),
                       Wrap(
@@ -499,20 +566,15 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                         children: [
                           ElevatedButton.icon(
                             onPressed: () async {
-                              final Uri emailUri = Uri(
+                              final emailUri = Uri(
                                 scheme: 'mailto',
-                                path: 'hempreetsingh001@gmail.com',
+                                path: _email,
                                 queryParameters: {'subject': 'Gurbani Sagar Feedback'},
                               );
                               if (await canLaunchUrl(emailUri)) {
                                 await launchUrl(emailUri);
                               } else {
-                                await Clipboard.setData(const ClipboardData(text: 'hempreetsingh001@gmail.com'));
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Email copied to clipboard: hempreetsingh001@gmail.com')),
-                                  );
-                                }
+                                await _copy(_email, 'Email copied to clipboard: $_email');
                               }
                             },
                             icon: const Icon(Icons.send),
@@ -523,14 +585,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                             ),
                           ),
                           OutlinedButton.icon(
-                            onPressed: () async {
-                              await Clipboard.setData(const ClipboardData(text: 'hempreetsingh001@gmail.com'));
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Email copied: hempreetsingh001@gmail.com')),
-                                );
-                              }
-                            },
+                            onPressed: () => _copy(_email, 'Email copied: $_email'),
                             icon: const Icon(Icons.copy),
                             label: const Text('Copy Email'),
                           ),
@@ -559,7 +614,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 style: TextStyle(
                   fontSize: 15,
                   height: 1.5,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                   color: cs.onSurface,
                 ),
               ),
@@ -579,7 +634,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                   fontSize: 14,
                   height: 1.5,
                   color: cs.onSurfaceVariant,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isBold ? boldWeight : FontWeight.normal,
                 ),
               ),
               const SizedBox(height: 12),
@@ -593,7 +648,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                   style: textTheme.bodySmall?.copyWith(
                     fontSize: 14,
                     fontStyle: FontStyle.italic,
-                    fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                    fontWeight: isBold ? boldWeight : FontWeight.normal,
                   ),
                 ),
               ),
@@ -605,16 +660,25 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     );
   }
 
-  IconData _getFeatureIcon(int index) {
-    switch (index) {
-      case 0: return Icons.search;
-      case 1: return Icons.menu_book;
-      case 2: return Icons.folder_special;
-      case 3: return Icons.auto_stories;
-      case 4: return Icons.import_contacts;
-      case 5: return Icons.track_changes;
-      default: return Icons.help_outline;
-    }
+  static const _webAppUrl = 'https://gurbani-voice-searcher.web.app';
+  static const _email = 'hempreetsingh001@gmail.com';
+
+  /// Guide sections in display order, with their icons.
+  static const _featureKeys = ['search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker', 'reminders'];
+  static const _featureIcons = [
+    Icons.search,
+    Icons.menu_book,
+    Icons.folder_special,
+    Icons.auto_stories,
+    Icons.import_contacts,
+    Icons.track_changes,
+    Icons.notifications_active_outlined,
+  ];
+
+  /// Copies [text] and confirms it in a SnackBar.
+  Future<void> _copy(String text, String message) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showDownloadDialog(BuildContext context) {
@@ -637,7 +701,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Database Update', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Text('Download Gurbani Databases', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     IconButton(
                       icon: const Icon(Icons.close),
                       onPressed: () => Navigator.pop(context),
@@ -653,6 +717,274 @@ class _AboutPageState extends ConsumerState<AboutPage> {
         ),
       ),
     );
+  }
+
+  /// Offline (Whisper) vs online (Google / Apple) voice search.
+  Widget _buildVoiceEngineTile(ColorScheme cs, bool isBold) {
+    final engine = ref.watch(voiceEngineProvider).value;
+    final modelReady = ref.watch(whisperModelReadyProvider).value ?? false;
+    final isWhisper = engine == VoiceEngine.whisper;
+    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+    final onlineName = isAndroid ? 'Google' : 'Apple';
+    final status = !isWhisper
+        ? (isAndroid && modelReady
+            ? 'Off: using Google voice recognition. Without internet, offline voice search is used automatically.'
+            : 'Off: using $onlineName voice recognition (needs internet).')
+        : modelReady
+            ? 'Recognises your voice on this device. No internet needed.'
+            : 'Offline voice is not downloaded yet, so $onlineName voice recognition is used for now.';
+    return Column(
+      children: [
+        SwitchListTile(
+          secondary: Icon(isWhisper ? Icons.mic : Icons.mic_none, size: 28, color: cs.primary),
+          title: Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                'Offline Voice Search',
+                style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(color: cs.secondary, borderRadius: BorderRadius.circular(6)),
+                child: Text(
+                  'BETA',
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: cs.onSecondary),
+                ),
+              ),
+            ],
+          ),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(status, style: TextStyle(fontSize: 13, fontWeight: isBold ? boldWeight : FontWeight.normal)),
+              const SizedBox(height: 6),
+              // The Beta note is always bold and boxed, so it stands out.
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: cs.secondaryContainer,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  'Beta: offline voice search is slower and may sometimes mishear. '
+                  'Online voice search is more reliable.',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: cs.onSecondaryContainer),
+                ),
+              ),
+            ],
+          ),
+          value: isWhisper,
+          onChanged: engine == null ? null : (on) => _onVoiceSwitch(on, modelReady),
+        ),
+        _buildVoiceModelRow(cs, modelReady, isWhisper),
+      ],
+    );
+  }
+
+  /// The switch only turns on once offline voice is on the phone: without it,
+  /// turning on asks first (Beta warning) and downloads; it turns on when done.
+  void _onVoiceSwitch(bool on, bool modelReady) {
+    final engine = ref.read(voiceEngineProvider.notifier);
+    final download = ref.read(voiceModelDownloadProvider.notifier);
+    final action = voiceSwitchAction(on: on, modelReady: modelReady, download: ref.read(voiceModelDownloadProvider));
+    switch (action) {
+      case VoiceSwitchAction.turnOff:
+        engine.setEngine(VoiceEngine.system);
+      case VoiceSwitchAction.turnOn:
+        engine.setEngine(VoiceEngine.whisper);
+      case VoiceSwitchAction.alreadyDownloading:
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Offline voice is downloading. It turns on when the download is complete.'),
+        ));
+      case VoiceSwitchAction.continueDownload:
+        download.download(turnOnWhenDone: true);
+      case VoiceSwitchAction.askThenDownload:
+        _confirmDownloadVoiceModel(download);
+    }
+    ref.invalidate(whisperModelReadyProvider);
+  }
+
+  /// One switch for all daily Path reminders (Amritvela, Sukhmani, Rehras, Sohila).
+  Widget _buildRemindersTile(ColorScheme cs, bool isBold) {
+    final on = ref.watch(dailyRemindersProvider).value ?? false;
+    final exact = on ? (ref.watch(reminderExactProvider).value ?? true) : true;
+    final small = TextStyle(fontSize: 13, fontWeight: isBold ? boldWeight : FontWeight.normal);
+    final times = [
+      for (final s in DailyReminders.slots)
+        '${TimeOfDay(hour: s.hour, minute: s.minute).format(context)} ${s.baniName}',
+    ].join(' · ');
+    return Column(
+      children: [
+        SwitchListTile(
+          secondary: Icon(on ? Icons.notifications_active : Icons.notifications_none, size: 28, color: cs.primary),
+          title: Text(
+            'Daily Path Reminders',
+            style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+          ),
+          subtitle: Text(
+            'A gentle reminder with a Tukk of Gurbani: $times. Tap it to open the Bani.',
+            style: small,
+          ),
+          value: on,
+          onChanged: (value) async {
+            final messenger = ScaffoldMessenger.of(context);
+            final problem = await ref.read(dailyRemindersProvider.notifier).setEnabled(value);
+            if (problem != null) {
+              messenger.showSnackBar(SnackBar(content: Text(problem)));
+            } else if (value) {
+              messenger.showSnackBar(const SnackBar(content: Text('Daily Path reminders are on 🙏')));
+            }
+          },
+        ),
+        if (on && !exact)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Reminders may come a few minutes late. To get them at the exact time, allow "Alarms & reminders".',
+                  style: small.copyWith(color: cs.onSurfaceVariant),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => ref.read(dailyRemindersProvider.notifier).requestExactTiming(),
+                    child: const Text('Allow exact time'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Download / pause / delete the offline voice model (264 MB, one time).
+  Widget _buildVoiceModelRow(ColorScheme cs, bool modelReady, bool isWhisper) {
+    final dl = ref.watch(voiceModelDownloadProvider);
+    final notifier = ref.read(voiceModelDownloadProvider.notifier);
+    const sizeMb = AppConstants.voiceModelBytes ~/ 1000000;
+    final small = TextStyle(fontSize: 13, color: cs.onSurfaceVariant);
+
+    // Text on its own full-width line, button below it: side by side, a long
+    // message squeezed into a narrow column (one character per line on phones).
+    Widget stacked(String text, Widget button, {Widget? extra}) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(text, style: small),
+            if (extra != null) ...[const SizedBox(height: 6), extra],
+            Align(alignment: Alignment.centerRight, child: button),
+          ],
+        );
+
+    final Widget body;
+    if (dl.isDownloading) {
+      final done = dl.received ~/ 1000000;
+      body = stacked(
+        'Downloading offline voice… ${(dl.progress * 100).round()}%  ($done / $sizeMb MB)',
+        TextButton(onPressed: notifier.cancel, child: const Text('Pause')),
+        extra: LinearProgressIndicator(value: dl.progress),
+      );
+    } else if (modelReady) {
+      body = stacked(
+        'Offline voice downloaded ($sizeMb MB).',
+        TextButton(onPressed: () => _confirmDeleteVoiceModel(notifier), child: const Text('Delete')),
+      );
+    } else if (dl.message != null) {
+      // Paused or failed: already agreed to the download, so no warning again.
+      final paused = dl.status != VoiceModelDownloadStatus.failed;
+      body = stacked(
+        dl.message!,
+        TextButton(
+          style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+          onPressed: notifier.download,
+          child: Text(paused ? 'Continue' : 'Try again'),
+        ),
+      );
+    } else if (isWhisper) {
+      // Switch turned on earlier without downloading (older app versions).
+      body = stacked(
+        'Offline voice is not downloaded. One-time download, needs internet.',
+        TextButton(
+          style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+          onPressed: () => _confirmDownloadVoiceModel(notifier),
+          child: const Text('Download ($sizeMb MB)'),
+        ),
+      );
+    } else {
+      // Beta: turning the switch on asks first and downloads (see the switch).
+      return const SizedBox.shrink();
+    }
+    return Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: body);
+  }
+
+  /// Beta warning before the offline voice download; Cancel is the main button.
+  /// Download anyway starts it; offline voice search turns on when it is done.
+  Future<void> _confirmDownloadVoiceModel(VoiceModelDownloadNotifier notifier) async {
+    const sizeMb = AppConstants.voiceModelBytes ~/ 1000000;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Download offline voice (Beta)?'),
+        content: Text(
+          'Offline voice search is still in Beta: it is slower and may sometimes mishear.\n\n'
+          'Online voice search works better and needs no download.\n\n'
+          'This downloads $sizeMb MB. Offline voice search turns on when the download is complete.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Download anyway')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        ],
+      ),
+    );
+    if (yes == true) notifier.download(turnOnWhenDone: true);
+  }
+
+  /// Deletes both downloaded databases and the offline voice model (frees up to ~600 MB).
+  Future<void> _confirmRemoveDownloadedData() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Remove offline data?'),
+        content: const Text(
+          'This deletes the Shabads database (about 270 MB), the Nitnem database (about 60 MB) '
+          'and the offline voice (about 260 MB, if downloaded).\n\n'
+          'Your settings, search history, Trackers and Prakarans are kept.\n\n'
+          'To use the app again, download the Gurbani databases again (needs internet).',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Remove')),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(voiceModelDownloadProvider.notifier).deleteModel();
+    await ref.read(databaseDownloadProvider.notifier).removeDownloadedDatabases();
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Offline data removed. Download the Gurbani databases again to use the app.')),
+    );
+  }
+
+  Future<void> _confirmDeleteVoiceModel(VoiceModelDownloadNotifier notifier) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete offline voice?'),
+        content: const Text(
+          'This frees about 264 MB. Voice search will use online recognition until you download it again.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (yes == true) await notifier.deleteModel();
   }
 }
 
@@ -720,7 +1052,9 @@ class _ManualDownloadView extends ConsumerWidget {
           Icon(Icons.cloud_download, size: 48, color: cs.primary),
           const SizedBox(height: 16),
           const Text(
-            'Click below to refresh the offline Gurbani database files.',
+            'Downloads the latest Shabads database (about 270 MB) and Nitnem database (about 60 MB) '
+            'and replaces the ones on this phone. Your settings, history, Trackers and Prakarans are kept.\n\n'
+            'Use Wi-Fi if you can.',
             textAlign: TextAlign.center,
           ),
           if (downloadState.status == DownloadStatus.error)
@@ -735,12 +1069,12 @@ class _ManualDownloadView extends ConsumerWidget {
           ElevatedButton(
             onPressed: () => downloadNotifier.downloadDatabase(),
             style: ElevatedButton.styleFrom(backgroundColor: cs.primary, foregroundColor: cs.onPrimary),
-            child: const Text('Start Download'),
+            child: const Text('Download (about 330 MB)'),
           ),
         ] else if (downloadState.status == DownloadStatus.success) ...[
           const Icon(Icons.check_circle, size: 48, color: Colors.green),
           const SizedBox(height: 16),
-          const Text('Database updated successfully!'),
+          const Text('The Shabads and Nitnem databases are up to date.', textAlign: TextAlign.center),
           const SizedBox(height: 24),
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -771,7 +1105,7 @@ class BulletPoint extends StatelessWidget {
               text,
               style: TextStyle(
                 fontSize: 14.5,
-                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                fontWeight: isBold ? boldWeight : FontWeight.normal,
               ),
             ),
           ),

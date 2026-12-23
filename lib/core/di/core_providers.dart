@@ -8,17 +8,19 @@ import '../database/local_database.dart';
 import '../constants/app_constants.dart';
 
 final dioProvider = Provider<Dio>((Ref ref) {
-  return Dio();
+  // Without a connect timeout a request on a dead or unstable connection can
+  // hang for minutes (the download then looked stuck with no retry button).
+  return Dio(BaseOptions(connectTimeout: const Duration(seconds: 20)));
 });
 
 final shabadDatabaseProvider = Provider<LocalDatabase>((Ref ref) {
-  final database = LocalDatabase(dbName: AppConstants.shabadDbFile);
+  final database = LocalDatabase(dbName: AppConstants.shabadDbFile, createIfMissing: false);
   ref.onDispose(() => database.close());
   return database;
 });
 
 final nitnemDatabaseProvider = Provider<LocalDatabase>((Ref ref) {
-  final database = LocalDatabase(dbName: AppConstants.nitnemDbFile);
+  final database = LocalDatabase(dbName: AppConstants.nitnemDbFile, createIfMissing: false);
   ref.onDispose(() => database.close());
   return database;
 });
@@ -28,8 +30,6 @@ final userTrackerDatabaseProvider = Provider<LocalDatabase>((Ref ref) {
   ref.onDispose(() => database.close());
   return database;
 });
-
-final localDatabaseProvider = shabadDatabaseProvider;
 
 final databaseStatusProvider = FutureProvider<DatabaseStatus>((Ref ref) async {
   final start = DateTime.now();
@@ -63,10 +63,6 @@ final databaseStatusProvider = FutureProvider<DatabaseStatus>((Ref ref) async {
   final end = DateTime.now();
   print('${AppConstants.logTag} [$end] END: databaseStatusProvider READY.');
   return DatabaseStatus(initializedAtUtc: DateTime.now().toUtc(), isAvailable: true);
-});
-
-final databaseExistsProvider = FutureProvider<bool>((Ref ref) {
-  return ref.watch(localDatabaseProvider).databaseFileExists();
 });
 
 final appRouterProvider = Provider<GoRouter>((Ref ref) {

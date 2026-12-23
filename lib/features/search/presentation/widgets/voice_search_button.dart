@@ -42,7 +42,7 @@ class _VoiceSearchButtonState extends ConsumerState<VoiceSearchButton> with Sing
     _syncPulse(voice.isListening);
 
     final Widget icon = switch (voice.status) {
-      VoiceSearchStatus.initializing => const SizedBox(
+      VoiceSearchStatus.initializing || VoiceSearchStatus.transcribing => const SizedBox(
           width: 20,
           height: 20,
           child: CircularProgressIndicator(strokeWidth: 2),
@@ -58,15 +58,33 @@ class _VoiceSearchButtonState extends ConsumerState<VoiceSearchButton> with Sing
       VoiceSearchStatus.idle => Icon(Icons.mic_none, color: cs.primary),
     };
 
-    return IconButton(
+    final mic = IconButton(
       icon: icon,
-      tooltip: voice.isActive ? 'Stop listening' : 'Voice search',
+      tooltip: voice.isTranscribing
+          ? 'Recognising…'
+          : voice.isActive
+              ? 'Stop listening'
+              : 'Voice search',
       onPressed: () => ref.read(voiceSearchProvider.notifier).toggle(),
+    );
+    if (!voice.isActive) return mic;
+    // ✕ while voice search is busy: cancel it right away, at any stage.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.close),
+          tooltip: 'Cancel voice search',
+          onPressed: () => ref.read(voiceSearchProvider.notifier).cancel(),
+        ),
+        mic,
+      ],
     );
   }
 }
 
-/// "Listening..." banner shown under the search bar during a voice session.
+/// "Listening..." / "Recognising..." banner shown under the search bar during a
+/// voice session.
 class VoiceListeningBanner extends ConsumerWidget {
   const VoiceListeningBanner({super.key});
 
@@ -77,7 +95,7 @@ class VoiceListeningBanner extends ConsumerWidget {
 
     return AnimatedSize(
       duration: const Duration(milliseconds: 200),
-      child: !voice.isListening
+      child: !voice.isListening && !voice.isTranscribing
           ? const SizedBox(width: double.infinity)
           : Container(
               width: double.infinity,
@@ -89,11 +107,25 @@ class VoiceListeningBanner extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.graphic_eq, color: cs.onSecondaryContainer),
+                  if (voice.isTranscribing)
+                    SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: cs.onSecondaryContainer),
+                      ),
+                    )
+                  else
+                    Icon(Icons.graphic_eq, color: cs.onSecondaryContainer),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      voice.transcript.isEmpty ? 'Listening... Speak a Gurbani Tukk' : voice.transcript,
+                      voice.isTranscribing
+                          ? 'Recognising… (offline)'
+                          : voice.transcript.isEmpty
+                              ? 'Listening... Speak a Gurbani Tukk'
+                              : voice.transcript,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 16, color: cs.onSecondaryContainer),

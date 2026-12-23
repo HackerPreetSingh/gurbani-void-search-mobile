@@ -30,14 +30,25 @@ const cases = [
   ['ਅਨੰਦੁ ਭਇਆ ਮੇਰੀ', 'ਅਨੰਦੁ ਭਇਆ ਮੇਰੀ ਮਾਏ ਸਤਿਗੁਰੂ ਮੈ ਪਾਇਆ ॥'],
   // Mac, Hindi recognizer converted to Gurmukhi ("सांस सांस समारोह गोविंद")
   ['ਸਾਂਸ ਸਾਂਸ ਸਮਾਰੋਹ ਗੋਵਿੰਦ', 'ਸਾਸਿ ਸਾਸਿ ਸਿਮਰਹੁ ਗੋਬਿੰਦ ॥'],
+  // Phrases running across two lines (expected: the first line; the app opens there)
+  ['ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ਚੁਪੈ ਚੁਪ ਨ ਹੋਵਈ', 'ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥'],
+  ['ਪਾਰਬ੍ਰਹਮ ਸਰਣਾਈ ਚਉਗਿਰਦ ਹਮਾਰੈ ਰਾਮ ਕਾਰ', 'ਤਾਤੀ ਵਾਉ ਨ ਲਗਈ ਪਾਰਬ੍ਰਹਮ ਸਰਣਾਈ ॥'],
+  // Galaxy S23 FE, Google Punjabi online, 2026-12-14 (words dropped / misheard by Google)
+  ['ਸਾ ਸਾ ਸਿਮਰਹੁ ਗੋਬਿੰਦ', 'ਸਾਸਿ ਸਾਸਿ ਸਿਮਰਹੁ ਗੋਬਿੰਦ ॥'],
+  ['ਏਕਸ ਸਪੀਚ ਲਾਏ', 'ਮੇਰੇ ਮਨ ਏਕਸ ਸਿਉ ਚਿਤੁ ਲਾਇ ॥|ਹੁਕਮੁ ਬੁਝੈ ਸੋ ਜੋਗੀ ਕਹੀਐ ਏਕਸ ਸਿਉ ਚਿਤੁ ਲਾਏ ॥'],
+  ['ਮੈਂ ਤੇਰੀ ਟੇਕ', 'ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ਮੇਰੇ ਪਿਆਰੇ ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ॥'],
+  ['ਮੈਂ ਤੇਰੀ ਟੇਕ ਕੇ', 'ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ਮੇਰੇ ਪਿਆਰੇ ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ॥'],
 ];
 
 void main(List<String> args) {
-  final path = args.isNotEmpty ? args.first : 'assets/database/shabads_offline.sqlite';
+  final files = args.where((a) => !a.startsWith('--'));
+  final path = files.isNotEmpty ? files.first : 'assets/database/shabads_offline.sqlite';
   final db = sqlite3.open(path, mode: OpenMode.readOnly);
   final blob = db.select("SELECT data FROM voice_blobs WHERE name = 'tri_counts'").first['data'] as Uint8List;
   final selector = VoiceCandidates(ByteData.sublistView(blob));
-  final keyOf = db.prepare('SELECT voice_key, gurmukhi FROM verses WHERE id = ?');
+  final keyOf = db.prepare('SELECT voice_key, gurmukhi, shabad_id FROM verses WHERE id = ?');
+  // `pairs` argument: also score each line joined with the next one (as the app does).
+  final pairs = !args.contains('--no-pairs');
 
   var top1 = 0, top5 = 0;
   final times = <int>[];
@@ -51,7 +62,13 @@ void main(List<String> args) {
     final scored = <(int, double, String)>[];
     for (final id in cands) {
       final r = keyOf.select([id]).first;
-      scored.add((id, VoiceScorer.score(qKey, qWords, r['voice_key'] as String), r['gurmukhi'] as String));
+      var s = VoiceScorer.score(qKey, qWords, r['voice_key'] as String);
+      final n = pairs ? keyOf.select([id + 1]).firstOrNull : null;
+      if (n != null && n['shabad_id'] == r['shabad_id']) {
+        final p = VoiceScorer.score(qKey, qWords, '${r['voice_key']} ${n['voice_key']}');
+        if (p > s) s = p;
+      }
+      scored.add((id, s, r['gurmukhi'] as String));
     }
     scored.sort((a, b) => b.$2.compareTo(a.$2));
     times.add(sw.elapsedMilliseconds);

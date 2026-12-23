@@ -178,12 +178,11 @@ Defined in `BaniMaryada` enum (`lib/features/settings/domain/models/display_sett
 * Selector: 1-tap dropdown in `BaniSettingsDialog`.
 * Filtering: `BaniScreen` filters `rawVerses` dynamically using `existsSGPC`, `existsTaksal`, `existsBudhaDal`, `existsMedium`.
 
-### **5.3 Sukhmani Sahib 24-Ashtapadi Suite (`baniId == 31`)**
-* **Section Segmentation**: `_prepareSections()` splits Sukhmani Sahib into 24 distinct Ashtapadis.
-* **Salok Body Styling**: Salok body verses are highlighted in **Dark Blue** (`#0D47A1` in Light Mode, `Colors.lightBlueAccent` in Dark Mode).
-* **Ashtapadi Memory**: Restores and auto-saves the last read Ashtapadi index (`0` to `23`) in SQLite `app_metadata` (`sukhmani_ashtapadi_index`).
-* **Ashtapadi Jump List Modal**: Tapping the AppBar title (`Ashtapadi X ▾`) or bottom navigation pill button opens `_showAshtapadiJumpDialog()`. Renders a clean 24-item list showing `Ashtapadi X : <First Line of Ashtapadi Body>` (skipping header tokens like `"ਸਲੋਕੁ ॥"`).
-* **Scroll-Aware Auto-Hiding Navigation Bar**: The bottom center `Ashtapadi X / 24` button is wrapped in `AnimatedOpacity` listening to `UserScrollNotification`. Scrolling **DOWN** smoothly fades out the center button (giving uncluttered reading space), while scrolling **UP** fades it back in. The Previous (`<`) and Next (`>`) buttons stay permanently visible.
+### **5.3 "Jump to" navigation in every Bani**
+* One continuous list per Bani (`SuperSliverList`), titled with the Bani's name; the list icon opens "Jump to".
+* `buildBaniOutline` (`lib/features/search/bani/domain/bani_outline.dart`) builds sections + Pauris from the Nitnem DB `header`/`paragraph` columns: Sukhmani Sahib = 24 Ashtapadis, Asa di Vaar = Chant 1–24 (BaniDB's ❁ rows), Jaap Sahib = Chhands, Vaars = Pauris with their Saloks.
+* Sukhmani Sahib: Saloks in **Dark Blue**; reopens at the last Ashtapadi read (`app_metadata` key `sukhmani_ashtapadi_index`).
+* The old page-per-Ashtapadi view (`_prepareSections`, arrows) was removed on 2026-12-18. Details: `docs/flows/nitnem/bani_navigation.md`.
 
 ### **5.4 Sri Guru Granth Sahib Ji 1430 Ang Reader**
 Implemented in `SggsAngScreen` (`lib/features/search/shabad/presentation/sggs_ang_screen.dart`):

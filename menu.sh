@@ -16,7 +16,8 @@ show_menu() {
     echo -e "${GREEN}2. Build Shareable Android APK (.apk)${NC}"
     echo -e "${GREEN}3. Build Web & Deploy to Firebase Hosting${NC}"
     echo -e "${GREEN}4. Build Play Store App Bundle (.aab)${NC}"
-    echo -e "${RED}5. Exit${NC}"
+    echo -e "${GREEN}5. Fast test build on connected phone (smooth like release, keeps app data)${NC}"
+    echo -e "${RED}6. Exit${NC}"
     echo -e "${CYAN}==========================================${NC}"
 }
 
@@ -62,6 +63,38 @@ run_clean_and_pub_get() {
     return 0
 }
 
+# Profile APK: compiled ahead of time like a release build (smooth, unlike debug), but
+# signed with the same debug key as Android Studio builds, so `adb install -r` replaces
+# the app on the phone and keeps its data (downloaded databases, trackers, Prakarans).
+# Never uninstalls: if the phone has the Play Store / release version (other key), it stops.
+install_profile_on_phone() {
+    local devices serial
+    devices=$(adb devices | awk 'NR>1 && $2=="device" {print $1}')
+    if [ -z "$devices" ]; then
+        echo -e "\n${RED}No phone connected (adb devices is empty). Connect it with USB debugging on.${NC}"
+        return 1
+    fi
+    if [ "$(echo "$devices" | wc -l | tr -d ' ')" -gt 1 ]; then
+        echo -e "\n${YELLOW}Connected phones:${NC}"; echo "$devices"
+        read -p "Serial to use: " serial
+    else
+        serial="$devices"
+    fi
+    echo -e "\n${CYAN}Building fast test APK (profile)...${NC}"
+    flutter build apk --profile --target-platform android-arm64 -t lib/main.dart || return 1
+    echo -e "\n${CYAN}Installing on $serial (keeps app data)...${NC}"
+    local out
+    out=$(adb -s "$serial" install -r build/app/outputs/flutter-apk/app-profile.apk 2>&1)
+    echo "$out" | tail -1
+    if ! echo "$out" | grep -q Success; then
+        echo -e "${RED}Not installed. If it says UPDATE_INCOMPATIBLE, the phone has the Play Store/release version${NC}"
+        echo -e "${RED}(different signing key). Uninstalling it would delete its data, so this script doesn't.${NC}"
+        return 1
+    fi
+    adb -s "$serial" shell monkey -p com.gurbani.search -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+    echo -e "\n${GREEN}Installed and opened on the phone.${NC}"
+}
+
 pause_console() {
     echo -e "\nPress Enter to return to menu..."
     read -r
@@ -69,7 +102,7 @@ pause_console() {
 
 while true; do
     show_menu
-    read -p "Select an option (1-5): " choice
+    read -p "Select an option (1-6): " choice
 
     case $choice in
         1)
@@ -123,11 +156,15 @@ while true; do
             pause_console
             ;;
         5)
+            install_profile_on_phone
+            pause_console
+            ;;
+        6)
             echo -e "\n${YELLOW}Exiting menu. Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh!${NC}\n"
             exit 0
             ;;
         *)
-            echo -e "\n${RED}Invalid choice. Please select an option between 1 and 5.${NC}"
+            echo -e "\n${RED}Invalid choice. Please select an option between 1 and 6.${NC}"
             sleep 1
             ;;
     esac

@@ -1,22 +1,19 @@
 import 'package:dio/dio.dart';
-import '../models/gurbani_corpus.dart';
 import '../models/gurbani_search_result.dart';
 import '../models/punjabi_search_query.dart';
 
 import '../models/shabad_navigation.dart';
 
 abstract interface class PunjabiSearchRepository {
-  Future<GurbaniCorpusSummary?> activeCorpus();
-
-  Future<CorpusImportReport> replaceCorpus({
-    required GurbaniCorpusManifest manifest,
-    required Iterable<GurbaniLineDraft> lines,
-  });
-
   Future<PunjabiSearchResponse> search(
     PunjabiSearchQuery query, {
     int limit = 500,
     CancelToken? cancelToken,
+    /// Only this source ('G', 'D', 'B', 'S'); null = all.
+    String? sourceId,
+    /// Called early with the fast "starts with" results, before the slower
+    /// "anywhere in the Tukk" results are added (local search only).
+    void Function(PunjabiSearchResponse quick)? onQuickResults,
   });
 
   Future<List<GurbaniSearchResult>> getLocalShabad(
@@ -33,11 +30,4 @@ abstract interface class PunjabiSearchRepository {
   Future<List<GurbaniSearchResult>> getHistory();
 
   Future<void> clearHistory();
-}
-
-class CorpusImportException implements Exception {
-  const CorpusImportException(this.message);
-  final String message;
-  @override
-  String toString() => 'Corpus import failed: \$message';
 }

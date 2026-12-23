@@ -8,6 +8,7 @@ import '../domain/models/gurbani_search_result.dart';
 import '../domain/providers/shabad_providers.dart';
 import 'search_view_model.dart';
 import 'providers/keyboard_providers.dart';
+import 'providers/voice_model_download_provider.dart';
 import 'providers/voice_search_provider.dart';
 import 'widgets/custom_keyboard.dart';
 import 'widgets/voice_search_button.dart';
@@ -43,6 +44,27 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.dispose();
   }
 
+  /// One-time offline voice model download, started from the mic message.
+  /// Progress is shown in About; the result is reported here.
+  Future<void> _downloadVoiceModel() async {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Downloading offline voice (264 MB)… You can keep using the app. Progress is in About.'),
+      ),
+    );
+    final ok = await ref.read(voiceModelDownloadProvider.notifier).download();
+    if (!mounted) return;
+    final note = ref.read(voiceModelDownloadProvider).message;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(ok ? 'Offline voice is ready. Tap the mic to search without internet.' : note ?? 'Download failed.'),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final dbStatus = ref.watch(databaseStatusProvider);
@@ -76,13 +98,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ..showSnackBar(
             SnackBar(
               content: Text(message),
-              duration: Duration(seconds: next.offerOfflineDownload ? 8 : 4),
-              action: next.offerOfflineDownload
+              duration: Duration(seconds: next.offerVoiceModelDownload ? 8 : 4),
+              action: next.offerVoiceModelDownload
                   ? SnackBarAction(
                       label: 'Download',
-                      onPressed: () => ref
-                          .read(voiceSearchProvider.notifier)
-                          .downloadOfflinePunjabi(),
+                      onPressed: _downloadVoiceModel,
                     )
                   : null,
             ),
@@ -112,6 +132,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               tooltip: 'My Prakarans',
             ),
             actions: [
+              _buildSourceMenu(context),
               Builder(
                 builder: (context) => IconButton(
                   icon: const Icon(Icons.keyboard_outlined),
@@ -141,6 +162,41 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// Sources that can be searched on their own (ids in the database).
+  static const _sources = {
+    'G': 'Sri Guru Granth Sahib Ji',
+    'D': 'Dasam Bani',
+    'B': 'Bhai Gurdas Ji Vaaran',
+    'S': 'Bhai Gurdas Singh Ji Vaaran',
+    'N': 'Bhai Nand Lal Ji',
+    'A': 'Amrit Keertan',
+  };
+
+  /// Source dropdown: All (default) or one source. Highlighted when filtering.
+  Widget _buildSourceMenu(BuildContext context) {
+    final selected = ref.watch(searchSourceProvider);
+    final cs = Theme.of(context).colorScheme;
+    return PopupMenuButton<String>(
+      tooltip: 'Search in: ${_sources[selected] ?? 'All sources'}',
+      icon: Icon(
+        selected == null ? Icons.filter_list : Icons.filter_alt,
+        color: selected == null ? null : cs.secondary,
+      ),
+      onSelected: (id) {
+        ref.read(searchSourceProvider.notifier).set(id.isEmpty ? null : id);
+        ref.read(searchViewModelProvider.notifier).refresh();
+      },
+      itemBuilder: (context) => [
+        for (final e in {'': 'All sources', ..._sources}.entries)
+          CheckedPopupMenuItem<String>(
+            value: e.key,
+            checked: (selected ?? '') == e.key,
+            child: Text(e.value),
+          ),
+      ],
     );
   }
 
@@ -271,7 +327,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           },
                         ),
                       ),
-                      if (_searchController.text.isNotEmpty)
+                      // Hidden while voice search runs: then the ✕ next to
+                      // the mic cancels voice search instead.
+                      if (_searchController.text.isNotEmpty &&
+                          !ref.watch(voiceSearchProvider.select((v) => v.isActive)))
                         IconButton(
                           icon: const Icon(Icons.clear),
                           onPressed: () {
@@ -370,7 +429,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     return ListTile(
       onTap: () async {
         if (result.shabadId != null) {
-          await ref.read(searchViewModelProvider.notifier).addToHistory(result);
+          // Saving to history runs in the background: opening the Shabad
+          // doesn't wait for it.
+          ref.read(searchViewModelProvider.notifier).addToHistory(result).ignore();
           await ref.read(shabadDetailsProvider(result.shabadId!).future);
 
           if (context.mounted) {
@@ -384,14 +445,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         result.gurmukhi,
         style: TextStyle(
           fontSize: 22,
-          fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+          fontWeight: isBold ? boldWeight : FontWeight.w500,
         ),
       ),
       subtitle: Text(
         subtitleParts.join(' • '),
         style: TextStyle(
           fontSize: 15,
-          fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+          fontWeight: isBold ? boldWeight : FontWeight.w500,
           color: Theme.of(context).colorScheme.primary,
         ),
       ),

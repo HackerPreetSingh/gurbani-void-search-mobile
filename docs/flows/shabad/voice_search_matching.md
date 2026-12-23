@@ -30,11 +30,13 @@ Typed search (custom keyboard, first letters) is **unchanged**.
 * **Apple Hindi sessions only:** `contextualPhrases` = ~100 common Gurbani words in
   Devanagari (`voice_hints.dart`, from `verses.transliteration_hi` frequencies) and
   `ListenMode.dictation`. Android (Punjabi) is unchanged.
-* **Offline on Android:** `MainActivity.kt` exposes channel `gurbani/offline_speech`
-  (`isOnline`, `status(language)`, `download(language)`), wrapped by
-  `OfflineSpeechService`. With no internet, voice search listens on-device if the Punjabi
-  offline model is installed; otherwise it shows a message with a **Download** action
-  (Android 13+ `triggerModelDownload`). While online, it suggests the download once per launch.
+* **Offline on Android:** Google's recognizer has no offline Punjabi (checked on two
+  phones: `supported: false`), so offline voice search is Whisper
+  ([voice_search_whisper.md](voice_search_whisper.md)). `MainActivity.kt` channel
+  `gurbani/offline_speech` only answers `isOnline` (`OfflineSpeechService`): without
+  internet the app uses Whisper if its model is downloaded, else it points to
+  About → Offline Voice Search → Download. (The earlier "download Google offline
+  Punjabi" prompt was removed: it could never succeed.)
 * **No voice index (web, or an older downloaded DB):** the transcript is reduced to folded
   first letters (`GurmukhiProcessor.extractPunjabiInitials`) and sent through the normal
   search (local index or BaniDB API), since a full sentence matches nothing there.

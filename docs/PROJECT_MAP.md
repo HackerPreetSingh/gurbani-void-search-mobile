@@ -16,6 +16,7 @@ This document maps every single feature, service, provider, screen, widget, sche
 
 ## 2. Core Databases & Schemas
 * **Database Driver**: `lib/core/database/local_database.dart` (Drift ORM & SQLite manager)
+* **Contains search index**: `lib/core/database/contains_index.dart` (FTS5 trigram table `verses_fts`; built by `bin/add_search_index.dart`; see `docs/flows/shabad/search.md` "Speed")
 * **Database Download Notifier**: `lib/core/database/database_download_notifier.dart` (Downloading offline databases)
 * **Metadata Schema**: `lib/core/database/schema/metadata_schema.dart` (`app_metadata` key-value table)
 * **Production Schema**: `lib/core/database/schema/production_schema.dart` (`verses` table schema)
@@ -53,7 +54,8 @@ This document maps every single feature, service, provider, screen, widget, sche
 ### **Presentation & UI**
 * **Shabad Reading Screen**: `lib/features/search/shabad/presentation/shabad_screen.dart`
 * **Shabad Settings Dialog**: `lib/features/search/shabad/presentation/widgets/shabad_settings_dialog.dart`
-* **Bani Reading Screen**: `lib/features/search/bani/presentation/bani_screen.dart` (Sukhmani Ashtapadi pagination, position memory & jump list modal)
+* **Bani Reading Screen**: `lib/features/search/bani/presentation/bani_screen.dart` (one list per Bani, titled with its name; Sukhmani position memory)
+* **Bani "Jump to" list**: `lib/features/search/bani/domain/bani_outline.dart` (sections + Pauris from the Nitnem DB; Asa di Vaar Chant 1–24) and `lib/features/search/bani/presentation/widgets/bani_jump_sheet.dart`
 * **Bani Settings Dialog**: `lib/features/search/bani/presentation/widgets/bani_settings_dialog.dart` (Multi-Maryada selector)
 * **Jaap Sahib Paragraph View**: `lib/features/search/bani/presentation/widgets/bani_paragraph_view.dart`
 * **Whole SGGS 1430 Ang Reader**: `lib/features/search/shabad/presentation/sggs_ang_screen.dart`
@@ -87,13 +89,16 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **Prakaran Models**: `lib/features/prakaran/domain/models/prakaran_models.dart`
 * **Folder List Screen**: `lib/features/prakaran/presentation/prakaran_list_screen.dart` (Folder rename/delete actions)
 * **Folder Details Screen**: `lib/features/prakaran/presentation/prakaran_details_screen.dart` (Deep-linked verse scrolling & highlighting)
+* **Add to Prakaran picker**: `lib/features/prakaran/presentation/widgets/add_to_prakaran_dialog.dart` (Collections folded)
+* **Collections (predefined)**: `assets/prakarans/predefined_prakarans.json` (source of truth), checked by `bin/check_prakarans.dart`, published by `./tool/upload_db.sh 8`; flow: `docs/flows/shabad/prakaran.md`; v5 backup: `backups/collections/`
 
 ---
 
 ## 7. Feature 5: About Section, Settings & Theming
 * **About Page**: `lib/features/about/presentation/about_page.dart` (Walkthrough accordion, Bold text toggle, Night mode toggle, Web/iOS guide, Feedback mailer)
 * **Foundation Page**: `lib/features/foundation/presentation/foundation_page.dart`
-* **Display Settings Notifier**: `lib/features/settings/presentation/display_settings_notifier.dart`
+* **Display Settings Notifier**: `lib/features/settings/presentation/display_settings_notifier.dart` (also Text Weight: `TextBoldness` Normal / Bold / Extra bold, `boldWeight`)
+* **Fonts**: `assets/fonts/NotoSansGurmukhi-*.ttf` (Regular, Bold, ExtraBold, Black; OFL licence in `assets/fonts/`), family `NotoSansGurmukhi` in `lib/app/theme/app_theme.dart`
 * **Settings Data Source**: `lib/features/settings/data/sources/settings_data_source.dart` (SQLite metadata manager)
 * **Display Settings Model**: `lib/features/settings/domain/models/display_settings.dart`
 
@@ -104,3 +109,11 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **PowerShell Build Menu**: `menu.ps1` (Windows interactive build script)
 * **Bani Sync Script**: `bin/sync_banis.dart`
 * **Shabad Sync Script**: `bin/sync_shabads.dart`
+* **Contains index build step**: `bin/add_search_index.dart` (run by `tool/upload_db.sh` builds; checks index = plain search)
+* **Offline voice download + About switch logic**: `lib/features/search/presentation/providers/voice_model_download_provider.dart` (`voiceSwitchAction`)
+* **Reminders first-start question**: `lib/features/reminders/presentation/reminders_prompt_dialog.dart`
+* **Build / upload menu**: `tool/upload_db.sh` (databases, voice model, Collections: `./tool/upload_db.sh 8`)
+* **Collections check**: `bin/check_prakarans.dart`; optional Mac-app import: `bin/export_prakarans.dart`
+* **Collections from Kirtan PDFs** (Gurbani only, exact matches): `tool/pdf_collections/extract.swift` → `bin/pdf_collections.dart` (review lists in `temp/review/`) → `bin/pdf_collections_apply.dart` (configs `tool/pdf_collections/*.json`, topic groups `tool/pdf_collections/topic_groups.json`)
+* **Collections loading message**: `lib/features/prakaran/presentation/widgets/prakaran_loading.dart`
+* **Scroll performance test (device)**: `integration_test/scroll_perf_test.dart` + `test_driver/perf_driver.dart` (run with `--keep-app-running`)

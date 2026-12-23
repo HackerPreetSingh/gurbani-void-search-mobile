@@ -45,12 +45,12 @@ Whether you want to search for a Shabad, read your daily Nitnem, explore Sri Gur
 • Navigation Arrows: Easily jump to the previous or next Shabad in scripture sequence.
 
 📁 PRAKARANS (CUSTOM SHABAD FOLDERS)
-• Organize for Occasions: Create custom folders (e.g. Anand Karaj, Gurpurab, Keertan Routine, Morning Prayers).
+• Collections for every occasion: Ready-made folders of the Shabads sung for Gurpurabs, Shaheedi Purabs, festivals, Bhagto Ke Dihaare, life events (Anand Karaj, Antim Ardas…), Sangrand and themes, plus your own folders (e.g. Keertan Routine, Morning Prayers).
 • Save Shabads & Tukks: Save full Shabads or exact highlighted Tukks, with instant deep-linking when opened.
 
 ੴ NITNEM & BANIS (DAILY ROUTINE)
 • Custom Routine Ordering: Hold and drag any Bani up or down to match your personal Maryada routine.
-• Sukhmani Sahib: Divided into 24 clean Ashtapadis with dark blue Salok styling and page-turning arrows.
+• Jump to any Pauri: Every Bani has a "Jump to" list of its sections and Pauris (Sukhmani Sahib: 24 Ashtapadis with dark blue Saloks; Asa di Vaar: Chant 1–24).
 • Full Banis Included: Japji Sahib, Jaap Sahib, Tav Prasad Savaiye, Chaupai Sahib, Anand Sahib, Rehras Sahib, Kirtan Sohila, Sukhmani Sahib, Aasa Ki Var, and more.
 
 📜 SRI GURU GRANTH SAHIB JI (1430 ANGS)

@@ -10,8 +10,13 @@ import 'schema/production_schema.dart';
 import 'schema/tracker_schema.dart';
 
 class LocalDatabase {
-  LocalDatabase({required this.dbName, this._connection})
-      : _connectionUser = _LocalDatabaseConnectionUser();
+  LocalDatabase({required this.dbName, this.createIfMissing = true, this._connection})
+      : _connectionUser = _LocalDatabaseConnectionUser(downloaded: !createIfMissing);
+
+  /// false for the downloaded databases (Shabad, Nitnem): opening one whose file
+  /// is missing throws [DatabaseNotFoundException] instead of silently creating
+  /// an empty file, which would make the app think the database is there.
+  final bool createIfMissing;
 // ... (rest of the class)
 
   final String dbName;
@@ -39,12 +44,13 @@ class LocalDatabase {
     _connection = null;
     if (!kIsWeb) {
       final path = await getDatabasePath();
-      final file = File(path);
-      if (await file.exists()) {
-        print('${AppConstants.logTag} [${DateTime.now()}] DB_RESET: Deleting file at $path');
-        await file.delete();
-      } else {
-        print('${AppConstants.logTag} [${DateTime.now()}] DB_RESET: No file found at $path to delete');
+      // The database plus SQLite's side files and any unfinished download.
+      for (final f in [path, '$path-wal', '$path-shm', '$path-journal', '$path.part']) {
+        final file = File(f);
+        if (await file.exists()) {
+          print('${AppConstants.logTag} [${DateTime.now()}] DB_RESET: Deleting file at $f');
+          await file.delete();
+        }
       }
     }
   }
@@ -69,6 +75,10 @@ class LocalDatabase {
     if (_connection == null) throw const DatabaseNotFoundException();
     final trans = _connection!.beginTransaction();
     try {
+      // Starts the transaction (BEGIN). Without it the statements ran one by one outside
+      // any transaction: not atomic, and each write synced to disk on its own (~1 ms
+      // each on a phone: the Collections sync took minutes).
+      await trans.ensureOpen(_connectionUser);
       final result = await action(trans);
       await trans.send();
       return result;
@@ -112,6 +122,10 @@ class LocalDatabase {
       final path = p.join(_cachedPaths[dbName]!, dbName);
       final exists = File(path).existsSync();
       print('${AppConstants.logTag} [${DateTime.now()}] DB_INIT_INTERNAL: File exists check = $exists');
+      if (!exists && !createIfMissing) {
+        _initialization = null; // allow a later attempt once it is downloaded
+        throw const DatabaseNotFoundException();
+      }
     } else {
       print('${AppConstants.logTag} [${DateTime.now()}] DB_INIT_INTERNAL: Web platform detected, using drift indexedDB');
     }
@@ -144,32 +158,15 @@ class LocalDatabase {
     
     return DatabaseStatus(initializedAtUtc: DateTime.now().toUtc());
   }
-
-  Future<bool> isDatabaseEmpty() async {
-    print('${AppConstants.logTag} [${DateTime.now()}] DB_QUERY: Checking if database is empty...');
-    try {
-      final result = await read((executor) => executor.runSelect('SELECT 1 FROM verses LIMIT 1', []));
-      final isEmpty = result.isEmpty;
-      print('${AppConstants.logTag} [${DateTime.now()}] DB_QUERY: Database empty check result = $isEmpty');
-      return isEmpty;
-    } catch (e) {
-      print('${AppConstants.logTag} [${DateTime.now()}] DB_QUERY: Error during empty check (returning true): $e');
-      return true;
-    }
-  }
-
-  static void prefetchDocsPath() {
-    if (kIsWeb) return;
-    print('${AppConstants.logTag} Prefetching documents path...');
-    getApplicationDocumentsDirectory().then((dir) {
-      // Logic for prefetching paths if needed
-    }).catchError((e) {
-      print('${AppConstants.logTag} Failed to prefetch path: $e');
-    });
-  }
 }
 
 class _LocalDatabaseConnectionUser extends QueryExecutorUser {
+  _LocalDatabaseConnectionUser({required this.downloaded});
+
+  /// true: a downloaded Gurbani database (Shabad / Nitnem). false: the user's
+  /// own database (settings, history, Tracker, Prakarans).
+  final bool downloaded;
+
   @override
   int get schemaVersion => 1;
 
@@ -177,19 +174,22 @@ class _LocalDatabaseConnectionUser extends QueryExecutorUser {
   Future<void> beforeOpen(QueryExecutor executor, OpeningDetails details) async {
     await executor.ensureOpen(this);
     await executor.runCustom('PRAGMA foreign_keys = ON');
-    
-    // Create auxiliary tables if they don't exist
+
+    if (downloaded && !kIsWeb) {
+      // Arrives complete (built by bin/sync_*.dart): no tables or extra
+      // indexes are created on the phone, only gaps in older files are filled.
+      await ProductionSchema.ensureColumns(executor);
+      await ProductionSchema.ensureSearchIndexes(executor);
+      return;
+    }
+    if (downloaded) {
+      // Web: an empty local store (search uses the BaniDB API).
+      await ProductionSchema.create(executor);
+      return;
+    }
     await MetadataSchema.create(executor);
-    
-    // Ensure core production schema
-    await ProductionSchema.create(executor);
-    
-    // Create tracker schema
     await TrackerSchema.create(executor);
-    
-    // Column integrity checks
     await MetadataSchema.ensureColumns(executor);
-    await ProductionSchema.ensureColumns(executor);
     await TrackerSchema.ensureColumns(executor);
   }
 }
@@ -198,10 +198,6 @@ class DatabaseStatus {
   const DatabaseStatus({required this.initializedAtUtc, this.isAvailable = true});
   final DateTime initializedAtUtc;
   final bool isAvailable;
-}
-
-class DatabaseIntegrityException implements Exception {
-  const DatabaseIntegrityException();
 }
 
 class DatabaseNotFoundException implements Exception {

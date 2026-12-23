@@ -26,6 +26,25 @@ class ProductionSchema {
     await executor.runCustom('CREATE INDEX IF NOT EXISTS idx_verses_initials_pa ON verses (initials_pa)');
   }
 
+  /// The indexes the app's queries use, under the names the shipped databases
+  /// already have them (so these are no-ops). Built here only when a file lacks
+  /// one, e.g. the Punjabi-initials index in older Nitnem databases (small).
+  static Future<void> ensureSearchIndexes(QueryExecutor executor) async {
+    for (final sql in const [
+      'CREATE INDEX IF NOT EXISTS idx_verses_sid ON verses (shabad_id)',
+      'CREATE INDEX IF NOT EXISTS idx_verses_initials_pa ON verses (initials_pa)',
+      'CREATE INDEX IF NOT EXISTS idx_verses_initials_en ON verses (initials_en)',
+      'CREATE INDEX IF NOT EXISTS idx_shabads_src ON shabads (source_id)',
+      'CREATE INDEX IF NOT EXISTS idx_bani_verses_bani ON bani_verses (bani_id)',
+    ]) {
+      try {
+        await executor.runCustom(sql);
+      } catch (_) {
+        // Table not in this database (e.g. bani_verses in the Shabad database).
+      }
+    }
+  }
+
   static Future<void> ensureColumns(QueryExecutor executor) async {
     await _ensureColumnExists(executor, 'verses', 'initials_pa', 'TEXT');
     await _ensureColumnExists(executor, 'verses', 'main_letters', 'TEXT');

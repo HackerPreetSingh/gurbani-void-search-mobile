@@ -1,3 +1,10 @@
+# Offline voice model (264 MB): hosted on GitHub Releases + Vercel by
+# tool/upload_db.sh, downloaded by the app. Never commit it to git.
+/assets/voice_model/
+
+# Native (CMake) build cache of the vendored whisper_ggml plugin.
+.cxx/
+
 # Miscellaneous
 *.class
 *.log
@@ -42,11 +49,18 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+# Kotlin compiler cache (Gradle)
+/android/.kotlin/
 
 /references
 
 .firebaserc
+# Firebase CLI deploy cache (local only)
+/.firebase/
 
 /sample-json
 
 android/key.properties
+
+# Kirtan PDFs and their review lists (user's files, see docs/flows/shabad/prakaran.md)
+/temp/

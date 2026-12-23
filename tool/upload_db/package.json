@@ -1,0 +1,15 @@
+{
+  "name": "gurbani-upload-db",
+  "private": true,
+  "description": "Uploads the offline SQLite databases to Vercel Blob, overwriting the files the app downloads.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "upload": "node upload_db.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
+  }
+}

@@ -7,10 +7,9 @@ class SearchResultMapper {
   final MetadataDataSource _metadataDataSource;
 
   GurbaniSearchResult mapRow(Map<String, dynamic> r) {
-    // [AI_GUARD:PERMANENT_LOG] Mapping DB row to GurbaniSearchResult object.
+    // No log line here: this runs for every result row (hundreds per search).
     final stableId = r['id'].toString();
     final shabadId = r['shabad_id'].toString();
-    print('[GURBANI_LOG] [${DateTime.now()}] [search_result_mapper.dart] MAP_ROW: vId=$stableId, sId=$shabadId');
 
     return GurbaniSearchResult(
       stableId: stableId,

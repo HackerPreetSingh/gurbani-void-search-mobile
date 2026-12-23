@@ -9,6 +9,17 @@ import '../domain/services/gurmukhi_search_text.dart';
 import '../domain/services/voice_match/voice_scorer.dart';
 import '../domain/services/voice_match/voice_text.dart';
 
+/// Search screen's source dropdown: 'G', 'D', 'B', 'S', or null for all
+/// sources (the default; not remembered across app restarts).
+class SearchSourceNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String? sourceId) => state = sourceId;
+}
+
+final searchSourceProvider = NotifierProvider<SearchSourceNotifier, String?>(SearchSourceNotifier.new);
+
 class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
   @override
   AsyncValue<PunjabiSearchResponse?> build() {
@@ -27,6 +38,22 @@ class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
 
   bool get isHistoryMode => _isHistoryMode;
 
+  /// The last voice search (re-run as voice when the source changes).
+  List<String>? _lastVoice;
+
+  String? get _source => ref.read(searchSourceProvider);
+
+  /// Runs the current search again (e.g. after choosing another source).
+  Future<void> refresh() async {
+    if (_isHistoryMode) return;
+    final voice = _lastVoice;
+    if (voice != null) {
+      await voiceSearch(voice.first, alternates: voice.sublist(1));
+    } else if (_lastQuery.trim().length >= 3) {
+      await _performSearch(_lastQuery);
+    }
+  }
+
   Future<void> toggleHistoryMode() async {
     _isHistoryMode = !_isHistoryMode;
     if (_isHistoryMode) {
@@ -43,6 +70,7 @@ class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
   void onQueryChanged(String query) {
     if (_lastQuery == query) return;
     _lastQuery = query;
+    _lastVoice = null;
     _debounceTimer?.cancel();
     _cancelToken?.cancel();
     _isHistoryMode = false;
@@ -52,7 +80,7 @@ class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
       return;
     }
 
-    _debounceTimer = Timer(const Duration(milliseconds: 300), () => _performSearch(query));
+    _debounceTimer = Timer(const Duration(milliseconds: 200), () => _performSearch(query));
   }
 
   /// Searches a finished voice transcript with the fuzzy matcher.
@@ -64,6 +92,7 @@ class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
   /// that follows does not trigger a second (initials) search.
   Future<bool> voiceSearch(String transcript, {List<String> alternates = const []}) async {
     _lastQuery = transcript;
+    _lastVoice = [transcript, ...alternates];
     _debounceTimer?.cancel();
     _cancelToken?.cancel();
     _isHistoryMode = false;
@@ -86,7 +115,7 @@ class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
       return false;
     }
     try {
-      final results = await repo.search(transcript, alternates: alternates);
+      final results = await repo.search(transcript, alternates: alternates, sourceId: _source);
       if (currentVersion == _searchVersion) {
         state = AsyncValue.data(PunjabiSearchResponse(
           status: PunjabiSearchStatus.complete,
@@ -110,6 +139,7 @@ class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
       final res = await ref.read(punjabiSearchRepositoryProvider).search(
             GurmukhiSearchText.parseQuery(searchText),
             cancelToken: _cancelToken,
+            sourceId: _source,
           );
       final folded = [
         for (final g in guesses)
@@ -152,6 +182,11 @@ class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
       final res = await ref.read(punjabiSearchRepositoryProvider).search(
         query,
         cancelToken: _cancelToken,
+        sourceId: _source,
+        // "Starts with" results show first; the rest are added when ready.
+        onQuickResults: (quick) {
+          if (currentVersion == _searchVersion) state = AsyncValue.data(quick);
+        },
       );
       
       if (currentVersion == _searchVersion) {

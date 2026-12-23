@@ -47,13 +47,16 @@ class VoiceSearchRepository {
   Future<List<GurbaniSearchResult>> search(
     String transcript, {
     List<String> alternates = const [],
-    int limit = 20,
+    // Lines repeated across a Bani (e.g. Jaap Sahib's "ਨਮਸਤੰ …") could fill a
+    // small list; 100 still loads in a few ms.
+    int limit = 100,
+    String? sourceId,
   }) async {
     final sw = Stopwatch()..start();
     final best = <int, double>{};
     var candidateTotal = 0;
     for (final guess in [transcript, ...alternates]) {
-      final scored = await _scoreGuess(guess);
+      final scored = await _scoreGuess(guess, sourceId);
       candidateTotal += scored.length;
       scored.forEach((id, score) {
         final prev = best[id];
@@ -80,7 +83,7 @@ class VoiceSearchRepository {
   }
 
   /// Stage 1 (shared 3-letter chunks) + stage 2 (fuzzy ranking) for one guess.
-  Future<Map<int, double>> _scoreGuess(String guess) async {
+  Future<Map<int, double>> _scoreGuess(String guess, String? sourceId) async {
     final qWords = VoiceText.foldWords(guess);
     if (qWords.isEmpty) return const {};
     final qKey = qWords.join(' ');
@@ -94,20 +97,78 @@ class VoiceSearchRepository {
     final candidates = selector.select(postingRows.map((r) => r['ids'] as Uint8List), codes.length);
     if (candidates.isEmpty) return const {};
 
+    final hideHeadings = await _hasHeadingColumn();
+    // Amrit Keertan ('A') is a Shabad collection, not a source_id (see LocalSearchDataSource).
+    final String sourceFilter;
+    if (sourceId == 'A') {
+      sourceFilter = await _hasAmritKeertan() ? ' AND shabad_id IN (SELECT shabad_id FROM amrit_keertan)' : ' AND 0';
+    } else {
+      sourceFilter = sourceId != null ? ' AND source_id = ?' : '';
+    }
     final keyRows = await _db.read((e) => e.runSelect(
-          'SELECT id, voice_key FROM verses WHERE id IN (${_marks(candidates.length)})',
-          candidates,
+          'SELECT id, shabad_id, voice_key FROM verses WHERE id IN (${_marks(candidates.length)})'
+          '$sourceFilter'
+          '${hideHeadings ? ' AND is_heading = 0' : ''}',
+          [...candidates, if (sourceId != null && sourceId != 'A') sourceId],
         ));
-    return {
-      for (final r in keyRows)
-        r['id'] as int: VoiceScorer.score(qKey, qWords, (r['voice_key'] as String?) ?? ''),
-    };
+
+    // Two-line matching: a recited Tukk often runs from one line into the
+    // next. Each line is also scored joined with the following line of the same
+    // Shabad, and keeps the better score (the result opens at the first line).
+    final nextIds = [for (final r in keyRows) (r['id'] as int) + 1];
+    final nextRows = nextIds.isEmpty
+        ? const <Map<String, Object?>>[]
+        : await _db.read((e) => e.runSelect(
+              'SELECT id, shabad_id, voice_key FROM verses WHERE id IN (${_marks(nextIds.length)})',
+              nextIds,
+            ));
+    final next = {for (final r in nextRows) r['id'] as int: r};
+
+    final scores = <int, double>{};
+    for (final r in keyRows) {
+      final id = r['id'] as int;
+      final key = (r['voice_key'] as String?) ?? '';
+      var s = VoiceScorer.score(qKey, qWords, key);
+      final n = next[id + 1];
+      final nKey = (n?['voice_key'] as String?) ?? '';
+      if (n != null && n['shabad_id'] == r['shabad_id'] && nKey.isNotEmpty && key.isNotEmpty) {
+        final pair = VoiceScorer.score(qKey, qWords, '$key $nKey');
+        if (pair > s) s = pair;
+      }
+      scores[id] = s;
+    }
+    return scores;
   }
 
   Future<VoiceCandidates> _ensureCandidates() async {
     if (_candidates != null) return _candidates!;
     final rows = await _db.read((e) => e.runSelect("SELECT data FROM voice_blobs WHERE name = 'tri_counts'", []));
     return _candidates = VoiceCandidates(ByteData.sublistView(rows.first['data'] as Uint8List));
+  }
+
+  bool? _amritKeertan;
+
+  Future<bool> _hasAmritKeertan() async {
+    if (_amritKeertan != null) return _amritKeertan!;
+    try {
+      final rows = await _db.read((e) => e.runSelect("SELECT 1 FROM sqlite_master WHERE name = 'amrit_keertan'", []));
+      return _amritKeertan = rows.isNotEmpty;
+    } catch (_) {
+      return _amritKeertan = false;
+    }
+  }
+
+  bool? _headingColumn;
+
+  /// Databases marked by bin/mark_headings.dart: headings never show in search.
+  Future<bool> _hasHeadingColumn() async {
+    if (_headingColumn != null) return _headingColumn!;
+    try {
+      final cols = await _db.read((e) => e.runSelect('PRAGMA table_info(verses)', []));
+      return _headingColumn = cols.any((c) => c['name'] == 'is_heading');
+    } catch (_) {
+      return _headingColumn = false;
+    }
   }
 
   static String _marks(int n) => List.filled(n, '?').join(',');

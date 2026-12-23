@@ -16,119 +16,13 @@ abstract class DisplaySettingsBaseNotifier extends AsyncNotifier<DisplaySettings
     await ref.read(settingsDataSourceProvider).saveDisplaySettings(storageKey, settings);
   }
 
-  Future<void> toggleEnglishMeaning() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showEnglishMeaning: !current.showEnglishMeaning);
-    await updateSettings(updated);
-  }
+  /// Applies one change to the current settings and saves them, e.g.
+  /// `change((s) => s.copyWith(showVishrams: !s.showVishrams))`.
+  Future<void> change(DisplaySettings Function(DisplaySettings current) edit) =>
+      updateSettings(edit(state.value ?? DisplaySettings.defaults()));
 
-  Future<void> togglePunjabiMeaning() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showPunjabiMeaning: !current.showPunjabiMeaning);
-    await updateSettings(updated);
-  }
-
-  Future<void> updatePunjabiTeekaSource(PunjabiTeekaSource source) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(punjabiTeekaSource: source);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateEnglishTranslationSource(EnglishTranslationSource source) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(englishTranslationSource: source);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleSpanish() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showSpanish: !current.showSpanish);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleUrduTransliteration() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showUrduTransliteration: !current.showUrduTransliteration);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleTransliteration() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showTransliteration: !current.showTransliteration);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleHindiMeaning() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showHindiMeaning: !current.showHindiMeaning);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleHindi() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showHindi: !current.showHindi);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleVishrams() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showVishrams: !current.showVishrams);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleLarivaar() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showLarivaar: !current.showLarivaar);
-    await updateSettings(updated);
-  }
-
-  Future<void> toggleJaapSahibParagraphView() async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(showJaapSahibParagraphView: !current.showJaapSahibParagraphView);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateFontSizeGurmukhi(double size) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(fontSizeGurmukhi: size);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateFontSizeHindi(double size) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(fontSizeHindi: size);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateFontSizeEnglish(double size) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(fontSizeEnglish: size);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateFontSizeMeaning(double size) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(fontSizeMeaning: size);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateFontSizePunjabiMeaning(double size) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(fontSizePunjabiMeaning: size);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateFontSizeHindiMeaning(double size) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(fontSizeHindiMeaning: size);
-    await updateSettings(updated);
-  }
-
-  Future<void> updateMaryada(BaniMaryada maryada) async {
-    final current = state.value ?? DisplaySettings.defaults();
-    final updated = current.copyWith(maryada: maryada);
-    await updateSettings(updated);
-  }
+  /// Gurmukhi text size (settings slider and pinch-to-zoom).
+  Future<void> updateFontSizeGurmukhi(double size) => change((s) => s.copyWith(fontSizeGurmukhi: size));
 }
 
 class ShabadDisplaySettingsNotifier extends DisplaySettingsBaseNotifier {
@@ -149,28 +43,49 @@ final baniSettingsProvider = AsyncNotifierProvider<BaniDisplaySettingsNotifier, 
   return BaniDisplaySettingsNotifier();
 });
 
-class BoldTextSettingsNotifier extends AsyncNotifier<bool> {
+/// Text weight chosen in About: Normal, Bold or Extra bold.
+enum TextBoldness {
+  normal('Normal'),
+  bold('Bold'),
+  extraBold('Extra bold');
+
+  const TextBoldness(this.label);
+  final String label;
+
+  bool get isBold => this != normal;
+
+  /// The weight used for "bold" text in this mode.
+  FontWeight get weight => this == extraBold ? FontWeight.w800 : FontWeight.bold;
+}
+
+/// Weight for text that is bold when the Bold / Extra bold setting is on
+/// (`isBold ? boldWeight : ...`): w700, or w800 in Extra bold. Kept up to date by
+/// [TextBoldnessNotifier]. Switching Bold <-> Extra bold changes the app theme, so every
+/// widget that uses `Theme.of(context)` rebuilds and picks the new weight up.
+FontWeight boldWeight = FontWeight.bold;
+
+class TextBoldnessNotifier extends AsyncNotifier<TextBoldness> {
   @override
-  Future<bool> build() async {
-    return ref.watch(settingsDataSourceProvider).getBoldTextSettings();
+  Future<TextBoldness> build() async {
+    final level = TextBoldness.values[await ref.watch(settingsDataSourceProvider).getBoldLevel()];
+    boldWeight = level.weight;
+    return level;
   }
 
-  Future<void> toggleBoldText() async {
-    final current = state.value ?? false;
-    final updated = !current;
-    state = AsyncData(updated);
-    await ref.read(settingsDataSourceProvider).saveBoldTextSettings(updated);
-  }
-
-  Future<void> setBoldText(bool val) async {
-    state = AsyncData(val);
-    await ref.read(settingsDataSourceProvider).saveBoldTextSettings(val);
+  Future<void> setLevel(TextBoldness level) async {
+    boldWeight = level.weight;
+    state = AsyncData(level);
+    await ref.read(settingsDataSourceProvider).saveBoldLevel(level.index);
   }
 }
 
-final boldTextSettingsProvider = AsyncNotifierProvider<BoldTextSettingsNotifier, bool>(() {
-  return BoldTextSettingsNotifier();
-});
+final textBoldnessProvider = AsyncNotifierProvider<TextBoldnessNotifier, TextBoldness>(TextBoldnessNotifier.new);
+
+/// Whether text is bold (Bold or Extra bold). Watching it also rebuilds a widget when the
+/// mode changes between Bold and Extra bold (so [boldWeight] is picked up).
+final boldTextSettingsProvider = Provider<AsyncValue<bool>>(
+  (ref) => ref.watch(textBoldnessProvider).whenData((l) => l.isBold),
+);
 
 class ThemeModeNotifier extends AsyncNotifier<ThemeMode> {
   @override

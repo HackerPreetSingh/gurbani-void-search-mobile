@@ -175,23 +175,12 @@ This guarantees that searching **`ਮਰਤੲਦ`** or **`ਮਰਤਏਦ`** ma
 
 ---
 
-### **4.3 Sukhmani Sahib 24-Ashtapadi Suite (`baniId == 31`)**
+### **4.3 "Jump to" navigation in every Bani**
 
-1. **24-Ashtapadi Pagination**: `_prepareSections()` splits Sukhmani Sahib into 24 distinct Ashtapadis.
-2. **Salok Body Styling**: Salok body verses are styled in **Dark Blue** (`#0D47A1` in Light Mode, `Colors.lightBlueAccent` in Dark Mode).
-3. **Position Memory**: Automatically restores and saves the last read Ashtapadi index (`0` to `23`) in SQLite `app_metadata` (`sukhmani_ashtapadi_index`).
-4. **Ashtapadi Jump List Modal (`_showAshtapadiJumpDialog`)**:
-   * Tapping the AppBar title (`Ashtapadi X ▾`) or bottom navigation pill button opens a clean 24-item list dialog.
-   * Each item displays:
-     * **Badge Number**: `1` through `24`
-     * **Title**: `Ashtapadi X`
-     * **First Line Subtitle**: Extracts the first line of the Ashtapadi body (e.g. `Ashtapadi 1 : ਆਦਿ ਗੁਰਏ ਨਮਹ ॥`, skipping header tokens like `"ਸਲੋਕੁ ॥"`).
-   * Tapping any item jumps directly to that Ashtapadi and saves position.
-5. **Scroll-Aware Auto-Hiding Navigation Bar**:
-   * Wrapped in `NotificationListener<UserScrollNotification>`:
-     * **Scroll DOWN**: Center `Ashtapadi X / 24` pill button smoothly fades out (`AnimatedOpacity` = `0.0`), leaving 100% uncluttered reading space.
-     * **Scroll UP**: Center button fades back in (`1.0`).
-   * The Previous (`<`) and Next (`>`) floating buttons stay permanently visible.
+1. **One list per Bani**: every Bani (Sukhmani Sahib too) scrolls as one list (`SuperSliverList`), titled with the Bani's name.
+2. **Jump to**: the list icon opens a sheet of sections and Pauris built by `buildBaniOutline` from the Nitnem DB (`header` / `paragraph` columns): Sukhmani Sahib = 24 Ashtapadis, Asa di Vaar = Chant 1–24, Jaap Sahib = its Chhands, Vaars = Pauris with their Saloks. Opens at the part being read.
+3. **Sukhmani Sahib**: Saloks in **Dark Blue**; reopens at the last Ashtapadi read (`app_metadata` key `sukhmani_ashtapadi_index`).
+4. Details: `docs/flows/nitnem/bani_navigation.md`.
 
 ---
 
