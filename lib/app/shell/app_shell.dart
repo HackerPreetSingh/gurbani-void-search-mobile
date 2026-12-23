@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../router/app_router.dart';
+import 'tab_order.dart';
 
-class AppShell extends StatelessWidget {
+/// The main tabs. On phones, press and hold a tab and drag it to another
+/// place to change the order ([tabOrderProvider]; also used by the side rail).
+class AppShell extends ConsumerWidget {
   const AppShell({required this.currentPath, required this.child, super.key});
 
   final String currentPath;
@@ -23,6 +27,12 @@ class AppShell extends StatelessWidget {
       selectedIcon: Icons.menu_book,
     ),
     _AppDestination(
+      label: 'Hukamnama',
+      location: AppRoute.hukamnama,
+      icon: Icons.wb_sunny_outlined,
+      selectedIcon: Icons.wb_sunny,
+    ),
+    _AppDestination(
       label: 'Tracker',
       location: AppRoute.tracker,
       icon: Icons.track_changes_outlined,
@@ -37,8 +47,12 @@ class AppShell extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    final selectedIndex = _destinations.indexWhere(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final order = ref.watch(tabOrderProvider).value ?? defaultTabOrder;
+    final destinations = [
+      for (final path in order) _destinations.firstWhere((d) => d.location == path),
+    ];
+    final selectedIndex = destinations.indexWhere(
       (_AppDestination destination) => destination.location == currentPath,
     );
     final resolvedIndex = selectedIndex == -1 ? 0 : selectedIndex;
@@ -58,16 +72,21 @@ class AppShell extends StatelessWidget {
             ? null 
             : NavigationBar(
                 selectedIndex: resolvedIndex,
-                onDestinationSelected: (int index) => _navigate(context, index),
-                destinations: _destinations
-                    .map(
-                      (_AppDestination destination) => NavigationDestination(
-                        icon: Icon(destination.icon),
-                        selectedIcon: Icon(destination.selectedIcon),
-                        label: destination.label,
+                onDestinationSelected: (int index) => _navigate(context, destinations[index]),
+                destinations: [
+                  for (var i = 0; i < destinations.length; i++)
+                    _DraggableTab(
+                      index: i,
+                      destination: destinations[i],
+                      onMove: (from, to) => ref.read(tabOrderProvider.notifier).move(from, to),
+                      child: NavigationDestination(
+                        icon: Icon(destinations[i].icon),
+                        selectedIcon: Icon(destinations[i].selectedIcon),
+                        label: destinations[i].label,
+                        tooltip: '', // a long press drags the tab instead
                       ),
-                    )
-                    .toList(growable: false),
+                    ),
+                ],
               ),
       );
     }
@@ -82,13 +101,13 @@ class AppShell extends StatelessWidget {
               NavigationRail(
                 extended: isExtended,
                 selectedIndex: resolvedIndex,
-                onDestinationSelected: (int index) => _navigate(context, index),
+                onDestinationSelected: (int index) => _navigate(context, destinations[index]),
                 leading: const Padding(
                   padding: EdgeInsets.fromLTRB(8, 12, 8, 20),
                   child: _BrandMark(),
                 ),
                 labelType: isExtended ? null : NavigationRailLabelType.all,
-                destinations: _destinations
+                destinations: destinations
                     .map(
                       (_AppDestination destination) => NavigationRailDestination(
                         icon: Icon(destination.icon),
@@ -107,14 +126,67 @@ class AppShell extends StatelessWidget {
     );
   }
 
-  void _navigate(BuildContext context, int index) {
-    final destination = _destinations[index];
+  void _navigate(BuildContext context, _AppDestination destination) {
     if (destination.location != currentPath) {
       context.go(destination.location);
     } else {
       // Same tab: close screens opened on top of it (Prakaran folders etc.).
       shellNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     }
+  }
+}
+
+/// A tab of the bottom bar that can be pressed, held and dropped on another tab.
+class _DraggableTab extends StatelessWidget {
+  const _DraggableTab({
+    required this.index,
+    required this.destination,
+    required this.onMove,
+    required this.child,
+  });
+
+  final int index;
+  final _AppDestination destination;
+  final void Function(int from, int to) onMove;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return DragTarget<int>(
+      onWillAcceptWithDetails: (d) => d.data != index,
+      onAcceptWithDetails: (d) => onMove(d.data, index),
+      builder: (context, candidates, _) => LongPressDraggable<int>(
+        data: index,
+        hapticFeedbackOnStart: true,
+        // The tab floats just above the finger, so the place it goes to stays visible.
+        dragAnchorStrategy: (draggable, context, position) => const Offset(48, 96),
+        feedback: Material(
+          elevation: 6,
+          color: cs.secondaryContainer,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(destination.icon, color: cs.onSecondaryContainer),
+                const SizedBox(height: 4),
+                Text(destination.label, style: TextStyle(fontSize: 12, color: cs.onSecondaryContainer)),
+              ],
+            ),
+          ),
+        ),
+        childWhenDragging: Opacity(opacity: 0.3, child: child),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: candidates.isNotEmpty ? Border.all(color: cs.primary, width: 2) : null,
+          ),
+          child: child,
+        ),
+      ),
+    );
   }
 }
 

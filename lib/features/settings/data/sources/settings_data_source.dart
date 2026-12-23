@@ -19,6 +19,7 @@ class SettingsDataSource {
   static const banisViewKey = 'banis_view';
   static const sggsLastAngKey = 'sggs_last_ang';
   static const banisNamesEnglishKey = 'banis_names_english';
+  static const tabOrderKey = 'tab_order';
   static const dailyRemindersKey = 'daily_reminders_enabled';
   static const remindersScheduledOnKey = 'daily_reminders_scheduled_on';
 
@@ -106,6 +107,19 @@ class SettingsDataSource {
   Future<bool> getBanisNamesEnglish() async => await _get(banisNamesEnglishKey) == 'true';
 
   Future<void> saveBanisNamesEnglish(bool english) => _set(banisNamesEnglishKey, english.toString());
+
+  /// Order of the main tabs (their paths, e.g. ['/', '/nitnem', ...]), or null if never changed.
+  Future<List<String>?> getTabOrder() async {
+    final value = await _get(tabOrderKey);
+    if (value == null) return null;
+    try {
+      return [for (final p in jsonDecode(value) as List) p as String];
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveTabOrder(List<String> paths) => _set(tabOrderKey, jsonEncode(paths));
 
   /// Daily Path reminders (About page): true/false once decided, null before
   /// (they are on by default; the app asks for permission at first start).

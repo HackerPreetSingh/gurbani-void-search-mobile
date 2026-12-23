@@ -73,10 +73,10 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       "title": "5. Whole Sri Guru Granth Sahib Ji (1430 Angs)",
       "description":
           "Read the entire holy scripture Ang-by-Ang directly inside the app.\n\n"
-          "• Convenient Access: Sri Guru Granth Sahib Ji is at the top of the Banis tab (and under Popular Banis).\n"
-          "• Continue Reading: It opens at the last Ang you read ('Continue at Ang X').\n"
+          "• Convenient Access: Sri Guru Granth Sahib Ji is in the Banis tab, under Popular Banis.\n"
+          "• Continue Reading: It opens at the last Ang you read.\n"
           "• Turning Angs: Swipe left or right, or use the arrows at the bottom, to go to the next or previous Ang (Ang 1 to Ang 1430).\n"
-          "• Direct Ang Jump: Tap 'Go to Ang' (Banis tab) or the 'Ang X / 1430' button at the bottom, type any Ang number (e.g. 500), and jump there instantly.\n"
+          "• Direct Ang Jump: Tap the 'Ang X / 1430' button at the bottom, type any Ang number (e.g. 500), and jump there instantly.\n"
           "• Reading Options: Fully supports Pinch-to-Zoom, Larivaar script, Vishrams, and translations.",
     },
     "tracker": {
@@ -101,6 +101,15 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• Tap a reminder to open its Bani straight away.\n"
           "• The first time you open the app, it asks whether you want them.\n"
           "• Turn them on or off with 'Daily Path Reminders' at the top of this page.",
+    },
+    "hukamnama": {
+      "title": "8. Daily Hukamnama & Your Own Tab Order",
+      "description":
+          "Read the daily Hukamnama of Sri Harmandir Sahib, Sri Amritsar, in the Hukamnama tab.\n\n"
+          "• Any Day: Use the arrows for the previous or next day, or tap the date to choose any day back to 2002.\n"
+          "• Without Internet: The last 30 days are kept on your phone (only the date and the Shabads), so they open offline too.\n"
+          "• Same Settings: Meanings, transliteration, Vishrams and text size follow your Display Settings (gear icon). Pull down to refresh.\n"
+          "• Your Own Tab Order: Press and hold any tab at the bottom (Search, Banis, Hukamnama, Tracker, About) and drag it to another place.",
     },
   };
 
@@ -128,7 +137,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "sggs": {
       "title": "੫. ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ (੧੪੩੦ ਅੰਗ)",
       "description":
-          "ਬਾਣੀਆਂ ਟੈਬ ਦੇ ਸਭ ਤੋਂ ਉੱਪਰ (ਅਤੇ 'ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ' ਹੇਠਾਂ) ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਪੜ੍ਹੋ। ਇਹ ਉਸੇ ਅੰਗ 'ਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਿੱਥੇ ਤੁਸੀਂ ਛੱਡਿਆ ਸੀ ('Continue at Ang X')। ਸੱਜੇ-ਖੱਬੇ ਸਵਾਈਪ ਕਰਕੇ ਜਾਂ ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰਾਂ ਨਾਲ ਅੰਗ ਬਦਲੋ। 'Go to Ang' ਜਾਂ 'Ang X / 1430' 'ਤੇ ਦਬਾ ਕੇ ਮਨਚਾਹਾ ਅੰਗ ਨੰਬਰ (੧-੧੪੩੦) ਲਿਖੋ ਅਤੇ ਤੁਰੰਤ ਉਸ ਅੰਗ 'ਤੇ ਪਹੁੰਚੋ।",
+          "ਬਾਣੀਆਂ ਟੈਬ ਵਿੱਚ 'ਪ੍ਰਮੁੱਖ ਬਾਣੀਆਂ' ਹੇਠਾਂ ਸੰਪੂਰਨ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਪੜ੍ਹੋ। ਇਹ ਉਸੇ ਅੰਗ 'ਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਿੱਥੇ ਤੁਸੀਂ ਛੱਡਿਆ ਸੀ। ਸੱਜੇ-ਖੱਬੇ ਸਵਾਈਪ ਕਰਕੇ ਜਾਂ ਹੇਠਾਂ ਦਿੱਤੇ ਤੀਰਾਂ ਨਾਲ ਅੰਗ ਬਦਲੋ। 'Ang X / 1430' 'ਤੇ ਦਬਾ ਕੇ ਮਨਚਾਹਾ ਅੰਗ ਨੰਬਰ (੧-੧੪੩੦) ਲਿਖੋ ਅਤੇ ਤੁਰੰਤ ਉਸ ਅੰਗ 'ਤੇ ਪਹੁੰਚੋ।",
     },
     "tracker": {
       "title": "੬. ਨਿਤਨੇਮ ਟਰੈਕਰ (ਆਤਮਿਕ ਤਰੱਕੀ)",
@@ -139,6 +148,11 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       "title": "੭. ਰੋਜ਼ਾਨਾ ਪਾਠ ਦੀ ਯਾਦ (Reminders)",
       "description":
           "ਦਿਨ ਵਿੱਚ ਚਾਰ ਵਾਰ, ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਨਵੀਂ ਤੁਕ ਨਾਲ ਪਾਠ ਦੀ ਯਾਦ: ਸਵੇਰੇ ੪ ਵਜੇ ਅੰਮ੍ਰਿਤ ਵੇਲਾ (ਜਪੁਜੀ ਸਾਹਿਬ), ਬਾਅਦ ਦੁਪਹਿਰ ੪ ਵਜੇ ਸੁਖਮਨੀ ਸਾਹਿਬ, ਸ਼ਾਮ ੭ ਵਜੇ ਰਹਰਾਸਿ ਸਾਹਿਬ ਅਤੇ ਰਾਤ ੧੦ ਵਜੇ ਸੋਹਿਲਾ ਸਾਹਿਬ। ਯਾਦ ਵਾਲੇ ਸੁਨੇਹੇ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਉਹ ਬਾਣੀ ਸਿੱਧੀ ਖੁੱਲ੍ਹ ਜਾਂਦੀ ਹੈ। ਐਪ ਪਹਿਲੀ ਵਾਰ ਖੋਲ੍ਹਣ 'ਤੇ ਪੁੱਛਦੀ ਹੈ ਕਿ ਕੀ ਤੁਸੀਂ ਇਹ ਯਾਦ ਚਾਹੁੰਦੇ ਹੋ। ਇਸ ਪੰਨੇ ਦੇ ਉੱਪਰ 'Daily Path Reminders' ਨਾਲ ਇਹਨਾਂ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ।",
+    },
+    "hukamnama": {
+      "title": "੮. ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਅਤੇ ਟੈਬਾਂ ਦਾ ਆਪਣਾ ਕ੍ਰਮ",
+      "description":
+          "Hukamnama ਟੈਬ ਵਿੱਚ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ ਦਾ ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ। ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਦਿਨ ਦਾ ਹੁਕਮਨਾਮਾ ਵੇਖੋ, ਜਾਂ ਮਿਤੀ 'ਤੇ ਦਬਾ ਕੇ ੨੦੦੨ ਤੋਂ ਹੁਣ ਤੱਕ ਕੋਈ ਵੀ ਦਿਨ ਚੁਣੋ। ਪਿਛਲੇ ੩੦ ਦਿਨ ਫ਼ੋਨ ਵਿੱਚ ਸੰਭਾਲੇ ਰਹਿੰਦੇ ਹਨ (ਸਿਰਫ਼ ਮਿਤੀ ਅਤੇ ਸ਼ਬਦ), ਇਸ ਲਈ ਇਹ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਅਰਥ, ਉਚਾਰਨ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਤੁਹਾਡੀਆਂ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ ਅਨੁਸਾਰ ਹਨ। ਹੇਠਾਂ ਦਿੱਤੇ ਕਿਸੇ ਵੀ ਟੈਬ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਖਿੱਚ ਕੇ ਹੋਰ ਥਾਂ 'ਤੇ ਲੈ ਜਾਓ; ਇਸ ਤਰ੍ਹਾਂ ਟੈਬਾਂ ਦਾ ਆਪਣਾ ਕ੍ਰਮ ਬਣਾਓ।",
     },
   };
 
@@ -666,7 +680,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   static const _email = 'hempreetsingh001@gmail.com';
 
   /// Guide sections in display order, with their icons.
-  static const _featureKeys = ['search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker', 'reminders'];
+  static const _featureKeys = ['search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker', 'reminders', 'hukamnama'];
   static const _featureIcons = [
     Icons.search,
     Icons.menu_book,
@@ -675,6 +689,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     Icons.import_contacts,
     Icons.track_changes,
     Icons.notifications_active_outlined,
+    Icons.wb_sunny_outlined,
   ];
 
   /// Copies [text] and confirms it in a SnackBar.

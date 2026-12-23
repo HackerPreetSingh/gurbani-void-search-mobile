@@ -7,7 +7,9 @@ This document maps every single feature, service, provider, screen, widget, sche
 ## 1. App Shell, Router & Core Configuration
 * **App Entry Point**: `lib/main.dart` (Initializes Flutter bindings & pre-fetches database paths)
 * **Router & Navigation**: `lib/app/router/app_router.dart` (GoRouter setup for all screens)
-* **App Shell Layout**: `lib/app/shell/app_shell.dart` (4 persistent tabs: Search, Banis, Tracker, About)
+* **App Shell Layout**: `lib/app/shell/app_shell.dart` (5 tabs: Search, Banis, Hukamnama, Tracker, About; press and hold a tab and drag it to reorder)
+* **Tab order**: `lib/app/shell/tab_order.dart` (`tabOrderProvider`, key `tab_order`; new tabs in updates are added at the end)
+* **Hukamnama tab** (Sri Harmandir Sahib, BaniDB `/v2/hukamnamas/today` and `/{y}/{m}/{d}`, archive from 2002): `lib/features/hukamnama/` (`data/hukamnama_repository.dart`: last 30 days in its own small file `hukamnama.json` (date + Shabad IDs) in the app documents folder, web in memory; Shabads read from the offline Shabads DB via `shabadDetailsProvider`, never written; `presentation/hukamnama_screen.dart`)
 * **App Theme**: `lib/app/theme/app_theme.dart` (Material 3 Light/Dark themes & MuktaGurmukhi font config)
 * **App Constants**: `lib/core/constants/app_constants.dart` (Global constants, database download URLs)
 * **Core Providers**: `lib/core/di/core_providers.dart` (Riverpod dependency injection setup)
@@ -59,7 +61,6 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **Bani Settings Dialog**: `lib/features/search/bani/presentation/widgets/bani_settings_dialog.dart` (Multi-Maryada selector)
 * **Jaap Sahib Paragraph View**: `lib/features/search/bani/presentation/widgets/bani_paragraph_view.dart`
 * **Whole SGGS 1430 Ang Reader**: `lib/features/search/shabad/presentation/sggs_ang_screen.dart` (swipe / arrows between Angs, `GoToAngDialog` 1-1430; last Ang in `sggsLastAngProvider`, key `sggs_last_ang`; web reads BaniDB `/angs/{ang}/G`)
-* **SGGS card (top of Banis tab)**: `lib/features/search/presentation/widgets/sggs_card.dart` ("Continue at Ang X", "Go to Ang")
 * **English Bani names (Banis home only, "ਪੰ | EN")**: `lib/features/search/domain/bani_names_en.dart` (key `banis_names_english`)
 
 ### **Shared Display Components**

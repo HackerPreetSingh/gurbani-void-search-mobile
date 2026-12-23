@@ -9,7 +9,6 @@ import '../domain/bani_groups.dart';
 import '../domain/bani_names_en.dart';
 import '../domain/models/bani.dart';
 import '../domain/providers/bani_providers.dart';
-import 'widgets/sggs_card.dart';
 
 import '../../settings/presentation/display_settings_notifier.dart';
 
@@ -135,7 +134,6 @@ class NitnemScreen extends ConsumerWidget {
   /// The user's own order, drag to change it.
   Widget _orderList(BuildContext context, WidgetRef ref, List<Bani> banis, bool isBold, bool english) {
     return ReorderableListView.builder(
-      header: const SggsCard(),
       itemCount: banis.length,
       onReorderItem: (oldIndex, newIndex) {
         ref.read(banisListProvider.notifier).reorder(oldIndex, newIndex);
@@ -200,7 +198,6 @@ class _GroupedBanisState extends ConsumerState<_GroupedBanis> {
     final groups = BaniGroups.arrange(widget.banis);
     return CustomScrollView(
       slivers: [
-        const SliverToBoxAdapter(child: SggsCard()),
         for (final (group, banis) in groups) ...[
           SliverToBoxAdapter(child: _header(group, banis.length)),
           if (_open.contains(group.key))

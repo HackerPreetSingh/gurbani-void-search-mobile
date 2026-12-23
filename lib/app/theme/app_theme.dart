@@ -191,8 +191,9 @@ abstract final class AppTheme {
         iconTheme: WidgetStateProperty.resolveWith(
           (s) => IconThemeData(color: s.contains(WidgetState.selected) ? cs.onSecondaryContainer : cs.onSurfaceVariant),
         ),
+        // 5 tabs: a bit smaller so "Hukamnama" fits on narrow phones.
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? selectedLabel : unselectedLabel,
+          (s) => (s.contains(WidgetState.selected) ? selectedLabel : unselectedLabel).copyWith(fontSize: 12.5),
         ),
       ),
     );
