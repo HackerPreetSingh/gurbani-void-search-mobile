@@ -275,6 +275,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final searchState = ref.watch(searchViewModelProvider);
     final vm = ref.read(searchViewModelProvider.notifier);
     final isBold = watchAppTextBold(ref);
+    // Gurbani lines in the results: Normal / Bold from the Shabad display settings.
+    final gurbaniWeight = ref.watch(shabadSettingsProvider).value?.gurbaniWeight ?? FontWeight.w700;
 
     return Column(
       children: [
@@ -394,6 +396,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ref,
                   response.results[index],
                   isBold,
+                  gurbaniWeight,
                 ),
               );
             },
@@ -411,6 +414,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     WidgetRef ref,
     GurbaniSearchResult result,
     bool isBold,
+    FontWeight gurbaniWeight,
   ) {
     final subtitleParts = [
       if (result.raagName != null &&
@@ -443,8 +447,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         result.gurmukhi,
         style: TextStyle(
           fontSize: 22,
-          // Gurbani: Normal / Bold from the Shabad display settings.
-          fontWeight: ref.watch(shabadSettingsProvider).value?.gurbaniWeight ?? FontWeight.w700,
+          fontWeight: gurbaniWeight,
         ),
       ),
       subtitle: Text(

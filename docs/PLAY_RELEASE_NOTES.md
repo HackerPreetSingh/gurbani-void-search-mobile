@@ -10,23 +10,25 @@ move the block under **Released** with its version and date.
 
 ## Next release
 
-Built 2026-12-23 as **1.0.1+12** (`build/app/outputs/bundle/release/app-release.aab`), not uploaded yet
-(+8 to +11 were built earlier without the latest changes: use +12).
+**1.0.1+12** was built on 2026-12-23 but does **not** contain the Hukamnama tab, tab moving, English
+transliteration, SGGS continue/swipe, English Bani names and the two text weights (merged later that
+day): bump the version (1.0.1+13) and build a new AAB before uploading. Not uploaded yet.
 Covered by "Fixes and improvements": Offline Voice switch fix, database transactions really atomic
 (also the reason the Collections took minutes), real Gurmukhi font files (the old ones were broken).
 Collections v7 (Kirtan Topics, 28 topics) is also online: older app versions get it too.
-Remove any line that is already in the current Play version. 467 characters.
+Remove any line that is already in the current Play version. 482 characters.
 
 ```
 <en-US>
-• Daily Path reminders for Japji Sahib, Sukhmani Sahib, Rehras Sahib and Sohila Sahib, with a Tukk of Gurbani
-• Collections: new Kirtan Topics of Gurbani Shabads; opens much faster
-• Text weight: Normal or Bold
-• Much faster search by first letters
-• Copy a Shabad or a Tukk, or share it as a picture
-• Banis tab in groups, as a list or as boxes
-• Next / previous Bani, in your own order
-• Clearer About page; more reliable database download
+• New Hukamnama tab: Sri Harmandir Sahib, any day back to 2002
+• Move the tabs: press, hold and drag
+• Sri Guru Granth Sahib Ji: continue at your last Ang, swipe between Angs
+• English transliteration; Bani names in English
+• Text weight for the app and for Gurbani: Normal or Bold
+• Daily Path reminders with a Tukk of Gurbani
+• Collections: Kirtan Topics; opens much faster
+• Faster search; copy or share as a picture
+• Banis in groups, in your own order
 • Fixes and improvements
 </en-US>
 ```
