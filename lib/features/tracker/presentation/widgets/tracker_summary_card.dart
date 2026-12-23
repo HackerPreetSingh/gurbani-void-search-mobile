@@ -62,7 +62,7 @@ class TrackerSummaryCard extends ConsumerWidget {
       children: [
         Text(label, style: TextStyle(fontSize: 14, fontWeight: isBold ? boldWeight : FontWeight.normal, color: Colors.grey)),
         const SizedBox(height: 4),
-        Text(value, style: TextStyle(fontSize: 18, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold, color: AppPalette.surmaiMid)),
+        Text(value, style: TextStyle(fontSize: 18, fontWeight: isBold ? strongBoldWeight : FontWeight.bold, color: AppPalette.surmaiMid)),
       ],
     );
   }
@@ -99,7 +99,7 @@ class TrackerSummaryCard extends ConsumerWidget {
             children: [
               Icon(icon, color: color),
               const SizedBox(width: 12),
-              Text(text, style: TextStyle(color: color, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold, fontSize: 16)),
+              Text(text, style: TextStyle(color: color, fontWeight: isBold ? strongBoldWeight : FontWeight.bold, fontSize: 16)),
             ],
           ),
         ),

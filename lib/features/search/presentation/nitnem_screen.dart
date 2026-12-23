@@ -251,7 +251,7 @@ class _GroupedBanisState extends ConsumerState<_GroupedBanis> {
                 children: [
                   Text(
                     group.titlePa,
-                    style: TextStyle(fontSize: 20, fontWeight: widget.isBold ? FontWeight.w900 : FontWeight.bold),
+                    style: TextStyle(fontSize: 20, fontWeight: widget.isBold ? strongBoldWeight : FontWeight.bold),
                   ),
                   Text(
                     '${group.titleEn} · $count',
@@ -329,7 +329,7 @@ class _BaniBox extends ConsumerWidget {
                       fontSize: english ? 16 : 19,
                       height: 1.3,
                       color: Colors.white,
-                      fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                      fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                       shadows: const [Shadow(color: Colors.black26, blurRadius: 4)],
                     ),
                   ),

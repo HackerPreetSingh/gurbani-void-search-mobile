@@ -54,26 +54,36 @@ enum TextBoldness {
 
   bool get isBold => this != normal;
 
-  /// The weight used for "bold" text in this mode.
-  FontWeight get weight => this == extraBold ? FontWeight.w800 : FontWeight.bold;
+  /// The weight used for "bold" text in this mode: w700 (Bold font file) or w900 (Black).
+  /// w800 (ExtraBold) looked almost the same as w700, so Extra bold uses the Black file.
+  FontWeight get weight => this == extraBold ? FontWeight.w900 : FontWeight.bold;
+
+  /// For text that is already bold in Normal mode (titles, headings): w800 or w900.
+  FontWeight get strongWeight => this == extraBold ? FontWeight.w900 : FontWeight.w800;
 }
 
 /// Weight for text that is bold when the Bold / Extra bold setting is on
-/// (`isBold ? boldWeight : ...`): w700, or w800 in Extra bold. Kept up to date by
-/// [TextBoldnessNotifier]. Switching Bold <-> Extra bold changes the app theme, so every
-/// widget that uses `Theme.of(context)` rebuilds and picks the new weight up.
+/// (`isBold ? boldWeight : ...`), Gurbani Tukks included: w700, or w900 in Extra bold.
+/// Kept up to date by [TextBoldnessNotifier]. Switching Bold <-> Extra bold changes the app
+/// theme, so every widget that uses `Theme.of(context)` rebuilds and picks the new weight up.
 FontWeight boldWeight = FontWeight.bold;
+
+/// Weight for titles that are already bold in Normal mode
+/// (`isBold ? strongBoldWeight : FontWeight.bold`): w800, or w900 in Extra bold.
+FontWeight strongBoldWeight = FontWeight.w800;
 
 class TextBoldnessNotifier extends AsyncNotifier<TextBoldness> {
   @override
   Future<TextBoldness> build() async {
     final level = TextBoldness.values[await ref.watch(settingsDataSourceProvider).getBoldLevel()];
     boldWeight = level.weight;
+    strongBoldWeight = level.strongWeight;
     return level;
   }
 
   Future<void> setLevel(TextBoldness level) async {
     boldWeight = level.weight;
+    strongBoldWeight = level.strongWeight;
     state = AsyncData(level);
     await ref.read(settingsDataSourceProvider).saveBoldLevel(level.index);
   }

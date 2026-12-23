@@ -229,7 +229,7 @@ class _KeyboardKey extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: metrics.fontSize,
                     height: 1.1,
-                    fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                    fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                     color: textColor,
                   ),
                 ),

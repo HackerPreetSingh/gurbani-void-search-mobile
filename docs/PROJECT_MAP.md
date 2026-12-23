@@ -100,7 +100,7 @@ This document maps every single feature, service, provider, screen, widget, sche
 ## 7. Feature 5: About Section, Settings & Theming
 * **About Page**: `lib/features/about/presentation/about_page.dart` (Walkthrough accordion, Bold text toggle, Night mode toggle, Web/iOS guide, Feedback mailer)
 * **Foundation Page**: `lib/features/foundation/presentation/foundation_page.dart`
-* **Display Settings Notifier**: `lib/features/settings/presentation/display_settings_notifier.dart` (also Text Weight: `TextBoldness` Normal / Bold / Extra bold, `boldWeight`)
+* **Display Settings Notifier**: `lib/features/settings/presentation/display_settings_notifier.dart` (also Text Weight: `TextBoldness` Normal / Bold / Extra bold; `boldWeight` w700 / w900 for Gurbani and text, `strongBoldWeight` w800 / w900 for titles)
 * **Fonts**: `assets/fonts/NotoSansGurmukhi-*.ttf` (Regular, Bold, ExtraBold, Black; OFL licence in `assets/fonts/`), family `NotoSansGurmukhi` in `lib/app/theme/app_theme.dart`
 * **Settings Data Source**: `lib/features/settings/data/sources/settings_data_source.dart` (SQLite metadata manager)
 * **Display Settings Model**: `lib/features/settings/domain/models/display_settings.dart`

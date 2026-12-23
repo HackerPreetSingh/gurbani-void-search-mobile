@@ -36,7 +36,7 @@ class GurbaniHeader extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 22,
-                fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                 color: isDark ? Colors.white : Colors.black,
               ),
             ),

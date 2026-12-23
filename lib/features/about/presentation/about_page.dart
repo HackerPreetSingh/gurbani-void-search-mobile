@@ -192,7 +192,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       leading: Icon(Icons.format_bold, size: 28, color: cs.primary),
                       title: Text(
                         'Text Weight',
-                        style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+                        style: TextStyle(fontSize: 16, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
                       ),
                       subtitle: Padding(
                         padding: const EdgeInsets.only(top: 4),
@@ -229,7 +229,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       ),
                       title: Text(
                         'Night Mode (Dark Theme)',
-                        style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+                        style: TextStyle(fontSize: 16, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
                       ),
                       subtitle: Text(
                         'Switch to dark colors for comfortable reading in low light / night.',
@@ -291,7 +291,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         ),
-                        child: Text('Download again', style: TextStyle(fontWeight: isBold ? FontWeight.w900 : FontWeight.bold)),
+                        child: Text('Download again', style: TextStyle(fontWeight: isBold ? strongBoldWeight : FontWeight.bold)),
                       ),
                     ],
                   ),
@@ -336,7 +336,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       style: textTheme.titleLarge?.copyWith(
                         color: cs.primary,
                         fontSize: 20,
-                        fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                        fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                       ),
                     ),
                   ),
@@ -422,7 +422,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                                     item['title']!,
                                     style: TextStyle(
                                       fontSize: 18,
-                                      fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                                      fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                                       color: isExpanded ? cs.primary : cs.onSurface,
                                     ),
                                   ),
@@ -480,7 +480,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                               'Web App & Apple iPhone (iOS) Access',
                               style: TextStyle(
                                 fontSize: 18,
-                                fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                                fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                                 color: cs.primary,
                               ),
                             ),
@@ -524,7 +524,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       const SizedBox(height: 16),
                       Text(
                         'Apple iPhone (iOS) Installation Guide:',
-                        style: TextStyle(fontSize: 15, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+                        style: TextStyle(fontSize: 15, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
                       const BulletPoint(text: '1. Open Safari on your iPhone and go to the web link above.'),
@@ -564,7 +564,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                               'Feedback & Suggestions',
                               style: TextStyle(
                                 fontSize: 18,
-                                fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                                fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                               ),
                             ),
                           ),
@@ -621,7 +621,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 'About Gurbani Sagar',
                 style: textTheme.titleLarge?.copyWith(
                   fontSize: 20,
-                  fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                  fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 12),
@@ -640,7 +640,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 'Special Thanks & Credits:',
                 style: textTheme.titleMedium?.copyWith(
                   fontSize: 18,
-                  fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+                  fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 12),
@@ -760,7 +760,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
             children: [
               Text(
                 'Offline Voice Search',
-                style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+                style: TextStyle(fontSize: 16, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
@@ -838,7 +838,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           secondary: Icon(on ? Icons.notifications_active : Icons.notifications_none, size: 28, color: cs.primary),
           title: Text(
             'Daily Path Reminders',
-            style: TextStyle(fontSize: 16, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+            style: TextStyle(fontSize: 16, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
           ),
           subtitle: Text(
             'A gentle reminder with a Tukk of Gurbani: $times. Tap it to open the Bani.',

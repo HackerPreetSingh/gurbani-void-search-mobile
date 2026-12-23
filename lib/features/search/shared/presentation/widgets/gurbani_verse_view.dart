@@ -176,7 +176,7 @@ class GurbaniVerseView extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final baseStyle = TextStyle(
       fontSize: settings.fontSizeGurmukhi,
-      fontWeight: isBold ? FontWeight.w900 : FontWeight.w500,
+      fontWeight: isBold ? boldWeight : FontWeight.w500, // Bold w700, Extra bold w900
       height: 1.4,
       color: gurmukhiColor ?? (isDark ? Colors.white : Colors.black),
     );

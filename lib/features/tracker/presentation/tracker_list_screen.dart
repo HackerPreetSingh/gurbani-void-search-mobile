@@ -128,7 +128,7 @@ class _TrackerCard extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       goal.title,
-                      style: TextStyle(fontSize: 18, fontWeight: isBold ? FontWeight.w900 : FontWeight.bold),
+                      style: TextStyle(fontSize: 18, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
                     ),
                   ),
                   _buildTypeBadge(goal.templateType),
