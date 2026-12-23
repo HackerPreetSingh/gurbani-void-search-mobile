@@ -107,6 +107,8 @@ This document maps every single feature, service, provider, screen, widget, sche
 
 ---
 
+* **App icon**: `assets/icons/icon.png` (512) is the source. Android/iOS via `flutter_launcher_icons` (pubspec). Web/PWA: `web/favicon.png`, `web/icons/Icon-192/512.png` (same picture), `web/icons/Icon-maskable-*.png` + `web/icons/apple-touch-icon.png` (inner part without the white corners); colours in `web/manifest.json` / `web/index.html` (`#1F3A5F`). Made with `sips` (resize / centre crop 420)
+
 ## 8. Build & Release Automation Scripts
 * **Bash Build Menu**: `menu.sh` (Linux / macOS interactive build script)
 * **PowerShell Build Menu**: `menu.ps1` (Windows interactive build script)
