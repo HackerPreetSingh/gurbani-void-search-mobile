@@ -233,11 +233,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ],
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.all(16.0),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
             child: Text(
               'Select Language',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(fontWeight: appWeight(FontWeight.bold)),
             ),
           ),
           RadioListTile<KeyboardType>(
@@ -274,7 +274,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget _buildSearchContent(BuildContext context, WidgetRef ref) {
     final searchState = ref.watch(searchViewModelProvider);
     final vm = ref.read(searchViewModelProvider.notifier);
-    final isBold = ref.watch(boldTextSettingsProvider).value ?? false;
+    final isBold = watchAppTextBold(ref);
 
     return Column(
       children: [
@@ -309,9 +309,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           showCursor: true,
                           style: TextStyle(
                             fontSize: 18,
-                            fontWeight: isBold
-                                ? FontWeight.bold
-                                : FontWeight.normal,
+                            fontWeight: isBold ? boldWeight : FontWeight.normal,
                           ),
                           decoration: const InputDecoration(
                             hintText: 'Search...',
@@ -445,7 +443,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         result.gurmukhi,
         style: TextStyle(
           fontSize: 22,
-          fontWeight: isBold ? boldWeight : FontWeight.w500,
+          // Gurbani: Normal / Bold from the Shabad display settings.
+          fontWeight: ref.watch(shabadSettingsProvider).value?.gurbaniWeight ?? FontWeight.w700,
         ),
       ),
       subtitle: Text(

@@ -107,15 +107,16 @@ class AppShell extends ConsumerWidget {
                   child: _BrandMark(),
                 ),
                 labelType: isExtended ? null : NavigationRailLabelType.all,
-                destinations: destinations
-                    .map(
-                      (_AppDestination destination) => NavigationRailDestination(
-                        icon: Icon(destination.icon),
-                        selectedIcon: Icon(destination.selectedIcon),
-                        label: Text(destination.label),
-                      ),
-                    )
-                    .toList(growable: false),
+                // Side rail (wide screens, e.g. the web on a computer): the icon and the
+                // label can be pressed, held and dropped on another tab, like the bottom bar.
+                destinations: [
+                  for (var i = 0; i < destinations.length; i++)
+                    NavigationRailDestination(
+                      icon: _railTab(ref, destinations, i, Icon(destinations[i].icon)),
+                      selectedIcon: _railTab(ref, destinations, i, Icon(destinations[i].selectedIcon)),
+                      label: _railTab(ref, destinations, i, Text(destinations[i].label)),
+                    ),
+                ],
               ),
               const VerticalDivider(width: 1),
             ],
@@ -125,6 +126,14 @@ class AppShell extends ConsumerWidget {
       ),
     );
   }
+
+  static Widget _railTab(WidgetRef ref, List<_AppDestination> destinations, int i, Widget child) => _DraggableTab(
+        index: i,
+        destination: destinations[i],
+        onMove: (from, to) => ref.read(tabOrderProvider.notifier).move(from, to),
+        anchor: const Offset(-28, 24), // floats to the right of the pointer
+        child: child,
+      );
 
   void _navigate(BuildContext context, _AppDestination destination) {
     if (destination.location != currentPath) {
@@ -136,19 +145,24 @@ class AppShell extends ConsumerWidget {
   }
 }
 
-/// A tab of the bottom bar that can be pressed, held and dropped on another tab.
+/// A tab (bottom bar or side rail) that can be pressed, held and dropped on another tab.
+/// Works with a finger and with a mouse (hold the button, then move).
 class _DraggableTab extends StatelessWidget {
   const _DraggableTab({
     required this.index,
     required this.destination,
     required this.onMove,
     required this.child,
+    this.anchor = const Offset(48, 96),
   });
 
   final int index;
   final _AppDestination destination;
   final void Function(int from, int to) onMove;
   final Widget child;
+
+  /// Where the floating tab sits relative to the finger / pointer (default: just above it).
+  final Offset anchor;
 
   @override
   Widget build(BuildContext context) {
@@ -159,8 +173,8 @@ class _DraggableTab extends StatelessWidget {
       builder: (context, candidates, _) => LongPressDraggable<int>(
         data: index,
         hapticFeedbackOnStart: true,
-        // The tab floats just above the finger, so the place it goes to stays visible.
-        dragAnchorStrategy: (draggable, context, position) => const Offset(48, 96),
+        // The tab floats next to the finger, so the place it goes to stays visible.
+        dragAnchorStrategy: (draggable, context, position) => anchor,
         feedback: Material(
           elevation: 6,
           color: cs.secondaryContainer,

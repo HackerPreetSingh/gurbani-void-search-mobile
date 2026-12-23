@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../settings/presentation/display_settings_notifier.dart';
+
 class GurbaniSettingsControl extends StatelessWidget {
   final String label;
   final bool isVisible;
@@ -34,7 +36,7 @@ class GurbaniSettingsControl extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 14,
-                fontWeight: FontWeight.w500,
+                fontWeight: appWeight(FontWeight.w500),
                 color: textColor,
               ),
             ),
@@ -50,7 +52,7 @@ class GurbaniSettingsControl extends StatelessWidget {
                 ),
                 Text(
                   '${size.toInt()}pt',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: textColor),
+                  style: TextStyle(fontSize: 12, fontWeight: appWeight(FontWeight.bold), color: textColor),
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,

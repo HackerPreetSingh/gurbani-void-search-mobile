@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../settings/presentation/display_settings_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../domain/models/tracker_models.dart';
@@ -173,7 +175,7 @@ class _TrackerCreationWizardState extends ConsumerState<TrackerCreationWizard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (_selectedType == TrackerTemplateType.baniCount) ...[
-          const Text('Select Bani', style: TextStyle(fontWeight: FontWeight.bold)),
+          Text('Select Bani', style: TextStyle(fontWeight: appWeight(FontWeight.bold))),
           const SizedBox(height: 8),
           BaniAutocompleteField(
             controller: _titleController,

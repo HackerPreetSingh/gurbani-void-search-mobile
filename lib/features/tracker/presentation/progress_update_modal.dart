@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../settings/presentation/display_settings_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../data/tracker_repository.dart';
@@ -71,7 +73,7 @@ class _ProgressUpdateModalState extends ConsumerState<ProgressUpdateModal> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Log Daily Progress', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            Text('Log Daily Progress', style: TextStyle(fontSize: 22, fontWeight: appWeight(FontWeight.bold))),
             if (widget.editLog != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8.0),
@@ -148,7 +150,7 @@ class _ProgressUpdateModalState extends ConsumerState<ProgressUpdateModal> {
                   foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text(widget.editLog != null ? 'Update Entry' : 'Save Entry', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                child: Text(widget.editLog != null ? 'Update Entry' : 'Save Entry', style: TextStyle(fontSize: 16, fontWeight: appWeight(FontWeight.bold))),
               ),
             ),
             const SizedBox(height: 32),

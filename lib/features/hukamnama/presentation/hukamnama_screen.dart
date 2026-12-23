@@ -164,7 +164,7 @@ class _HukamnamaView extends ConsumerWidget {
       items.add(switch (shabad) {
         AsyncData(value: final verses) when verses.isNotEmpty => Column(
             children: [
-              GurbaniHeader(firstVerse: verses.first),
+              GurbaniHeader(firstVerse: verses.first, settings: settings),
               for (final v in verses) GurbaniVerseView(verse: v, settings: settings),
             ],
           ),
@@ -229,7 +229,7 @@ class _DayBar extends StatelessWidget {
                           Flexible(
                             child: Text(label,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                                style: TextStyle(fontWeight: appWeight(FontWeight.bold), fontSize: 15)),
                           ),
                         ],
                       ),

@@ -153,7 +153,7 @@ class _SggsAngScreenState extends ConsumerState<SggsAngScreen> {
                 ),
                 child: Text(
                   'Ang $_currentAng / $_lastAng',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: cs.onSecondaryContainer),
+                  style: TextStyle(fontWeight: appWeight(FontWeight.bold), fontSize: 16, color: cs.onSecondaryContainer),
                 ),
               ),
             ),

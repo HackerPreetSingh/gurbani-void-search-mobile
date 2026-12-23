@@ -38,7 +38,9 @@
   long-press tooltip is off so the hold starts the drag).
 - Order saved as `tab_order` (list of paths) in the user's settings (`lib/app/shell/tab_order.dart`).
   Unknown paths are dropped; tabs added in a later update go at the end.
-- Wide screens (side rail, width >= 840): the saved order is used, dragging is only in the bottom bar.
+- Wide screens (side rail, width >= 840, e.g. the web on a computer): the rail's icon and label are
+  draggable the same way (`_railTab`). Works with a finger and with a mouse (hold the button, then
+  move); checked in Chrome on 2026-12-23 (rail and narrow bottom bar).
 - Tab labels are 12.5 pt so "Hukamnama" fits in 5 tabs.
 
 ## Tests

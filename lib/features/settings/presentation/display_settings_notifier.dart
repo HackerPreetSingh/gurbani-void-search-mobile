@@ -64,38 +64,77 @@ enum TextBoldness {
   FontWeight get strongWeight => this == bold ? FontWeight.w900 : FontWeight.w800;
 }
 
-/// Weight for text and Gurbani Tukks (`isBold ? boldWeight : ...`): w700 Normal, w900 Bold.
-/// Kept up to date by [TextBoldnessNotifier]. Switching changes the app theme, so every
-/// widget that uses `Theme.of(context)` rebuilds and picks the new weight up.
+/// Weight for app text (`isBold ? boldWeight : ...`): w700 Normal, w900 Bold.
+/// Kept up to date by [TextBoldnessNotifier]. Not used for Gurbani on reading screens
+/// (that is [DisplaySettings.gurbaniWeight]).
 FontWeight boldWeight = FontWeight.w700;
 
-/// Weight for titles (`isBold ? strongBoldWeight : FontWeight.bold`): w800 Normal, w900 Bold.
+/// Weight for app titles (`isBold ? strongBoldWeight : FontWeight.bold`): w800 Normal, w900 Bold.
 FontWeight strongBoldWeight = FontWeight.w800;
+
+bool _appBold = false;
+
+/// App text that has its own weight (a heading, a label): that weight in Normal, w900 in Bold.
+FontWeight appWeight(FontWeight normal) => _appBold ? FontWeight.w900 : normal;
 
 class TextBoldnessNotifier extends AsyncNotifier<TextBoldness> {
   @override
   Future<TextBoldness> build() async {
     final level = TextBoldness.values[await ref.watch(settingsDataSourceProvider).getBoldLevel()];
-    boldWeight = level.weight;
-    strongBoldWeight = level.strongWeight;
+    _apply(level);
     return level;
   }
 
   Future<void> setLevel(TextBoldness level) async {
+    _apply(level);
+    state = AsyncData(level);
+    _redrawEverything();
+    await ref.read(settingsDataSourceProvider).saveBoldLevel(level.index);
+  }
+
+  static void _apply(TextBoldness level) {
     boldWeight = level.weight;
     strongBoldWeight = level.strongWeight;
-    state = AsyncData(level);
-    await ref.read(settingsDataSourceProvider).saveBoldLevel(level.index);
+    _appBold = level == TextBoldness.bold;
+  }
+
+  /// The weights are plain values read while building, so after a change every screen is built
+  /// again once (state such as scroll positions and open screens is kept). Happens only when
+  /// the user switches Normal / Bold.
+  static void _redrawEverything() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      void mark(Element e) {
+        e.markNeedsBuild();
+        e.visitChildren(mark);
+      }
+
+      WidgetsBinding.instance.rootElement?.visitChildren(mark);
+    });
   }
 }
 
 final textBoldnessProvider = AsyncNotifierProvider<TextBoldnessNotifier, TextBoldness>(TextBoldnessNotifier.new);
 
-/// Always true (see [TextBoldness]); kept so widgets use `isBold ? boldWeight : ...`.
-/// Watching it also rebuilds a widget when Normal / Bold changes (so [boldWeight] is picked up).
-final boldTextSettingsProvider = Provider<AsyncValue<bool>>(
-  (ref) => ref.watch(textBoldnessProvider).whenData((l) => l.isBold),
-);
+/// The app's text weights (About > Text Weight), for app text only (tabs, lists, Tracker,
+/// Collections, About...). Gurbani on reading screens has its own Normal / Bold in the
+/// display settings ([DisplaySettings.gurbaniBold]).
+typedef AppTextWeight = ({FontWeight text, FontWeight strong});
+
+/// Watch this in widgets that use [boldWeight] / [strongBoldWeight]: its value changes when
+/// Normal / Bold changes, so they redraw at once (a provider whose value stays the same,
+/// like the old always-true `boldTextSettingsProvider`, does not make widgets redraw).
+final appTextWeightProvider = Provider<AppTextWeight>((ref) {
+  final level = ref.watch(textBoldnessProvider).value ?? TextBoldness.normal;
+  return (text: level.weight, strong: level.strongWeight);
+});
+
+/// For app widgets (`final isBold = watchAppTextBold(ref);`): watches [appTextWeightProvider]
+/// so the widget redraws when About > Text Weight changes, and returns true (app text always
+/// uses [boldWeight] / [strongBoldWeight]: w700 / w800 Normal, w900 Bold).
+bool watchAppTextBold(WidgetRef ref) {
+  ref.watch(appTextWeightProvider);
+  return true;
+}
 
 class ThemeModeNotifier extends AsyncNotifier<ThemeMode> {
   @override

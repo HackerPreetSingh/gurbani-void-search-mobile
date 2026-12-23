@@ -72,7 +72,7 @@ class PrakaranFolderTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isBold = ref.watch(boldTextSettingsProvider).value ?? false;
+    final isBold = watchAppTextBold(ref);
     final colors = Theme.of(context).colorScheme;
     final tile = ListTile(
       leading: Icon(folder.isPredefined ? Icons.folder_special : Icons.folder, color: colors.secondary),

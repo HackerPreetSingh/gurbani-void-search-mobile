@@ -310,7 +310,7 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
                       ),
                     ],
                   ),
-                  SliverToBoxAdapter(child: GurbaniHeader(firstVerse: firstVerse)),
+                  SliverToBoxAdapter(child: GurbaniHeader(firstVerse: firstVerse, settings: settings)),
                   SliverPadding(
                     padding: EdgeInsets.all(prepared.paragraphs ? 24 : 0),
                     sliver: SuperSliverList.builder(

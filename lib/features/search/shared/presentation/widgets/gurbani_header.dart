@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/models/gurbani_search_result.dart';
-import '../../../../settings/presentation/display_settings_notifier.dart';
+import '../../../../settings/domain/models/display_settings.dart';
 
-class GurbaniHeader extends ConsumerWidget {
+/// Raag, writer, source and Ang above a Shabad. Weight follows the Gurbani
+/// Normal / Bold of the reading screen's display settings ([settings]).
+class GurbaniHeader extends StatelessWidget {
   final GurbaniSearchResult firstVerse;
+  final DisplaySettings settings;
 
-  const GurbaniHeader({super.key, required this.firstVerse});
+  const GurbaniHeader({super.key, required this.firstVerse, required this.settings});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isBold = ref.watch(boldTextSettingsProvider).value ?? false;
+  Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bool hasRaag = firstVerse.raagName != null &&
         firstVerse.raagName!.trim().isNotEmpty &&
@@ -36,7 +37,7 @@ class GurbaniHeader extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 22,
-                fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
+                fontWeight: settings.gurbaniStrongWeight,
                 color: isDark ? Colors.white : Colors.black,
               ),
             ),
@@ -46,7 +47,7 @@ class GurbaniHeader extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: isBold ? boldWeight : FontWeight.normal,
+                fontWeight: settings.gurbaniWeight,
                 color: isDark ? Colors.blueGrey.shade200 : Colors.blueGrey,
               ),
             ),
@@ -57,7 +58,7 @@ class GurbaniHeader extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: isBold ? boldWeight : FontWeight.normal,
+                fontWeight: settings.gurbaniWeight,
                 color: isDark ? Colors.grey.shade400 : Colors.grey,
               ),
             ),

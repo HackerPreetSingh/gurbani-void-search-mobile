@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../settings/presentation/display_settings_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../domain/models/tracker_models.dart';
@@ -47,7 +49,7 @@ class TrackerDetailsPage extends ConsumerWidget {
                   const SizedBox(height: 24),
                   _buildUpdateAction(context, ref, goal),
                   const SizedBox(height: 32),
-                  const Text('Daily History', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  Text('Daily History', style: TextStyle(fontSize: 20, fontWeight: appWeight(FontWeight.bold))),
                   const SizedBox(height: 16),
                   dailyAggsAsync.when(
                     data: (aggs) => TrackerHistoryList(

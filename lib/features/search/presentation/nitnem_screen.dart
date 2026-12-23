@@ -113,7 +113,7 @@ class NitnemScreen extends ConsumerWidget {
   Widget _buildNitnemContent(BuildContext context, WidgetRef ref, BanisView view) {
     print('${AppConstants.logTag} [${DateTime.now()}] WIDGET_BUILD: NitnemScreen');
     final banisAsync = ref.watch(banisListProvider);
-    final isBold = ref.watch(boldTextSettingsProvider).value ?? false;
+    final isBold = watchAppTextBold(ref);
     final english = ref.watch(banisNamesEnglishProvider).value ?? false;
 
     return banisAsync.when(

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../settings/presentation/display_settings_notifier.dart';
 import 'package:intl/intl.dart';
 import '../../domain/models/tracker_models.dart';
 import '../../domain/services/tracker_analytics_service.dart';
@@ -43,10 +45,10 @@ class TrackerHistoryList extends StatelessWidget {
               radius: 18,
               child: Icon(trendIcon, color: rowColor, size: 18),
             ),
-            title: Text(DateFormat('EEEE, MMM dd').format(agg.date), style: const TextStyle(fontWeight: FontWeight.w500)),
+            title: Text(DateFormat('EEEE, MMM dd').format(agg.date), style: TextStyle(fontWeight: appWeight(FontWeight.w500))),
             trailing: Text(
               TrackerAnalyticsService().formatCount(agg.totalCount, goal.templateType),
-              style: TextStyle(fontWeight: FontWeight.bold, color: rowColor == Colors.grey.shade400 ? Colors.black : rowColor),
+              style: TextStyle(fontWeight: appWeight(FontWeight.bold), color: rowColor == Colors.grey.shade400 ? Colors.black : rowColor),
             ),
             children: agg.logs.map((log) => ListTile(
               dense: true,

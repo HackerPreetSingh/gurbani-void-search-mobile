@@ -57,6 +57,25 @@ class DisplaySettingsDialog extends ConsumerWidget {
                   .setThemeMode(val ? ThemeMode.dark : ThemeMode.light),
             ),
             const Divider(),
+            // --- GURBANI TEXT WEIGHT (reading screens only; the app's text: About > Text Weight) ---
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('Gurbani Text', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                ),
+                SegmentedButton<bool>(
+                  showSelectedIcon: false,
+                  style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('Normal', style: TextStyle(fontWeight: FontWeight.w700))),
+                    ButtonSegment(value: true, label: Text('Bold', style: TextStyle(fontWeight: FontWeight.w900))),
+                  ],
+                  selected: {s.gurbaniBold},
+                  onSelectionChanged: (v) => notifier.change((s) => s.copyWith(gurbaniBold: v.first)),
+                ),
+              ],
+            ),
+            const Divider(),
             if (isBani) ...[
               const Text('Bani Maryada Version', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
               const SizedBox(height: 8),
