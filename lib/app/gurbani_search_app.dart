@@ -24,14 +24,14 @@ class _GurbaniSearchAppState extends ConsumerState<GurbaniSearchApp> {
 
   @override
   Widget build(BuildContext context) {
-    final isBold = ref.watch(boldTextSettingsProvider).value ?? false;
+    final boldness = ref.watch(textBoldnessProvider).value ?? TextBoldness.normal;
     final themeMode = ref.watch(themeModeSettingsProvider).value ?? ThemeMode.light;
 
     return MaterialApp.router(
       title: 'Gurbani Sagar',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(isBold: isBold),
-      darkTheme: AppTheme.dark(isBold: isBold),
+      theme: AppTheme.light(boldness: boldness),
+      darkTheme: AppTheme.dark(boldness: boldness),
       themeMode: themeMode,
       routerConfig: ref.watch(appRouterProvider),
       // The welcome screen covers the app while it loads, then fades away.

@@ -75,6 +75,10 @@ class LocalDatabase {
     if (_connection == null) throw const DatabaseNotFoundException();
     final trans = _connection!.beginTransaction();
     try {
+      // Starts the transaction (BEGIN). Without it the statements ran one by one outside
+      // any transaction: not atomic, and each write synced to disk on its own (~1 ms
+      // each on a phone: the Collections sync took minutes).
+      await trans.ensureOpen(_connectionUser);
       final result = await action(trans);
       await trans.send();
       return result;

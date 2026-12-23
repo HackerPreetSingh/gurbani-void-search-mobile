@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/prakaran_repository.dart';
 import '../../domain/models/prakaran_models.dart';
 import 'prakaran_folder_tile.dart';
+import 'prakaran_loading.dart';
 
 /// Folders in tree order with their depth: the user's own first (every level,
 /// newest first, as on the My Prakarans tab), then a null entry (the Collections
@@ -162,7 +163,7 @@ class _AddToPrakaranDialogState extends ConsumerState<AddToPrakaranDialog> {
                     ),
                   );
                 },
-                loading: () => const CircularProgressIndicator(),
+                loading: () => const PrakaranLoading(compact: true),
                 error: (e, _) => Text('Error: $e'),
               ),
               const Divider(),

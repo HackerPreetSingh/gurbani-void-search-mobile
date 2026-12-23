@@ -152,7 +152,7 @@ class _WelcomeOverlayState extends State<WelcomeOverlay> with SingleTickerProvid
                     'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: 'MuktaGurmukhi',
+                      fontFamily: 'NotoSansGurmukhi',
                       fontSize: 30,
                       fontWeight: FontWeight.bold,
                       color: isDark ? accent : AppPalette.surmai,

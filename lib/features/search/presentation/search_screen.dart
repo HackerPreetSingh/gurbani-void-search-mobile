@@ -445,14 +445,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         result.gurmukhi,
         style: TextStyle(
           fontSize: 22,
-          fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+          fontWeight: isBold ? boldWeight : FontWeight.w500,
         ),
       ),
       subtitle: Text(
         subtitleParts.join(' • '),
         style: TextStyle(
           fontSize: 15,
-          fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+          fontWeight: isBold ? boldWeight : FontWeight.w500,
           color: Theme.of(context).colorScheme.primary,
         ),
       ),

@@ -118,7 +118,7 @@ class NitnemScreen extends ConsumerWidget {
           ),
           title: Text(
             bani.namePa,
-            style: TextStyle(fontSize: 26, fontWeight: isBold ? FontWeight.bold : FontWeight.w500),
+            style: TextStyle(fontSize: 26, fontWeight: isBold ? boldWeight : FontWeight.w500),
           ),
           trailing: const Icon(Icons.drag_handle),
           onTap: () => openBani(context, ref, bani),
@@ -221,7 +221,7 @@ class _GroupedBanisState extends ConsumerState<_GroupedBanis> {
                   ),
                   Text(
                     '${group.titleEn} · $count',
-                    style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant, fontWeight: widget.isBold ? FontWeight.bold : null),
+                    style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant, fontWeight: widget.isBold ? boldWeight : null),
                   ),
                 ],
               ),
@@ -246,7 +246,7 @@ class _GroupedBanisState extends ConsumerState<_GroupedBanis> {
       ),
       title: Text(
         bani.namePa,
-        style: TextStyle(fontSize: 24, fontWeight: widget.isBold ? FontWeight.bold : FontWeight.w500),
+        style: TextStyle(fontSize: 24, fontWeight: widget.isBold ? boldWeight : FontWeight.w500),
       ),
       trailing: const Icon(Icons.arrow_forward_ios, size: 16),
       onTap: () => openBani(context, ref, bani),

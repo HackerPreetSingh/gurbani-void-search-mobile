@@ -76,7 +76,7 @@ class PrakaranFolderTile extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     final tile = ListTile(
       leading: Icon(folder.isPredefined ? Icons.folder_special : Icons.folder, color: colors.secondary),
-      title: Text(folder.name, style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
+      title: Text(folder.name, style: TextStyle(fontWeight: isBold ? boldWeight : FontWeight.normal)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
