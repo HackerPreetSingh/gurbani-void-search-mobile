@@ -10,6 +10,7 @@ import '../../features/search/presentation/search_screen.dart';
 import '../../features/search/shabad/presentation/shabad_screen.dart';
 import '../../features/search/shabad/presentation/sggs_ang_screen.dart';
 import '../../features/hukamnama/presentation/hukamnama_screen.dart';
+import '../../features/calendar/presentation/calendar_screen.dart';
 import '../shell/app_shell.dart';
 
 import '../../features/search/presentation/nitnem_screen.dart';
@@ -22,6 +23,7 @@ abstract final class AppRoute {
   static const search = '/';
   static const nitnem = '/nitnem';
   static const hukamnama = '/hukamnama';
+  static const calendar = '/calendar';
   static const tracker = '/tracker';
   static const about = '/about';
   static const shabad = '/shabad';
@@ -74,6 +76,12 @@ GoRouter createAppRouter(Ref ref) {
             path: AppRoute.hukamnama,
             builder: (BuildContext context, GoRouterState state) {
               return const HukamnamaScreen();
+            },
+          ),
+          GoRoute(
+            path: AppRoute.calendar,
+            builder: (BuildContext context, GoRouterState state) {
+              return const CalendarScreen();
             },
           ),
           GoRoute(

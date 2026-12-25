@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/router/app_router.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../calendar/domain/calendar_reminders.dart';
 import '../../../core/di/core_providers.dart';
 import '../../settings/data/sources/settings_data_source.dart';
 import '../data/reminder_scheduler.dart';
 import 'reminders_prompt_dialog.dart';
 
-/// Tapping a reminder opens its Bani.
+/// Tapping a reminder opens its Bani; a Calendar reminder opens the Calendar tab.
 final reminderSchedulerProvider = Provider<ReminderScheduler>(
-  (ref) => ReminderScheduler()..onOpenBani = (baniId) => ref.read(appRouterProvider).push('/nitnem/$baniId'),
+  (ref) => ReminderScheduler()
+    ..onOpenBani = (baniId) {
+      ref.read(appRouterProvider).push('/nitnem/$baniId');
+    }
+    ..onOpenPayload = (payload) {
+      if (payload == CalendarReminders.payload) ref.read(appRouterProvider).go(AppRoute.calendar);
+    },
 );
 
 /// The single "Daily Path reminders" switch (About page).
@@ -104,12 +112,16 @@ Future<void> startDailyReminders(WidgetRef ref) async {
       final allowed = await scheduler.requestPermission();
       await settings.saveDailyRemindersEnabled(allowed);
       ref.invalidate(dailyRemindersProvider);
-      messenger?.showSnackBar(SnackBar(
-        content: Text(allowed
-            ? 'Daily Path reminders are on 🙏'
-            : 'Notifications are turned off for Gurbani Sagar, so reminders stay off. '
-                'You can turn them on later in About.'),
-      ));
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            allowed
+                ? 'Daily Path reminders are on 🙏'
+                : 'Notifications are turned off for Gurbani Sagar, so reminders stay off. '
+                      'You can turn them on later in About.',
+          ),
+        ),
+      );
       if (!allowed) return;
     } else {
       await Future<void>.delayed(const Duration(seconds: 3)); // let the app finish loading first

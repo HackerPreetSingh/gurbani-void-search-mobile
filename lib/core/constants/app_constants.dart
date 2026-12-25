@@ -42,6 +42,13 @@ abstract final class AppConstants {
       'https://9adxmnfutozpuzyq.public.blob.vercel-storage.com/predefined_prakarans.json';
   static final List<String> prakaransDownloadUrls = _hosts('$_githubReleaseBase/$prakaransFile', _vercelPrakaransUrl);
 
+  /// Nanakshahi calendar (SGPC Jantri), published by tool/upload_db.sh (option 10).
+  /// The app also has a built-in copy (lib/features/calendar/data/calendar_builtin.g.dart).
+  static const String calendarFile = 'nanakshahi_calendar.json';
+  static const String _vercelCalendarUrl =
+      'https://9adxmnfutozpuzyq.public.blob.vercel-storage.com/nanakshahi_calendar.json';
+  static final List<String> calendarDownloadUrls = _hosts('$_githubReleaseBase/$calendarFile', _vercelCalendarUrl);
+
   /// db_version.json (written by tool/upload_db): size and SHA-256 of every file.
   static final List<String> manifestUrls = _hosts(
     '$_githubReleaseBase/db_version.json',
