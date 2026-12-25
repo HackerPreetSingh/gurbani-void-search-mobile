@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -68,8 +70,9 @@ class AppShell extends ConsumerWidget {
         body: SafeArea(top: false, child: child),
         bottomNavigationBar: isDetailView
             ? null
-            : _NarrowLabels(
-                tabWidth: MediaQuery.sizeOf(context).width / destinations.length,
+            : _ScrollableBar(
+                labels: [for (final d in destinations) d.label],
+                selectedIndex: resolvedIndex,
                 child: NavigationBar(
                   selectedIndex: resolvedIndex,
                   onDestinationSelected: (int index) => _navigate(context, destinations[index]),
@@ -202,29 +205,84 @@ class _DraggableTab extends StatelessWidget {
   }
 }
 
-/// Six tabs on a phone: smaller labels so "Hukamnama" stays on one line.
-class _NarrowLabels extends StatelessWidget {
-  const _NarrowLabels({required this.tabWidth, required this.child});
+/// Bottom bar: icons and labels keep their normal size and every label stays on one line.
+/// When the tabs don't all fit (6 tabs on a phone), the bar scrolls sideways instead;
+/// the selected tab is scrolled into view.
+class _ScrollableBar extends StatefulWidget {
+  const _ScrollableBar({required this.labels, required this.selectedIndex, required this.child});
 
-  final double tabWidth;
+  final List<String> labels;
+  final int selectedIndex;
   final Widget child;
 
   @override
+  State<_ScrollableBar> createState() => _ScrollableBarState();
+}
+
+class _ScrollableBarState extends State<_ScrollableBar> {
+  final _controller = ScrollController();
+
+  /// Bring the selected tab into view after the next layout (first build, or another tab chosen).
+  bool _revealSelected = true;
+
+  @override
+  void didUpdateWidget(_ScrollableBar old) {
+    super.didUpdateWidget(old);
+    if (old.selectedIndex != widget.selectedIndex) _revealSelected = true;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// Width each tab needs: its longest label on one line, plus some room on both sides.
+  double _tabWidth(BuildContext context) {
+    final style =
+        NavigationBarTheme.of(context).labelTextStyle?.resolve({WidgetState.selected}) ??
+        Theme.of(context).textTheme.labelMedium;
+    var widest = 0.0;
+    for (final label in widget.labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    return math.max(64, widest + 24);
+  }
+
+  void _showSelected(double tabWidth, double viewWidth) {
+    if (!_controller.hasClients) return;
+    final left = widget.selectedIndex * tabWidth, right = left + tabWidth;
+    final offset = _controller.offset;
+    final target = left < offset ? left : (right > offset + viewWidth ? right - viewWidth : null);
+    if (target != null) {
+      _controller.animateTo(target, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (tabWidth >= 84) return child;
-    final theme = NavigationBarTheme.of(context);
-    final base = theme.labelTextStyle;
-    final size = tabWidth < 70 ? 10.5 : 11.5;
-    return NavigationBarTheme(
-      data: theme.copyWith(
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => (base?.resolve(states) ?? Theme.of(context).textTheme.labelMedium)?.copyWith(
-            fontSize: size,
-            letterSpacing: 0,
-          ),
-        ),
-      ),
-      child: child,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tabWidth = _tabWidth(context);
+        final total = tabWidth * widget.labels.length;
+        if (total <= constraints.maxWidth) return widget.child;
+        if (_revealSelected) {
+          _revealSelected = false;
+          WidgetsBinding.instance.addPostFrameCallback((_) => _showSelected(tabWidth, constraints.maxWidth));
+        }
+        return SingleChildScrollView(
+          controller: _controller,
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(width: total, child: widget.child),
+        );
+      },
     );
   }
 }
