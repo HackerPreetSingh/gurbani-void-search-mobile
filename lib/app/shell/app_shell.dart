@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -277,10 +278,14 @@ class _ScrollableBarState extends State<_ScrollableBar> {
           _revealSelected = false;
           WidgetsBinding.instance.addPostFrameCallback((_) => _showSelected(tabWidth, constraints.maxWidth));
         }
-        return SingleChildScrollView(
-          controller: _controller,
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(width: total, child: widget.child),
+        // Also draggable with a mouse (web in a narrow window).
+        return ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+          child: SingleChildScrollView(
+            controller: _controller,
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(width: total, child: widget.child),
+          ),
         );
       },
     );
