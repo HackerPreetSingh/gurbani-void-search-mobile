@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:super_sliver_list/super_sliver_list.dart';
 
 import '../../reminders/data/reminder_scheduler.dart';
 import '../../settings/presentation/display_settings_notifier.dart';
@@ -27,15 +28,63 @@ class CalendarScreen extends ConsumerStatefulWidget {
   ConsumerState<CalendarScreen> createState() => _CalendarScreenState();
 }
 
+/// One row of the (lazy) list: legend, Today card, a month, footer.
+sealed class _Row {
+  const _Row();
+}
+
+class _LegendRow extends _Row {
+  const _LegendRow();
+}
+
+class _TodayRow extends _Row {
+  const _TodayRow();
+}
+
+class _MonthRow extends _Row {
+  const _MonthRow(this.month);
+  final NanakshahiMonth month;
+}
+
+class _FooterRow extends _Row {
+  const _FooterRow();
+}
+
 class _CalendarScreenState extends ConsumerState<CalendarScreen> {
-  /// The "Today" card, shown just above this month (or at the top outside the published years).
-  final _todayKey = GlobalKey();
+  // Only the months on screen are built (all 12 at once lagged on the web and Apple devices).
+  final _scrollController = ScrollController();
+  final _listController = ListController();
+  int _todayRow = 0;
   bool _scrolledOnce = false;
 
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _listController.dispose();
+    super.dispose();
+  }
+
+  /// The "Today" card sits just above this month (or at the top outside the published years).
+  List<_Row> _rows(NanakshahiCalendar calendar, NanakshahiMonth? thisMonth) => [
+    const _LegendRow(),
+    if (thisMonth == null) const _TodayRow(),
+    for (final month in calendar.months) ...[if (month == thisMonth) const _TodayRow(), _MonthRow(month)],
+    const _FooterRow(),
+  ];
+
   void _scrollToToday({bool animate = true}) {
-    final context = _todayKey.currentContext;
-    if (context == null) return;
-    Scrollable.ensureVisible(context, duration: animate ? const Duration(milliseconds: 350) : Duration.zero);
+    if (!_listController.isAttached || !_scrollController.hasClients) return;
+    if (animate) {
+      _listController.animateToItem(
+        index: _todayRow,
+        scrollController: _scrollController,
+        alignment: 0,
+        duration: (_) => const Duration(milliseconds: 350),
+        curve: (_) => Curves.easeOut,
+      );
+    } else {
+      _listController.jumpToItem(index: _todayRow, scrollController: _scrollController, alignment: 0);
+    }
   }
 
   Future<void> _showReminders() async {
@@ -88,6 +137,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final today = dayOf(DateTime.now());
     final thisMonth = calendar?.monthOf(today);
 
+    final rows = calendar == null ? const <_Row>[] : _rows(calendar, thisMonth);
+    _todayRow = rows.indexWhere((r) => r is _TodayRow);
     if (calendar != null && !_scrolledOnce) {
       _scrolledOnce = true;
       WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToToday(animate: false));
@@ -113,27 +164,34 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         ],
       ),
       body: calendar != null
-          ? Scrollbar(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: 24),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 720),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const _Legend(),
-                        if (thisMonth == null)
-                          _TodayCard(key: _todayKey, calendar: calendar, today: today, isBold: isBold),
-                        for (final month in calendar.months) ...[
-                          if (month == thisMonth)
-                            _TodayCard(key: _todayKey, calendar: calendar, today: today, isBold: isBold),
-                          _MonthSection(calendar: calendar, month: month, today: today, isBold: isBold),
-                        ],
-                        _Footer(calendar: calendar),
-                      ],
+          ? LayoutBuilder(
+              builder: (context, constraints) => Scrollbar(
+                controller: _scrollController,
+                child: CustomScrollView(
+                  controller: _scrollController,
+                  slivers: [
+                    SliverPadding(
+                      // At most 720 wide, centred.
+                      padding: EdgeInsets.fromLTRB(
+                        ((constraints.maxWidth - 720) / 2).clamp(0, double.infinity),
+                        0,
+                        ((constraints.maxWidth - 720) / 2).clamp(0, double.infinity),
+                        24,
+                      ),
+                      sliver: SuperSliverList.builder(
+                        listController: _listController,
+                        itemCount: rows.length,
+                        itemBuilder: (context, i) => switch (rows[i]) {
+                          _LegendRow() => const _Legend(),
+                          _TodayRow() => _TodayCard(calendar: calendar, today: today, isBold: isBold),
+                          _MonthRow(:final month) => RepaintBoundary(
+                            child: _MonthSection(calendar: calendar, month: month, today: today, isBold: isBold),
+                          ),
+                          _FooterRow() => _Footer(calendar: calendar),
+                        },
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             )
@@ -150,7 +208,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 }
 
 class _TodayCard extends StatelessWidget {
-  const _TodayCard({super.key, required this.calendar, required this.today, required this.isBold});
+  const _TodayCard({required this.calendar, required this.today, required this.isBold});
 
   final NanakshahiCalendar calendar;
   final DateTime today;
@@ -308,10 +366,7 @@ class _MonthSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final occasions = [
-      for (final o in calendar.occasions)
-        if (month.contains(o.date)) o,
-    ];
+    final occasions = calendar.occasionsStartingIn(month);
     final small = TextStyle(
       fontSize: 12.5,
       color: cs.onSurfaceVariant,
@@ -429,17 +484,18 @@ class _DayCell extends StatelessWidget {
     final isPuranmashi = month.puranmashi.contains(date);
     final isMasya = month.masya.contains(date);
     final color = main == null ? null : kindColor(main.kind, cs);
+    // Plain box + tap (no Material/InkWell per day: lighter on the web and Apple devices).
     return Padding(
       padding: const EdgeInsets.all(2),
-      child: Material(
-        color: color?.withValues(alpha: 0.18) ?? Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: isToday ? BorderSide(color: cs.primary, width: 2) : BorderSide.none,
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: () => _showDay(context),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _showDay(context),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: color?.withValues(alpha: 0.18),
+            borderRadius: BorderRadius.circular(8),
+            border: isToday ? Border.all(color: cs.primary, width: 2) : null,
+          ),
           child: Stack(
             children: [
               Center(

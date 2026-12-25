@@ -164,7 +164,7 @@ class NanakshahiDate {
 }
 
 class NanakshahiCalendar {
-  const NanakshahiCalendar({required this.version, required this.years});
+  NanakshahiCalendar({required this.version, required this.years});
 
   final int version;
   final List<NanakshahiYear> years;
@@ -178,9 +178,31 @@ class NanakshahiCalendar {
     return NanakshahiCalendar(version: (j['version'] as num).toInt(), years: years);
   }
 
-  List<NanakshahiMonth> get months => [for (final y in years) ...y.months];
+  // Worked out once (the Calendar tab asks for every day of the year).
+  late final List<NanakshahiMonth> months = List.unmodifiable([for (final y in years) ...y.months]);
 
-  List<CalendarOccasion> get occasions => [for (final y in years) ...y.occasions];
+  late final List<CalendarOccasion> occasions = List.unmodifiable([for (final y in years) ...y.occasions]);
+
+  late final Map<DateTime, List<CalendarOccasion>> _byDay = () {
+    final map = <DateTime, List<CalendarOccasion>>{};
+    for (final o in occasions) {
+      for (var d = 0; d < o.days; d++) {
+        (map[addDays(o.date, d)] ??= []).add(o);
+      }
+    }
+    return map;
+  }();
+
+  late final Map<NanakshahiMonth, List<CalendarOccasion>> _byMonth = {
+    for (final m in months)
+      m: [
+        for (final o in occasions)
+          if (m.contains(o.date)) o,
+      ],
+  };
+
+  /// Occasions whose first day is in [month].
+  List<CalendarOccasion> occasionsStartingIn(NanakshahiMonth month) => _byMonth[month] ?? const [];
 
   DateTime get firstDay => years.first.months.first.start;
   DateTime get lastDay => years.last.months.last.end;
@@ -204,10 +226,7 @@ class NanakshahiCalendar {
   }
 
   /// Occasions on [day] (also the 2nd/3rd day of a longer Jor Mela).
-  List<CalendarOccasion> occasionsOn(DateTime day) => [
-    for (final o in occasions)
-      if (o.isOn(day)) o,
-  ];
+  List<CalendarOccasion> occasionsOn(DateTime day) => _byDay[dayOf(day)] ?? const [];
 
   /// Occasions starting from [from] (inclusive) up to [days] days later (exclusive).
   List<CalendarOccasion> startingBetween(DateTime from, int days) {
