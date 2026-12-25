@@ -26,8 +26,11 @@
 - `tool/upload_db.sh 10`: build, then asks "Upload? (y/n)", then uploads to GitHub Releases + Vercel
   (`upload_db.mjs` menu item 7, file `nanakshahi_calendar.json`).
 - App: `CalendarRepository` uses the newer of built-in / saved copy (key `nanakshahi_calendar_json`
-  in user_tracker app_metadata), checks online once per app run; a newer version is saved and the
-  reminders are scheduled again.
+  in user_tracker app_metadata), checks online once per app run (the web asks Vercel only: browsers
+  block GitHub release downloads); a newer version is saved and the reminders are scheduled again.
+- Screen speed: a lazy list (`SuperSliverList`, only the months on screen are built; the Today button
+  uses `ListController.animateToItem`), Scrollbar with its own controller, `NanakshahiCalendar` keeps
+  occasions per day / per month (computed once), plain day boxes (no Material/InkWell, one text each).
 
 ## Reminders (code)
 - `domain/calendar_reminders.dart` (`CalendarReminders.plan`: pure, tested), `data/calendar_reminder_scheduler.dart`
