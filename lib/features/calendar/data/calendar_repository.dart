@@ -38,7 +38,11 @@ class CalendarRepository {
   /// A published calendar newer than [version] (also saved for next time), or null
   /// (none newer, or offline).
   Future<NanakshahiCalendar?> fetchNewer(int version) async {
-    for (final url in AppConstants.calendarDownloadUrls) {
+    // Browsers block GitHub release downloads (no CORS): the web asks Vercel only.
+    final urls = kIsWeb
+        ? AppConstants.calendarDownloadUrls.where((u) => !u.contains('github.com'))
+        : AppConstants.calendarDownloadUrls;
+    for (final url in urls) {
       try {
         final res = await _dio
             .get<String>(url, options: Options(responseType: ResponseType.plain))

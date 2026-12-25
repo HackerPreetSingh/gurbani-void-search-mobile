@@ -476,6 +476,8 @@ class _DayCell extends StatelessWidget {
   final bool isToday;
   final bool isBold;
 
+  static final _dayMonth = DateFormat('d MMM');
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -496,39 +498,46 @@ class _DayCell extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             border: isToday ? Border.all(color: cs.primary, width: 2) : null,
           ),
+          // One text block for both numbers (half the text layouts); the moon dot is a plain circle.
           child: Stack(
             children: [
               Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      gurmukhiNumber(day),
-                      style: TextStyle(
-                        fontSize: 17,
-                        height: 1.1,
-                        color: color,
-                        fontWeight: main != null || isToday
-                            ? (isBold ? strongBoldWeight : FontWeight.bold)
-                            : (isBold ? boldWeight : FontWeight.w500),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: gurmukhiNumber(day),
+                        style: TextStyle(
+                          fontSize: 17,
+                          height: 1.1,
+                          color: color,
+                          fontWeight: main != null || isToday
+                              ? (isBold ? strongBoldWeight : FontWeight.bold)
+                              : (isBold ? boldWeight : FontWeight.w500),
+                        ),
                       ),
-                    ),
-                    Text(
-                      date.day == 1 || day == 1 ? DateFormat('d MMM').format(date) : '${date.day}',
-                      style: TextStyle(fontSize: 10.5, color: cs.onSurfaceVariant),
-                      maxLines: 1,
-                    ),
-                  ],
+                      TextSpan(
+                        text: '\n${date.day == 1 || day == 1 ? _dayMonth.format(date) : '${date.day}'}',
+                        style: TextStyle(fontSize: 10.5, color: cs.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
                 ),
               ),
               if (isPuranmashi || isMasya)
                 Positioned(
                   top: 4,
                   right: 4,
-                  child: Icon(
-                    isPuranmashi ? Icons.circle : Icons.circle_outlined,
-                    size: 8,
-                    color: isPuranmashi ? Colors.amber.shade600 : cs.onSurfaceVariant,
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isPuranmashi ? Colors.amber.shade600 : null,
+                      border: isMasya ? Border.all(color: cs.onSurfaceVariant, width: 1.2) : null,
+                    ),
                   ),
                 ),
             ],
@@ -593,6 +602,8 @@ class _OccasionRow extends StatelessWidget {
   final DateTime today;
   final bool isBold;
 
+  static final _monthDay = DateFormat('MMM, EEE');
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -601,56 +612,51 @@ class _OccasionRow extends StatelessWidget {
     final nsDay = o.days > 1 ? '${gurmukhiNumber(first)}-${gurmukhiNumber(first + o.days - 1)}' : gurmukhiNumber(first);
     final gregDay = o.days > 1 ? '${o.date.day}-${o.lastDate.day}' : '${o.date.day}';
     final past = o.lastDate.isBefore(today);
+    // Colour stripe as a left border (no IntrinsicHeight: it measures every row twice).
     return Opacity(
       opacity: past ? 0.6 : 1,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                width: 4,
-                decoration: BoxDecoration(color: kindColor(o.kind, cs), borderRadius: BorderRadius.circular(2)),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 5),
+        padding: const EdgeInsets.only(left: 10),
+        decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: kindColor(o.kind, cs), width: 4)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 64,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    gregDay,
+                    style: TextStyle(fontSize: 17, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
+                  ),
+                  Text(_monthDay.format(o.date), style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                  Text('$nsDay ${month.pa}', style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant)),
+                ],
               ),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 64,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      gregDay,
-                      style: TextStyle(fontSize: 17, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(o.pa, style: TextStyle(fontSize: 16, fontWeight: isBold ? boldWeight : FontWeight.w600)),
+                  Text(
+                    o.en,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: cs.onSurfaceVariant,
+                      fontWeight: isBold ? boldWeight : FontWeight.normal,
                     ),
-                    Text(
-                      DateFormat('MMM, EEE').format(o.date),
-                      style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
-                    ),
-                    Text('$nsDay ${month.pa}', style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant)),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(o.pa, style: TextStyle(fontSize: 16, fontWeight: isBold ? boldWeight : FontWeight.w600)),
-                    Text(
-                      o.en,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: cs.onSurfaceVariant,
-                        fontWeight: isBold ? boldWeight : FontWeight.normal,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
