@@ -22,6 +22,9 @@ class SettingsDataSource {
   static const tabOrderKey = 'tab_order';
   static const dailyRemindersKey = 'daily_reminders_enabled';
   static const remindersScheduledOnKey = 'daily_reminders_scheduled_on';
+  static const calendarCacheKey = 'nanakshahi_calendar_json';
+  static const calendarRemindersKey = 'calendar_reminders';
+  static const calendarRemindersScheduledOnKey = 'calendar_reminders_scheduled_on';
 
   SettingsDataSource(this._database, this._ready);
 
@@ -137,6 +140,21 @@ class SettingsDataSource {
   Future<String?> getRemindersScheduledOn() => _get(remindersScheduledOnKey);
 
   Future<void> saveRemindersScheduledOn(String date) => _set(remindersScheduledOnKey, date);
+
+  /// The last downloaded Nanakshahi calendar (JSON), or null.
+  Future<String?> getCalendarCache() => _get(calendarCacheKey);
+
+  Future<void> saveCalendarCache(String json) => _set(calendarCacheKey, json);
+
+  /// Calendar reminders ('off', 'gurpurabs', 'all'), or null if never chosen (= off).
+  Future<String?> getCalendarReminders() => _get(calendarRemindersKey);
+
+  Future<void> saveCalendarReminders(String mode) => _set(calendarRemindersKey, mode);
+
+  /// What the calendar reminders were last scheduled with, or null.
+  Future<String?> getCalendarRemindersScheduledOn() => _get(calendarRemindersScheduledOnKey);
+
+  Future<void> saveCalendarRemindersScheduledOn(String stamp) => _set(calendarRemindersScheduledOnKey, stamp);
 }
 
 /// Settings live in user_tracker.sqlite (with Tracker and Prakarans), not in

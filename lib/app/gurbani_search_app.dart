@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/di/core_providers.dart';
+import '../features/calendar/presentation/calendar_reminders_notifier.dart';
 import '../features/reminders/presentation/daily_reminders_notifier.dart';
 import '../features/settings/presentation/display_settings_notifier.dart';
 import 'theme/app_theme.dart';
@@ -20,6 +21,8 @@ class _GurbaniSearchAppState extends ConsumerState<GurbaniSearchApp> {
     super.initState();
     // Daily Path reminders: open a tapped reminder's Bani, keep them scheduled.
     WidgetsBinding.instance.addPostFrameCallback((_) => startDailyReminders(ref));
+    // Calendar reminders (Gurpurabs, 3 days ahead): same, for the Calendar tab.
+    WidgetsBinding.instance.addPostFrameCallback((_) => startCalendarReminders(ref));
   }
 
   @override

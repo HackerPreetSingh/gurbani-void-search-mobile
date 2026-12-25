@@ -80,6 +80,13 @@ const FILES = {
     vercelConstant: '_vercelPrakaransUrl',
     kind: 'json',
   },
+  // Written by bin/build_calendar.dart (../upload_db.sh option 10).
+  calendar: {
+    label: 'Nanakshahi calendar',
+    path: 'tool/calendar/nanakshahi_calendar.json',
+    vercelConstant: '_vercelCalendarUrl',
+    kind: 'json',
+  },
 };
 
 const MENU = [
@@ -89,6 +96,7 @@ const MENU = [
   ['Offline voice model     (ggml-surt-small-v3-q8_0.bin, 264 MB)', ['voice']],
   ['Everything', ['shabads', 'nitnem', 'voice']],
   ['Predefined Prakarans    (predefined_prakarans.json)', ['prakarans']],
+  ['Nanakshahi calendar     (nanakshahi_calendar.json)', ['calendar']],
   ['Cancel', null],
 ];
 
@@ -348,6 +356,16 @@ function checkLocal(key) {
       fail(`${f.path} is not valid JSON (${e.message}).`);
     }
     if (!Number.isInteger(json.version) || json.version < 1) fail(`${f.path} has no version number.`);
+    if (key === 'calendar') {
+      if (!Array.isArray(json.years) || json.years.length === 0) fail(`${f.path} has no years.`);
+      for (const y of json.years) {
+        if (y.months?.length !== 12 || !(y.events?.length > 0)) fail(`${f.path}: Sammat ${y.sammat} is incomplete.`);
+      }
+      row('version', json.version);
+      row('sammats', json.years.map((y) => y.sammat).join(', '));
+      meta.version = json.version;
+      return { key, ...f, file, size, meta };
+    }
     if (!Array.isArray(json.folders) || json.folders.length === 0) fail(`${f.path} has no folders.`);
     row('version', json.version);
     row('collections', json.folders.length);

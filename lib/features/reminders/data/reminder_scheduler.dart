@@ -20,11 +20,13 @@ class ReminderScheduler {
   /// while they are still being scheduled can't leave some behind.
   Future<void> _queue = Future.value();
 
-  Future<void> _serial(Future<void> Function() job) =>
-      _queue = _queue.catchError((_) {}).then((_) => job());
+  Future<void> _serial(Future<void> Function() job) => _queue = _queue.catchError((_) {}).then((_) => job());
 
   /// Called when a reminder is tapped while the app runs.
   void Function(int baniId)? onOpenBani;
+
+  /// Called when another notification (e.g. a Calendar reminder) is tapped while the app runs.
+  void Function(String payload)? onOpenPayload;
 
   static bool get isSupported =>
       !kIsWeb &&
@@ -56,7 +58,11 @@ class ReminderScheduler {
       ),
       onDidReceiveNotificationResponse: (response) {
         final id = DailyReminders.baniIdFromPayload(response.payload);
-        if (id != null) onOpenBani?.call(id);
+        if (id != null) {
+          onOpenBani?.call(id);
+        } else if (response.payload != null) {
+          onOpenPayload?.call(response.payload!);
+        }
       },
     );
   }
@@ -88,6 +94,14 @@ class ReminderScheduler {
     return DailyReminders.baniIdFromPayload(details!.notificationResponse?.payload);
   }
 
+  /// The payload of the notification that started the app, or null.
+  Future<String?> launchPayload() async {
+    await init();
+    final details = await _plugin.getNotificationAppLaunchDetails();
+    if (details?.didNotificationLaunchApp != true) return null;
+    return details!.notificationResponse?.payload;
+  }
+
   /// Asks for notification permission (Android 13+, iOS, macOS). True if allowed.
   Future<bool> requestPermission() async {
     await init();
@@ -97,7 +111,8 @@ class ReminderScheduler {
     }
     final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
     final mac = _plugin.resolvePlatformSpecificImplementation<MacOSFlutterLocalNotificationsPlugin>();
-    final granted = await ios?.requestPermissions(alert: true, sound: true, badge: false) ??
+    final granted =
+        await ios?.requestPermissions(alert: true, sound: true, badge: false) ??
         await mac?.requestPermissions(alert: true, sound: true, badge: false);
     return granted ?? false;
   }
@@ -130,7 +145,9 @@ class ReminderScheduler {
   Future<void> _scheduleAll() async {
     await init();
     await _cancelAll();
-    final mode = await canBeExact() ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
+    final mode = await canBeExact()
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
     final now = tz.TZDateTime.now(tz.local);
     var count = 0;
     for (var s = 0; s < DailyReminders.slots.length; s++) {
@@ -190,9 +207,7 @@ class ReminderScheduler {
           contentTitle: slot.title,
           summaryText: slot.baniName,
         ),
-        actions: [
-          AndroidNotificationAction('open', '📖 Start ${slot.baniName}', showsUserInterface: true),
-        ],
+        actions: [AndroidNotificationAction('open', '📖 Start ${slot.baniName}', showsUserInterface: true)],
       ),
       iOS: DarwinNotificationDetails(subtitle: nudge, threadIdentifier: slot.key),
       macOS: DarwinNotificationDetails(subtitle: nudge, threadIdentifier: slot.key),

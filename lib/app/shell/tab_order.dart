@@ -4,7 +4,14 @@ import '../../features/settings/data/sources/settings_data_source.dart';
 import '../router/app_router.dart';
 
 /// The main tabs in their default order (paths).
-const defaultTabOrder = [AppRoute.search, AppRoute.nitnem, AppRoute.hukamnama, AppRoute.tracker, AppRoute.about];
+const defaultTabOrder = [
+  AppRoute.search,
+  AppRoute.nitnem,
+  AppRoute.hukamnama,
+  AppRoute.calendar,
+  AppRoute.tracker,
+  AppRoute.about,
+];
 
 /// [stored] cleaned up: unknown paths dropped, each tab once, tabs it doesn't
 /// know yet (e.g. a new tab in an update) added at the end.

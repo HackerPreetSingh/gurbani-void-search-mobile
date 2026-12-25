@@ -33,60 +33,61 @@ class AppShell extends ConsumerWidget {
       selectedIcon: Icons.wb_sunny,
     ),
     _AppDestination(
+      label: 'Calendar',
+      location: AppRoute.calendar,
+      icon: Icons.calendar_month_outlined,
+      selectedIcon: Icons.calendar_month,
+    ),
+    _AppDestination(
       label: 'Tracker',
       location: AppRoute.tracker,
       icon: Icons.track_changes_outlined,
       selectedIcon: Icons.track_changes,
     ),
-    _AppDestination(
-      label: 'About',
-      location: AppRoute.about,
-      icon: Icons.info_outline,
-      selectedIcon: Icons.info,
-    ),
+    _AppDestination(label: 'About', location: AppRoute.about, icon: Icons.info_outline, selectedIcon: Icons.info),
   ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final order = ref.watch(tabOrderProvider).value ?? defaultTabOrder;
-    final destinations = [
-      for (final path in order) _destinations.firstWhere((d) => d.location == path),
-    ];
-    final selectedIndex = destinations.indexWhere(
-      (_AppDestination destination) => destination.location == currentPath,
-    );
+    final destinations = [for (final path in order) _destinations.firstWhere((d) => d.location == path)];
+    final selectedIndex = destinations.indexWhere((_AppDestination destination) => destination.location == currentPath);
     final resolvedIndex = selectedIndex == -1 ? 0 : selectedIndex;
     final useNavigationRail = MediaQuery.sizeOf(context).width >= 840;
-    
+
     // Hide global elements when viewing a Shabad/Bani, tracker details, or in a creation flow
-    final isDetailView = currentPath.startsWith('/shabad') || 
-                         currentPath.startsWith('/nitnem/') ||
-                         currentPath.startsWith('/sggs/') ||
-                         currentPath.startsWith('/tracker/') ||
-                         currentPath.contains('/create');
+    final isDetailView =
+        currentPath.startsWith('/shabad') ||
+        currentPath.startsWith('/nitnem/') ||
+        currentPath.startsWith('/sggs/') ||
+        currentPath.startsWith('/tracker/') ||
+        currentPath.contains('/create');
 
     if (!useNavigationRail) {
       return Scaffold(
         body: SafeArea(top: false, child: child),
-        bottomNavigationBar: isDetailView 
-            ? null 
-            : NavigationBar(
-                selectedIndex: resolvedIndex,
-                onDestinationSelected: (int index) => _navigate(context, destinations[index]),
-                destinations: [
-                  for (var i = 0; i < destinations.length; i++)
-                    _DraggableTab(
-                      index: i,
-                      destination: destinations[i],
-                      onMove: (from, to) => ref.read(tabOrderProvider.notifier).move(from, to),
-                      child: NavigationDestination(
-                        icon: Icon(destinations[i].icon),
-                        selectedIcon: Icon(destinations[i].selectedIcon),
-                        label: destinations[i].label,
-                        tooltip: '', // a long press drags the tab instead
+        bottomNavigationBar: isDetailView
+            ? null
+            : _NarrowLabels(
+                tabWidth: MediaQuery.sizeOf(context).width / destinations.length,
+                child: NavigationBar(
+                  selectedIndex: resolvedIndex,
+                  onDestinationSelected: (int index) => _navigate(context, destinations[index]),
+                  destinations: [
+                    for (var i = 0; i < destinations.length; i++)
+                      _DraggableTab(
+                        index: i,
+                        destination: destinations[i],
+                        onMove: (from, to) => ref.read(tabOrderProvider.notifier).move(from, to),
+                        child: NavigationDestination(
+                          icon: Icon(destinations[i].icon),
+                          selectedIcon: Icon(destinations[i].selectedIcon),
+                          label: destinations[i].label,
+                          tooltip: '', // a long press drags the tab instead
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
       );
     }
@@ -102,10 +103,7 @@ class AppShell extends ConsumerWidget {
                 extended: isExtended,
                 selectedIndex: resolvedIndex,
                 onDestinationSelected: (int index) => _navigate(context, destinations[index]),
-                leading: const Padding(
-                  padding: EdgeInsets.fromLTRB(8, 12, 8, 20),
-                  child: _BrandMark(),
-                ),
+                leading: const Padding(padding: EdgeInsets.fromLTRB(8, 12, 8, 20), child: _BrandMark()),
                 labelType: isExtended ? null : NavigationRailLabelType.all,
                 // Side rail (wide screens, e.g. the web on a computer): the icon and the
                 // label can be pressed, held and dropped on another tab, like the bottom bar.
@@ -128,12 +126,12 @@ class AppShell extends ConsumerWidget {
   }
 
   static Widget _railTab(WidgetRef ref, List<_AppDestination> destinations, int i, Widget child) => _DraggableTab(
-        index: i,
-        destination: destinations[i],
-        onMove: (from, to) => ref.read(tabOrderProvider.notifier).move(from, to),
-        anchor: const Offset(-28, 24), // floats to the right of the pointer
-        child: child,
-      );
+    index: i,
+    destination: destinations[i],
+    onMove: (from, to) => ref.read(tabOrderProvider.notifier).move(from, to),
+    anchor: const Offset(-28, 24), // floats to the right of the pointer
+    child: child,
+  );
 
   void _navigate(BuildContext context, _AppDestination destination) {
     if (destination.location != currentPath) {
@@ -204,6 +202,33 @@ class _DraggableTab extends StatelessWidget {
   }
 }
 
+/// Six tabs on a phone: smaller labels so "Hukamnama" stays on one line.
+class _NarrowLabels extends StatelessWidget {
+  const _NarrowLabels({required this.tabWidth, required this.child});
+
+  final double tabWidth;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (tabWidth >= 84) return child;
+    final theme = NavigationBarTheme.of(context);
+    final base = theme.labelTextStyle;
+    final size = tabWidth < 70 ? 10.5 : 11.5;
+    return NavigationBarTheme(
+      data: theme.copyWith(
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => (base?.resolve(states) ?? Theme.of(context).textTheme.labelMedium)?.copyWith(
+            fontSize: size,
+            letterSpacing: 0,
+          ),
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
 class _BrandMark extends StatelessWidget {
   const _BrandMark();
 
@@ -218,10 +243,7 @@ class _BrandMark extends StatelessWidget {
           const Icon(Icons.auto_stories_outlined),
           if (MediaQuery.sizeOf(context).width >= 1100) ...[
             const SizedBox(width: 10),
-            Text(
-              'Gurbani Sagar',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Text('Gurbani Sagar', style: Theme.of(context).textTheme.titleMedium),
           ],
         ],
       ),
@@ -230,12 +252,7 @@ class _BrandMark extends StatelessWidget {
 }
 
 class _AppDestination {
-  const _AppDestination({
-    required this.label,
-    required this.location,
-    required this.icon,
-    required this.selectedIcon,
-  });
+  const _AppDestination({required this.label, required this.location, required this.icon, required this.selectedIcon});
 
   final String label;
   final String location;
