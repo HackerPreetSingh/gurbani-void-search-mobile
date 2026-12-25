@@ -16,18 +16,22 @@ day): bump the version (1.0.1+13) and build a new AAB before uploading. Not uplo
 Covered by "Fixes and improvements": Offline Voice switch fix, database transactions really atomic
 (also the reason the Collections took minutes), real Gurmukhi font files (the old ones were broken).
 Collections v7 (Kirtan Topics, 28 topics) is also online: older app versions get it too.
-Remove any line that is already in the current Play version. 482 characters.
+Remove any line that is already in the current Play version. 499 characters.
+Calendar line (2026-12-26): only true once `feature/nanakshahi-calendar` is merged and in the AAB;
+upload the calendar first (`./tool/upload_db.sh 10`). Covered by "Fixes and improvements": the
+bottom bar scrolls sideways when the tabs don't fit.
 
 ```
 <en-US>
-• New Hukamnama tab: Sri Harmandir Sahib, any day back to 2002
+• New Calendar tab: Nanakshahi dates, Gurpurab reminders
+• New Hukamnama tab: Sri Harmandir Sahib, since 2002
 • Move the tabs: press, hold and drag
-• Sri Guru Granth Sahib Ji: continue at your last Ang, swipe between Angs
+• Sri Guru Granth Sahib Ji: continue at your last Ang, swipe Angs
 • English transliteration; Bani names in English
-• Text weight for the app and for Gurbani: Normal or Bold
+• Text weight for app and Gurbani: Normal or Bold
 • Daily Path reminders with a Tukk of Gurbani
-• Collections: Kirtan Topics; opens much faster
-• Faster search; copy or share as a picture
+• Collections: Kirtan Topics; opens faster
+• Faster search; share as a picture
 • Banis in groups, in your own order
 • Fixes and improvements
 </en-US>
