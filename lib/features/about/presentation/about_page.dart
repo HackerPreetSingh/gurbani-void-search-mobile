@@ -109,7 +109,8 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• Any Day: Use the arrows for the previous or next day, or tap the date to choose any day back to 2002.\n"
           "• Without Internet: The last 30 days are kept on your phone (only the date and the Shabads), so they open offline too.\n"
           "• Same Settings: Meanings, transliteration, Vishrams and text size follow your Display Settings (gear icon). Pull down to refresh.\n"
-          "• Your Own Tab Order: Press and hold any tab at the bottom (Search, Banis, Hukamnama, Tracker, About) and drag it to another place.",
+          "• Your Own Tab Order: Press and hold any tab at the bottom (Search, Banis, Tracker, Calendar, Hukamnama, About) and drag it to another place.\n"
+          "• More Tabs: When not all tabs fit on the screen, swipe the bottom bar sideways, or tap the small arrow at its edge.",
     },
   };
 
@@ -152,7 +153,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "hukamnama": {
       "title": "੮. ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਅਤੇ ਟੈਬਾਂ ਦਾ ਆਪਣਾ ਕ੍ਰਮ",
       "description":
-          "Hukamnama ਟੈਬ ਵਿੱਚ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ ਦਾ ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ। ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਦਿਨ ਦਾ ਹੁਕਮਨਾਮਾ ਵੇਖੋ, ਜਾਂ ਮਿਤੀ 'ਤੇ ਦਬਾ ਕੇ ੨੦੦੨ ਤੋਂ ਹੁਣ ਤੱਕ ਕੋਈ ਵੀ ਦਿਨ ਚੁਣੋ। ਪਿਛਲੇ ੩੦ ਦਿਨ ਫ਼ੋਨ ਵਿੱਚ ਸੰਭਾਲੇ ਰਹਿੰਦੇ ਹਨ (ਸਿਰਫ਼ ਮਿਤੀ ਅਤੇ ਸ਼ਬਦ), ਇਸ ਲਈ ਇਹ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਅਰਥ, ਉਚਾਰਨ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਤੁਹਾਡੀਆਂ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ ਅਨੁਸਾਰ ਹਨ। ਹੇਠਾਂ ਦਿੱਤੇ ਕਿਸੇ ਵੀ ਟੈਬ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਖਿੱਚ ਕੇ ਹੋਰ ਥਾਂ 'ਤੇ ਲੈ ਜਾਓ; ਇਸ ਤਰ੍ਹਾਂ ਟੈਬਾਂ ਦਾ ਆਪਣਾ ਕ੍ਰਮ ਬਣਾਓ।",
+          "Hukamnama ਟੈਬ ਵਿੱਚ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ ਦਾ ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ। ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਦਿਨ ਦਾ ਹੁਕਮਨਾਮਾ ਵੇਖੋ, ਜਾਂ ਮਿਤੀ 'ਤੇ ਦਬਾ ਕੇ ੨੦੦੨ ਤੋਂ ਹੁਣ ਤੱਕ ਕੋਈ ਵੀ ਦਿਨ ਚੁਣੋ। ਪਿਛਲੇ ੩੦ ਦਿਨ ਫ਼ੋਨ ਵਿੱਚ ਸੰਭਾਲੇ ਰਹਿੰਦੇ ਹਨ (ਸਿਰਫ਼ ਮਿਤੀ ਅਤੇ ਸ਼ਬਦ), ਇਸ ਲਈ ਇਹ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਅਰਥ, ਉਚਾਰਨ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਤੁਹਾਡੀਆਂ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ ਅਨੁਸਾਰ ਹਨ। ਹੇਠਾਂ ਦਿੱਤੇ ਕਿਸੇ ਵੀ ਟੈਬ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਖਿੱਚ ਕੇ ਹੋਰ ਥਾਂ 'ਤੇ ਲੈ ਜਾਓ; ਇਸ ਤਰ੍ਹਾਂ ਟੈਬਾਂ ਦਾ ਆਪਣਾ ਕ੍ਰਮ ਬਣਾਓ। ਜੇ ਸਾਰੇ ਟੈਬ ਸਕਰੀਨ 'ਤੇ ਨਾ ਆਉਣ, ਤਾਂ ਹੇਠਲੀ ਪੱਟੀ ਨੂੰ ਪਾਸੇ ਵੱਲ ਸਰਕਾਓ, ਜਾਂ ਉਸ ਦੇ ਕਿਨਾਰੇ ਵਾਲੇ ਛੋਟੇ ਤੀਰ ਨੂੰ ਦਬਾਓ।",
     },
   };
 

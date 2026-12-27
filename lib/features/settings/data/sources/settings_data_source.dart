@@ -20,6 +20,8 @@ class SettingsDataSource {
   static const sggsLastAngKey = 'sggs_last_ang';
   static const banisNamesEnglishKey = 'banis_names_english';
   static const tabOrderKey = 'tab_order';
+  static const tabOrderVersionKey = 'tab_order_version';
+  static const tabHintShownKey = 'tab_hint_shown';
   static const dailyRemindersKey = 'daily_reminders_enabled';
   static const remindersScheduledOnKey = 'daily_reminders_scheduled_on';
   static const calendarCacheKey = 'nanakshahi_calendar_json';
@@ -125,6 +127,16 @@ class SettingsDataSource {
   }
 
   Future<void> saveTabOrder(List<String> paths) => _set(tabOrderKey, jsonEncode(paths));
+
+  /// Which default tab order the saved order is based on (0 if never saved).
+  Future<int> getTabOrderVersion() async => int.tryParse(await _get(tabOrderVersionKey) ?? '') ?? 0;
+
+  Future<void> saveTabOrderVersion(int version) => _set(tabOrderVersionKey, version.toString());
+
+  /// True once the bottom bar has shown its "swipe for more tabs" hint.
+  Future<bool> getTabHintShown() async => await _get(tabHintShownKey) == 'true';
+
+  Future<void> saveTabHintShown() => _set(tabHintShownKey, 'true');
 
   /// Daily Path reminders (About page): true/false once decided, null before
   /// (they are on by default; the app asks for permission at first start).

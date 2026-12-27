@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart' show Drag, PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/settings/data/sources/settings_data_source.dart';
 import '../router/app_router.dart';
 import 'tab_order.dart';
 
@@ -208,8 +209,10 @@ class _DraggableTab extends StatelessWidget {
 
 /// Bottom bar: icons and labels keep their normal size and every label stays on one line.
 /// When the tabs don't all fit (6 tabs on a phone), the bar scrolls sideways instead;
-/// the selected tab is scrolled into view.
-class _ScrollableBar extends StatefulWidget {
+/// the selected tab is scrolled into view. Hidden tabs on a side: a soft fade and an
+/// arrow at that edge (tap = scroll; a finger or mouse drag works too). First start
+/// only: the bar slides to the hidden tabs and back once, with a short note.
+class _ScrollableBar extends ConsumerStatefulWidget {
   const _ScrollableBar({required this.labels, required this.selectedIndex, required this.child});
 
   final List<String> labels;
@@ -217,14 +220,74 @@ class _ScrollableBar extends StatefulWidget {
   final Widget child;
 
   @override
-  State<_ScrollableBar> createState() => _ScrollableBarState();
+  ConsumerState<_ScrollableBar> createState() => _ScrollableBarState();
 }
 
-class _ScrollableBarState extends State<_ScrollableBar> {
+class _ScrollableBarState extends ConsumerState<_ScrollableBar> {
   final _controller = ScrollController();
+
+  /// Width of the fade + arrow at a side with hidden tabs.
+  static const _edgeWidth = 36.0;
+
+  /// The slide hint is tried once per app start (and shown once ever, see [_slideHint]).
+  static bool _hintTried = false;
 
   /// Bring the selected tab into view after the next layout (first build, or another tab chosen).
   bool _revealSelected = true;
+
+  /// A drag that started on an edge arrow (it moves the bar like a drag on the tabs).
+  Drag? _drag;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_hintTried) {
+      _hintTried = true;
+      _slideHint();
+    }
+  }
+
+  /// First start only: slide the bar to the hidden tabs and back, with a short note.
+  Future<void> _slideHint() async {
+    final settings = ref.read(settingsDataSourceProvider);
+    try {
+      if (await settings.getTabHintShown()) return;
+    } catch (_) {
+      return;
+    }
+    // After the welcome screen (~4 s) and the first-start reminders question (~5 s).
+    await Future<void>.delayed(const Duration(milliseconds: 5500));
+    // Wait while a dialog is open.
+    while (mounted && ModalRoute.isCurrentOf(context) == false) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    if (!mounted || !_controller.hasClients) return; // all tabs fit: nothing to show (asked again next start)
+    final position = _controller.position;
+    if (position.maxScrollExtent <= 0) return;
+    try {
+      await settings.saveTabHintShown();
+    } catch (_) {}
+    if (!mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      const SnackBar(content: Text('Swipe the bar for more tabs'), duration: Duration(seconds: 4)),
+    );
+    final start = position.pixels;
+    final end = start < position.maxScrollExtent / 2 ? position.maxScrollExtent : 0.0;
+    const slide = Duration(milliseconds: 900);
+    await _controller.animateTo(end, duration: slide, curve: Curves.easeInOut);
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    // Not back if the user moved the bar meanwhile.
+    if (!mounted || !_controller.hasClients || (_controller.offset - end).abs() > 1) return;
+    await _controller.animateTo(start, duration: slide, curve: Curves.easeInOut);
+  }
+
+  /// Arrow tapped: scroll about one screen towards that side.
+  void _scrollBy(int direction, double viewWidth) {
+    if (!_controller.hasClients) return;
+    final p = _controller.position;
+    final target = (p.pixels + direction * (viewWidth - 2 * _edgeWidth)).clamp(0.0, p.maxScrollExtent);
+    _controller.animateTo(target, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+  }
 
   @override
   void didUpdateWidget(_ScrollableBar old) {
@@ -274,17 +337,69 @@ class _ScrollableBarState extends State<_ScrollableBar> {
         final tabWidth = _tabWidth(context);
         final total = tabWidth * widget.labels.length;
         if (total <= constraints.maxWidth) return widget.child;
-        if (_revealSelected) {
+        // At a cold start the first frame can have no width yet: wait for the real one.
+        if (_revealSelected && constraints.maxWidth > 0) {
           _revealSelected = false;
           WidgetsBinding.instance.addPostFrameCallback((_) => _showSelected(tabWidth, constraints.maxWidth));
         }
-        // Also draggable with a mouse (web in a narrow window).
-        return ScrollConfiguration(
-          behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
-          child: SingleChildScrollView(
-            controller: _controller,
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(width: total, child: widget.child),
+        final maxOffset = total - constraints.maxWidth;
+        return Stack(
+          children: [
+            // Also draggable with a mouse (web in a narrow window).
+            ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+              child: SingleChildScrollView(
+                controller: _controller,
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(width: total, child: widget.child),
+              ),
+            ),
+            Positioned(left: 0, top: 0, bottom: 0, child: _edge(-1, maxOffset, constraints.maxWidth)),
+            Positioned(right: 0, top: 0, bottom: 0, child: _edge(1, maxOffset, constraints.maxWidth)),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Fade + arrow at the left (-1) or right (1) edge, shown only while tabs are hidden there.
+  Widget _edge(int side, double maxOffset, double viewWidth) {
+    final cs = Theme.of(context).colorScheme;
+    final bg = NavigationBarTheme.of(context).backgroundColor ?? cs.surfaceContainer;
+    final inner = side < 0 ? Alignment.centerRight : Alignment.centerLeft;
+    final outer = side < 0 ? Alignment.centerLeft : Alignment.centerRight;
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final offset = _controller.hasClients ? _controller.offset : 0.0;
+        final hidden = side < 0 ? offset > 1 : offset < maxOffset - 1;
+        if (!hidden) return const SizedBox.shrink();
+        return Semantics(
+          button: true,
+          label: side < 0 ? 'Earlier tabs' : 'More tabs',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _scrollBy(side, viewWidth),
+            // A swipe that starts on the arrow moves the bar too.
+            onHorizontalDragStart: (d) => _drag = _controller.position.drag(d, () => _drag = null),
+            onHorizontalDragUpdate: (d) => _drag?.update(d),
+            onHorizontalDragEnd: (d) => _drag?.end(d),
+            onHorizontalDragCancel: () => _drag?.cancel(),
+            child: Container(
+              width: _edgeWidth,
+              // The arrow sits in the middle of the tabs, above the phone's own navigation area.
+              padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: inner,
+                  end: outer,
+                  colors: [bg.withValues(alpha: 0), bg.withValues(alpha: 0.9), bg],
+                  stops: const [0, 0.5, 1],
+                ),
+              ),
+              child: Icon(side < 0 ? Icons.chevron_left : Icons.chevron_right, color: cs.onSurfaceVariant),
+            ),
           ),
         );
       },
