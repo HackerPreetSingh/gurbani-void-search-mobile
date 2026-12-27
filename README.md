@@ -25,7 +25,7 @@ Welcome to **Gurbani Sagar** (`com.gurbani.search`). This document is the ultima
 * **100% Offline Independence**: All primary searches, scripture viewing, and progress tracking run locally against indexed SQLite databases on the device.
 * **Instant Search Performance (< 20ms)**: Combined indexed lookups, character normalization, and rank-prioritization ensure real-time search results.
 * **Authoritative Dataset Alignment**: Aligned with the open-source Gurbani dataset provided by the **BaniDB Team & Khalis Foundation**.
-* **Respectful Recitation**: Full support for Vishrams (colored pause markers), Larivaar (continuous script), Multi-Maryada version filtering, and A-Z bold text formatting.
+* **Respectful Recitation**: Full support for Vishrams (colored pause markers, also in the Hindi transliteration), Larivaar (continuous script), Multi-Maryada version filtering, and A-Z bold text formatting. Read in Gurmukhi, Hindi or English transliteration (the Gurmukhi Tukk can be switched off); pinch to zoom changes all visible texts together.
 * **Clean Material 3 UX**: Adaptive layouts for mobile and tablet, built-in custom 35-Akhar Gurmukhi keyboard, and bilingual support.
 
 ---
@@ -68,6 +68,7 @@ Use **[docs/PROJECT_MAP.md](docs/PROJECT_MAP.md)** whenever you need to locate t
 * **[docs/flows/hukamnama/hukamnama.md](docs/flows/hukamnama/hukamnama.md)**: Daily Hukamnama of Sri Harmandir Sahib (BaniDB), last 30 days offline.
 * **[docs/flows/calendar/nanakshahi_calendar.md](docs/flows/calendar/nanakshahi_calendar.md)**: Nanakshahi calendar (SGPC Jantri), Gurpurab reminders, yearly update.
 * **[docs/flows/app/tab_bar.md](docs/flows/app/tab_bar.md)**: Tab order (one-time reset), scrolling bottom bar, edge arrows, first-start slide hint.
+* **[docs/flows/shabad/gurbani_visibility.md](docs/flows/shabad/gurbani_visibility.md)**: Gurmukhi Tukk switch, pinch for all visible texts, Vishrams in the Hindi transliteration.
 * **[docs/flows/app/big_text_layout.md](docs/flows/app/big_text_layout.md)**: Large system text: buttons go below their text, text sizes never change.
 
 ### **Step 5: Inspect Core Database Files in `lib/core/database/`**

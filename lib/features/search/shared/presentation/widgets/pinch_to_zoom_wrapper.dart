@@ -58,16 +58,20 @@ class _PinchToZoomWrapperState extends State<PinchToZoomWrapper> {
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../settings/domain/models/display_settings.dart';
+
+/// Two-finger pinch on a reading screen: changes the size of **every visible text**
+/// (Gurmukhi, transliterations, meanings) together, see [DisplaySettings.zoomedFrom].
 class PinchToZoomWrapper extends StatefulWidget {
   final Widget child;
-  final double currentSize;
-  final Function(double) onSizeChanged;
+  final DisplaySettings settings;
+  final ValueChanged<DisplaySettings> onChanged;
 
   const PinchToZoomWrapper({
     super.key,
     required this.child,
-    required this.currentSize,
-    required this.onSizeChanged,
+    required this.settings,
+    required this.onChanged,
   });
 
   @override
@@ -75,7 +79,8 @@ class PinchToZoomWrapper extends StatefulWidget {
 }
 
 class _PinchToZoomWrapperState extends State<PinchToZoomWrapper> {
-  late double _baseSize;
+  /// Sizes at the start of the gesture.
+  late DisplaySettings _start;
   double _lastScale = 1.0;
 
   @override
@@ -85,7 +90,7 @@ class _PinchToZoomWrapperState extends State<PinchToZoomWrapper> {
         _TwoFingerScaleGestureRecognizer: _ScaleGestureFactory(
           (_TwoFingerScaleGestureRecognizer instance) {
             instance.onStart = (details) {
-              _baseSize = widget.currentSize;
+              _start = widget.settings;
               _lastScale = 1.0;
             };
             instance.onUpdate = (details) {
@@ -94,8 +99,7 @@ class _PinchToZoomWrapperState extends State<PinchToZoomWrapper> {
               final double scaleChange = details.scale - _lastScale;
               if (scaleChange.abs() < 0.02) return;
 
-              final double newSize = (_baseSize * details.scale).clamp(12.0, 80.0);
-              widget.onSizeChanged(newSize);
+              widget.onChanged(widget.settings.zoomedFrom(_start, details.scale));
               _lastScale = details.scale;
             };
           },

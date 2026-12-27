@@ -2,6 +2,25 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 class VishramService {
+  /// Hindi transliteration with the Vishram colours of its Gurmukhi Tukk. The Vishram
+  /// positions are word numbers in the Gurmukhi Tukk, so they are used only when both have
+  /// the same number of words (true for every Tukk today, see `bin/check_hindi_vishram.dart`);
+  /// otherwise the text stays plain.
+  InlineSpan buildTransliterationText(
+    String text,
+    String gurmukhi,
+    String? visraamsJson,
+    TextStyle baseStyle,
+    bool showVishrams,
+  ) {
+    final plain = TextSpan(text: text, style: baseStyle);
+    if (!showVishrams || visraamsJson == null || visraamsJson.isEmpty || visraamsJson == '[]') return plain;
+    if (_wordCount(text) != _wordCount(gurmukhi)) return plain;
+    return buildGurmukhiText(text, visraamsJson, baseStyle, true, false);
+  }
+
+  static int _wordCount(String s) => s.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+
   InlineSpan buildGurmukhiText(
     String gurmukhi, 
     String? visraamsJson, 

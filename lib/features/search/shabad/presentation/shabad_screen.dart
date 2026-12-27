@@ -105,8 +105,8 @@ class _ShabadScreenState extends ConsumerState<ShabadScreen> {
 
     return Scaffold(
       body: PinchToZoomWrapper(
-        currentSize: settings.fontSizeGurmukhi,
-        onSizeChanged: (newSize) => ref.read(shabadSettingsProvider.notifier).updateFontSizeGurmukhi(newSize),
+        settings: settings,
+        onChanged: ref.read(shabadSettingsProvider.notifier).updateSettings,
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 400),
           child: shabadAsync.when(
@@ -163,6 +163,7 @@ class _ShabadScreenState extends ConsumerState<ShabadScreen> {
                           ShareVersesButton(
                             verses: () => verses,
                             captureKey: _captureKey,
+                            settings: settings,
                             title: verses.first.gurmukhi,
                           ),
                           IconButton(

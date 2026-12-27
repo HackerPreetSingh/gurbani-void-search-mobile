@@ -31,9 +31,10 @@ width, button under it). At normal text size nothing changes.
   buttons (`OverflowBar`).
 - Search: keyboard drawer header grows instead of overflowing (same look as `DrawerHeader`).
 
-## Known, left as before
-- Gear dialog at normal size: "SGPC / Darbar Sahib (Default)" is cut (2 lines in a 48 px item) on
-  narrow phones; unchanged because normal size must stay the same (ask the user).
+## Fixed later (user OK 2026-12-27, `feature/gurbani-visibility`)
+- Gear dialog at normal size: "SGPC / Darbar Sahib (Default)" was cut (2 lines in a 48 px item) on
+  narrow phones. The dropdown items now always grow with their text (`itemHeight: null`, still at
+  least 48); one-line names look the same as before.
 
 ## Testing
 `adb shell settings put system font_scale 2.0` (back to 1.0 afterwards); check About, gear dialog

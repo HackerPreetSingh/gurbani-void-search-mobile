@@ -68,7 +68,9 @@ This document maps every single feature, service, provider, screen, widget, sche
 ### **Shared Display Components**
 * **Verse View Widget**: `lib/features/search/shared/presentation/widgets/gurbani_verse_view.dart`
 * **Gurbani Header Widget**: `lib/features/search/shared/presentation/widgets/gurbani_header.dart`
-* **Pinch-To-Zoom Wrapper**: `lib/features/search/shared/presentation/widgets/pinch_to_zoom_wrapper.dart`
+* **Pinch-To-Zoom Wrapper**: `lib/features/search/shared/presentation/widgets/pinch_to_zoom_wrapper.dart` (zooms all visible texts together, rule `DisplaySettings.zoomedFrom`; flow: `docs/flows/shabad/gurbani_visibility.md`)
+* **Gurmukhi switch / visible Gurbani texts**: `DisplaySettings.showGurmukhi`, `VerseText.showsGurmukhi` / `copyText` (`lib/features/search/shared/domain/verse_text.dart`); at least one of Gurmukhi, Hindi, English transliteration stays on
+* **Hindi Vishram check (analysis, not in the app)**: `bin/check_hindi_vishram.dart`
 * **Vishram Pause Service**: `lib/features/search/domain/services/vishram_service.dart` (Orange for Long pauses, Green for Short pauses)
 
 ---
