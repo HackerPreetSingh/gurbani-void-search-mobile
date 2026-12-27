@@ -34,8 +34,14 @@ Branch `feature/gurbani-visibility` (2026-12-27).
 Dropdown items grow when a name needs two lines (`itemHeight: null`), so
 "SGPC / Darbar Sahib (Default)" is no longer cut at normal text size on narrow phones.
 
-## Hindi Vishrams: analysis only (no build yet, waiting for the user's OK)
-Script: `dart run bin/check_hindi_vishram.dart` (read-only, both DBs). Result 2026-12-27:
+## Hindi Vishrams (built after the user's OK, 2026-12-27)
+The Hindi transliteration gets the same Vishram colours as its Gurmukhi Tukk (orange = long,
+green = short), at the same word positions, when Pauses (Vishrams) is on:
+`VishramService.buildTransliterationText` (used in `gurbani_verse_view.dart` and the Jaap Sahib
+Hindi paragraph). If a Tukk's Hindi has a different word count than the Gurmukhi, it stays plain.
+Test: `test/features/shared/hindi_vishram_test.dart`.
+
+Check script: `dart run bin/check_hindi_vishram.dart` (read-only, both DBs). Result 2026-12-27:
 - Shabads DB: 138,510 Tukks, 58,150 with Vishrams, all have Hindi transliteration;
   **58,150 / 58,150 (100%)** have the same number of words in Hindi and Gurmukhi, all Vishram
   positions in range.

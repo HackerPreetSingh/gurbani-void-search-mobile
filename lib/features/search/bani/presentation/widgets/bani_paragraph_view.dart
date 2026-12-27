@@ -31,7 +31,7 @@ class BaniParagraphView extends ConsumerWidget {
       color: isDark ? Colors.white : Colors.black,
     );
 
-    if (!settings.showGurmukhi) return _transliterationParagraphs(context);
+    if (!settings.showGurmukhi) return _transliterationParagraphs(context, ref);
 
     final vishramService = ref.read(vishramServiceProvider);
     final List<InlineSpan> paragraphSpans = [];
@@ -82,20 +82,27 @@ class BaniParagraphView extends ConsumerWidget {
 
   /// Gurmukhi switched off: the paragraph in Hindi transliteration, then in English
   /// transliteration (whichever are on). A Tukk without them keeps its Gurmukhi.
-  Widget _transliterationParagraphs(BuildContext context) {
+  Widget _transliterationParagraphs(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final all = [for (final bv in verses) bv.verse];
     final highlight = Theme.of(context).colorScheme.secondaryContainer;
+    final vishramService = ref.read(vishramServiceProvider);
 
-    TextSpan paragraph(String? Function(GurbaniSearchResult v) pick, TextStyle style) => TextSpan(children: [
+    // [vishrams]: colour the words like the Gurmukhi Tukk's Vishrams (Hindi only).
+    TextSpan paragraph(String? Function(GurbaniSearchResult v) pick, TextStyle base, {bool vishrams = false}) =>
+        TextSpan(children: [
           for (final v in all)
-            if (pick(v) case final t?)
-              TextSpan(
-                text: '$t   ',
-                style: highlightVerseId != null && v.stableId == highlightVerseId
-                    ? style.copyWith(backgroundColor: highlight)
-                    : style,
-              ),
+            if (pick(v) case final t?) ...() {
+              final style = highlightVerseId != null && v.stableId == highlightVerseId
+                  ? base.copyWith(backgroundColor: highlight)
+                  : base;
+              return [
+                vishrams
+                    ? vishramService.buildTransliterationText(t, v.gurmukhi, v.visraams, style, settings.showVishrams)
+                    : TextSpan(text: t, style: style),
+                TextSpan(text: '   ', style: style),
+              ];
+            }(),
         ]);
 
     final hindiStyle = TextStyle(
@@ -122,7 +129,8 @@ class BaniParagraphView extends ConsumerWidget {
                 : VerseText.isValid(v.transliterationHi)
                     ? v.transliterationHi!.trim()
                     : null,
-            hindiStyle)
+            hindiStyle,
+            vishrams: true)
         : null;
     final second = settings.showTransliteration
         ? paragraph(

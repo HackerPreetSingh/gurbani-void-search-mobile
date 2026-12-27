@@ -79,7 +79,7 @@ class GurbaniVerseView extends ConsumerWidget {
               behavior: HitTestBehavior.opaque,
               onLongPressStart: copyMenu,
               child: Column(children: [
-                if (settings.showHindi && hasHindi) _hindiText(verse.transliterationHi!, weight, defaultHindiColor),
+                if (settings.showHindi && hasHindi) _hindiText(ref, weight, defaultHindiColor),
                 if (settings.showTransliteration && hasTranslit) ...[
                   if (settings.showHindi && hasHindi) const SizedBox(height: 4),
                   _translitText(verse.transliteration!, weight, defaultTranslitColor),
@@ -89,7 +89,7 @@ class GurbaniVerseView extends ConsumerWidget {
           else ...[
             if (settings.showHindi && hasHindi) ...[
               const SizedBox(height: 4),
-              _hindiText(verse.transliterationHi!, weight, defaultHindiColor),
+              _hindiText(ref, weight, defaultHindiColor),
             ],
             if (settings.showTransliteration && hasTranslit) ...[
               const SizedBox(height: 4),
@@ -178,9 +178,17 @@ class GurbaniVerseView extends ConsumerWidget {
     );
   }
 
-  Widget _hindiText(String text, FontWeight weight, Color color) => Text(text,
-      textAlign: TextAlign.center,
-      style: TextStyle(fontSize: settings.fontSizeHindi, fontWeight: weight, color: color));
+  /// Hindi transliteration, with the same Vishram colours as the Gurmukhi Tukk.
+  Widget _hindiText(WidgetRef ref, FontWeight weight, Color color) => Text.rich(
+        ref.read(vishramServiceProvider).buildTransliterationText(
+              verse.transliterationHi!,
+              verse.gurmukhi,
+              verse.visraams,
+              TextStyle(fontSize: settings.fontSizeHindi, fontWeight: weight, color: color),
+              settings.showVishrams,
+            ),
+        textAlign: TextAlign.center,
+      );
 
   Widget _translitText(String text, FontWeight weight, Color color) => Text(text,
       textAlign: TextAlign.center,
