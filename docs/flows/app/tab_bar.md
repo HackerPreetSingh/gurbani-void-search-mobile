@@ -21,9 +21,11 @@ settings keys in `lib/features/settings/data/sources/settings_data_source.dart`.
 - **Edge hint (always):** a side with hidden tabs gets a soft fade and a small arrow (‹ / ›).
   Tap = scroll about one screen that way; a swipe that starts on the arrow moves the bar too.
   Nothing is shown when all tabs fit.
-- **Slide hint (once):** ~5.5 s after start (after the welcome screen and the first-start
-  reminders question; it waits while a dialog is open), if tabs are hidden the bar slides to
-  them and back, with the note "Swipe the bar for more tabs". Saved as `tab_hint_shown`; if all
+- **Slide hint (once):** after the welcome screen (~5.5 s) and after the first-start questions are
+  over (`startQuestionsDone` in `daily_reminders_notifier.dart`: the reminders question, Android's
+  notification permission window and the note after it), and once only the app has been showing
+  for 1.5 s (no dialog; a system permission window makes the app 'inactive'), if tabs are hidden
+  the bar slides to them and back, with the note "Swipe the bar for more tabs". Saved as `tab_hint_shown`; if all
   tabs fit, nothing is saved and it is tried again next start.
 
 ## Wide windows (840 and wider)

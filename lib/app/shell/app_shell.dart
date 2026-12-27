@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/reminders/presentation/daily_reminders_notifier.dart' show startQuestionsDone;
 import '../../features/settings/data/sources/settings_data_source.dart';
 import '../router/app_router.dart';
 import 'tab_order.dart';
@@ -255,11 +256,21 @@ class _ScrollableBarState extends ConsumerState<_ScrollableBar> {
     } catch (_) {
       return;
     }
-    // After the welcome screen (~4 s) and the first-start reminders question (~5 s).
+    // After the welcome screen (~4 s) and the first-start questions: the reminders
+    // question, Android's notification permission window and the note after it.
     await Future<void>.delayed(const Duration(milliseconds: 5500));
-    // Wait while a dialog is open.
-    while (mounted && ModalRoute.isCurrentOf(context) == false) {
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+    try {
+      await startQuestionsDone.timeout(const Duration(minutes: 2));
+    } catch (_) {}
+    // Then wait until only the app has been showing for 1.5 s: no dialog of ours and no
+    // system window (a permission window makes the app 'inactive').
+    var clearTicks = 0;
+    while (mounted && clearTicks < 6) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      if (!mounted) return;
+      final state = WidgetsBinding.instance.lifecycleState; // null = not reported yet (e.g. web)
+      final clear = (state == null || state == AppLifecycleState.resumed) && ModalRoute.isCurrentOf(context) != false;
+      clearTicks = clear ? clearTicks + 1 : 0;
     }
     if (!mounted || !_controller.hasClients) return; // all tabs fit: nothing to show (asked again next start)
     final position = _controller.position;
