@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -84,7 +86,8 @@ final reminderExactProvider = FutureProvider<bool>((ref) => ref.watch(reminderSc
 /// First start: after the welcome screen, a dialog asks whether the user wants
 /// them. Yes asks for notification permission (refused = off); No = off.
 Future<void> startDailyReminders(WidgetRef ref) async {
-  if (!ReminderScheduler.isSupported) return;
+  if (!ReminderScheduler.isSupported) return _questionsDone();
+  var waitForNote = false; // the note after the question marks the end itself
   try {
     final settings = ref.read(settingsDataSourceProvider);
     final scheduler = ref.read(reminderSchedulerProvider);
@@ -93,6 +96,7 @@ Future<void> startDailyReminders(WidgetRef ref) async {
     if (launchBani != null) ref.read(appRouterProvider).push('/nitnem/$launchBani');
 
     final choice = await settings.getDailyRemindersChoice();
+    if (choice != null) _questionsDone(); // nothing to ask
     if (choice == false) return;
     if (choice == null) {
       // After the welcome screen (~4 s) has gone.
@@ -112,7 +116,7 @@ Future<void> startDailyReminders(WidgetRef ref) async {
       final allowed = await scheduler.requestPermission();
       await settings.saveDailyRemindersEnabled(allowed);
       ref.invalidate(dailyRemindersProvider);
-      messenger?.showSnackBar(
+      final note = messenger?.showSnackBar(
         SnackBar(
           content: Text(
             allowed
@@ -122,6 +126,10 @@ Future<void> startDailyReminders(WidgetRef ref) async {
           ),
         ),
       );
+      if (note != null) {
+        waitForNote = true;
+        note.closed.whenComplete(_questionsDone);
+      }
       if (!allowed) return;
     } else {
       await Future<void>.delayed(const Duration(seconds: 3)); // let the app finish loading first
@@ -135,7 +143,20 @@ Future<void> startDailyReminders(WidgetRef ref) async {
     await settings.saveRemindersScheduledOn(await _stamp(scheduler));
   } catch (e) {
     print('${AppConstants.logTag} REMINDERS: start failed: $e');
+  } finally {
+    if (!waitForNote) _questionsDone();
   }
+}
+
+final _startQuestions = Completer<void>();
+
+/// Completes when the first-start reminders question is over (the dialog, Android's
+/// notification permission window and the note after it), or at once when there is
+/// nothing to ask. The bottom bar's one-time slide hint waits for it, so it isn't hidden.
+Future<void> get startQuestionsDone => _startQuestions.future;
+
+void _questionsDone() {
+  if (!_startQuestions.isCompleted) _startQuestions.complete();
 }
 
 /// Today's date plus what the schedule depended on, e.g. '2026-12-19|true|Asia/Kolkata'.
