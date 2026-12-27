@@ -10,7 +10,12 @@ move the block under **Released** with its version and date.
 
 ## Next release
 
-2026-12-27: the user built **1.0.1+14** (contains everything below, incl. the Calendar; calendar JSON is
+**1.0.1+15** (2026-12-27): AAB built from `feature/whisper-voice` after merging
+`feature/gurbani-visibility` (Gurmukhi switch, pinch for all texts, Vishrams in Hindi, gear names not
+cut); contains everything below, incl. tab hints and big text layout. Website deployed the same day.
+Block below: 498 characters (lines merged to make room for the Gurmukhi/Hindi/English and pinch lines).
+
+Earlier note: the user built **1.0.1+14** (contains everything below, incl. the Calendar; calendar JSON is
 online). If +14 is uploaded with the block below, move it under **Released**.
 
 **1.0.1+12** was built on 2026-12-23 but does **not** contain the Hukamnama tab, tab moving, English
@@ -31,16 +36,16 @@ bottom bar scrolls sideways when the tabs don't fit.
 
 ```
 <en-US>
-• New Calendar tab: Nanakshahi dates, Gurpurab reminders
+• New Calendar: Nanakshahi dates, Gurpurab reminders
 • New Hukamnama tab: Sri Harmandir Sahib, since 2002
-• Tabs: new order, edge arrows; hold and drag to move
-• Sri Guru Granth Sahib Ji: continue at your last Ang, swipe Angs
-• English transliteration; Bani names in English
-• Text weight: Normal or Bold
+• Tabs: new order; hold and drag to move
+• Read Gurbani in Gurmukhi, Hindi or English letters
+• Vishrams in Hindi too; pinch zooms all texts
+• Sri Guru Granth Sahib Ji: continue at your last Ang
+• Bani names in English; text Normal or Bold
 • Daily Path reminders with a Tukk of Gurbani
-• Collections: Kirtan Topics; opens faster
-• Faster search; share as a picture
-• Banis in groups, in your own order
+• Collections: Kirtan Topics; faster search
+• Share as a picture; Banis in groups
 • Fixes and improvements
 </en-US>
 ```
