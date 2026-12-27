@@ -12,6 +12,7 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **Tab order**: `lib/app/shell/tab_order.dart` (`tabOrderProvider`, key `tab_order`; new tabs in updates are added at the end; `tab_order_version` resets everyone to the default order once when `tabOrderVersion` is raised; slide hint shown once, key `tab_hint_shown`)
 * **Hukamnama tab** (Sri Harmandir Sahib, BaniDB `/v2/hukamnamas/today` and `/{y}/{m}/{d}`, archive from 2002): `lib/features/hukamnama/` (`data/hukamnama_repository.dart`: last 30 days in its own small file `hukamnama.json` (date + Shabad IDs) in the app documents folder, web in memory; Shabads read from the offline Shabads DB via `shabadDetailsProvider`, never written; `presentation/hukamnama_screen.dart`; flow: `docs/flows/hukamnama/hukamnama.md`)
 * **App Theme**: `lib/app/theme/app_theme.dart` (Material 3 Light/Dark themes & MuktaGurmukhi font config)
+* **Large system text layout**: `lib/core/widgets/big_text_layout.dart` (`AdaptiveActionRow`, `AdaptiveSwitchListTile`, `WrapRow`: the button goes below a text that would get fewer than ~12 letters per line; text sizes never change; flow: `docs/flows/app/big_text_layout.md`)
 * **App Constants**: `lib/core/constants/app_constants.dart` (Global constants, database download URLs)
 * **Core Providers**: `lib/core/di/core_providers.dart` (Riverpod dependency injection setup)
 

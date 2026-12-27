@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/database/database_download_notifier.dart';
+import '../../../core/widgets/big_text_layout.dart';
 import '../../search/data/whisper_speech_service.dart';
 import '../../reminders/data/reminder_scheduler.dart';
 import '../../reminders/domain/daily_reminders.dart';
@@ -222,7 +223,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       ),
                     ),
                     const Divider(height: 1),
-                    SwitchListTile(
+                    AdaptiveSwitchListTile(
                       secondary: Icon(
                         isDark ? Icons.nights_stay : Icons.wb_sunny_outlined,
                         size: 28,
@@ -264,12 +265,10 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  child: Row(
-                    children: [
-                      Icon(Icons.cloud_download_outlined, color: cs.primary, size: 28),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
+                  // Large system text: the button goes below the text.
+                  child: AdaptiveActionRow(
+                      leading: Icon(Icons.cloud_download_outlined, color: cs.primary, size: 28),
+                      content: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
@@ -283,8 +282,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                             ),
                           ],
                         ),
-                      ),
-                      ElevatedButton(
+                      action: ElevatedButton(
                         onPressed: () => _showDownloadDialog(context),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: cs.primary,
@@ -294,7 +292,6 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                         ),
                         child: Text('Download again', style: TextStyle(fontWeight: isBold ? strongBoldWeight : FontWeight.bold)),
                       ),
-                    ],
                   ),
                 ),
               ),
@@ -328,11 +325,10 @@ class _AboutPageState extends ConsumerState<AboutPage> {
               const SizedBox(height: 20),
 
               // --- 2. INTERACTIVE FEATURE WALKTHROUGH ---
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
+              // Large system text: the language switch goes below the title.
+              AdaptiveActionRow(
+                letterFontSize: 20,
+                content: Text(
                       _isPunjabiLanguage ? 'ਐਪ ਦੇ ਫੀਚਰਾਂ ਦੀ ਪੂਰੀ ਜਾਣਕਾਰੀ' : 'Interactive Feature Guide',
                       style: textTheme.titleLarge?.copyWith(
                         color: cs.primary,
@@ -340,9 +336,8 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                         fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
                       ),
                     ),
-                  ),
-                  // Language Toggle Switch
-                  Container(
+                // Language Toggle Switch
+                action: Container(
                     decoration: BoxDecoration(
                       color: cs.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(20),
@@ -366,7 +361,6 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       ],
                     ),
                   ),
-                ],
               ),
               const SizedBox(height: 8),
               Text(
@@ -719,7 +713,12 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Download Gurbani Databases', style: TextStyle(fontSize: 18, fontWeight: appWeight(FontWeight.bold))),
+                    Expanded(
+                      child: Text(
+                        'Download Gurbani Databases',
+                        style: TextStyle(fontSize: 18, fontWeight: appWeight(FontWeight.bold)),
+                      ),
+                    ),
                     IconButton(
                       icon: const Icon(Icons.close),
                       onPressed: () => Navigator.pop(context),
@@ -753,7 +752,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
             : 'Offline voice is not downloaded yet, so $onlineName voice recognition is used for now.';
     return Column(
       children: [
-        SwitchListTile(
+        AdaptiveSwitchListTile(
           secondary: Icon(isWhisper ? Icons.mic : Icons.mic_none, size: 28, color: cs.primary),
           title: Wrap(
             spacing: 8,
@@ -835,7 +834,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     ].join(' · ');
     return Column(
       children: [
-        SwitchListTile(
+        AdaptiveSwitchListTile(
           secondary: Icon(on ? Icons.notifications_active : Icons.notifications_none, size: 28, color: cs.primary),
           title: Text(
             'Daily Path Reminders',

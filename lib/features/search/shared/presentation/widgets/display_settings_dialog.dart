@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../../core/widgets/big_text_layout.dart';
 import '../../../../settings/domain/models/display_settings.dart';
 import '../../../../settings/presentation/display_settings_notifier.dart';
 import 'gurbani_settings_control.dart';
@@ -58,12 +59,10 @@ class DisplaySettingsDialog extends ConsumerWidget {
             ),
             const Divider(),
             // --- GURBANI TEXT WEIGHT (reading screens only; the app's text: About > Text Weight) ---
-            Row(
-              children: [
-                const Expanded(
-                  child: Text('Gurbani Text', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                ),
-                SegmentedButton<bool>(
+            AdaptiveActionRow(
+              letterFontSize: 15,
+              content: const Text('Gurbani Text', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              action: SegmentedButton<bool>(
                   showSelectedIcon: false,
                   style: const ButtonStyle(visualDensity: VisualDensity.compact),
                   segments: const [
@@ -73,7 +72,6 @@ class DisplaySettingsDialog extends ConsumerWidget {
                   selected: {s.gurbaniBold},
                   onSelectionChanged: (v) => notifier.change((s) => s.copyWith(gurbaniBold: v.first)),
                 ),
-              ],
             ),
             const Divider(),
             if (isBani) ...[
@@ -90,6 +88,7 @@ class DisplaySettingsDialog extends ConsumerWidget {
                   child: DropdownButton<BaniMaryada>(
                     value: s.maryada,
                     isExpanded: true,
+                    itemHeight: _itemHeight(context),
                     items: const [
                       DropdownMenuItem(value: BaniMaryada.sgpc, child: Text('SGPC / Darbar Sahib (Default)')),
                       DropdownMenuItem(value: BaniMaryada.taksal, child: Text('Damdami Taksal')),
@@ -233,9 +232,11 @@ class DisplaySettingsDialog extends ConsumerWidget {
           border: Border.all(color: cs.outline),
         ),
         child: DropdownButtonHideUnderline(
-          child: DropdownButton<T>(
+          child: Builder(
+            builder: (context) => DropdownButton<T>(
             value: value,
             isExpanded: true,
+            itemHeight: _itemHeight(context),
             items: [
               for (final e in items.entries)
                 DropdownMenuItem(value: e.key, child: Text(e.value, style: _itemStyle)),
@@ -244,8 +245,14 @@ class DisplaySettingsDialog extends ConsumerWidget {
               if (v != null) onChanged(v);
             },
           ),
+          ),
         ),
       ),
     );
   }
+
+  /// Dropdown item height: normal (48) at normal text size; with large system text the
+  /// items grow with their text, so a name on two lines is not cut off.
+  static double? _itemHeight(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10) > 13 ? null : kMinInteractiveDimension;
 }

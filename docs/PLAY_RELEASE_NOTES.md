@@ -21,7 +21,10 @@ Covered by "Fixes and improvements": Offline Voice switch fix, database transact
 Collections v7 (Kirtan Topics, 28 topics) is also online: older app versions get it too.
 Remove any line that is already in the current Play version. 495 characters.
 Tabs line (2026-12-27, `feature/tab-hints`): new default order (everyone once), fade + arrows at the
-edges, one-time slide hint. **Not in the +14 AAB**: needs a version bump and a new build first.
+edges, one-time slide hint (waits until the first-start questions / permission windows are gone).
+**Not in the +14 AAB**: needs a version bump and a new build first.
+Covered by "Fixes and improvements" (2026-12-27, `feature/big-text-layout`): with large system text,
+buttons move below their text instead of squeezing it (About, gear dialog, Tracker, Collections).
 Calendar line (2026-12-26): only true once `feature/nanakshahi-calendar` is merged and in the AAB;
 upload the calendar first (`./tool/upload_db.sh 10`). Covered by "Fixes and improvements": the
 bottom bar scrolls sideways when the tabs don't fit.

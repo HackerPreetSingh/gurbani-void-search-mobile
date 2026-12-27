@@ -183,19 +183,25 @@ class _AddToPrakaranDialogState extends ConsumerState<AddToPrakaranDialog> {
                 autofocus: true,
               ),
               const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => setState(() => _isCreatingNew = false),
-                    child: const Text('Back'),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: _createAndAdd,
-                    child: const Text('Create & Add'),
-                  ),
-                ],
+              // One row; with large system text the buttons go below each other.
+              SizedBox(
+                width: double.infinity,
+                child: OverflowBar(
+                  alignment: MainAxisAlignment.end,
+                  spacing: 8,
+                  overflowAlignment: OverflowBarAlignment.end,
+                  overflowSpacing: 4,
+                  children: [
+                    TextButton(
+                      onPressed: () => setState(() => _isCreatingNew = false),
+                      child: const Text('Back'),
+                    ),
+                    ElevatedButton(
+                      onPressed: _createAndAdd,
+                      child: const Text('Create & Add'),
+                    ),
+                  ],
+                ),
               ),
             ],
           ],

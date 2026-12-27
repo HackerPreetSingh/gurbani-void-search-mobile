@@ -9,14 +9,39 @@ import 'widgets/prakaran_loading.dart';
 class PrakaranListScreen extends ConsumerWidget {
   const PrakaranListScreen({super.key});
 
+  static const _tabs = ['Collections', 'My Prakarans'];
+
+  /// True when each tab name fits in its half of the screen (else the tab bar scrolls,
+  /// e.g. with large system text, so no name is cut off).
+  static bool _namesFit(BuildContext context) {
+    final half = MediaQuery.sizeOf(context).width / _tabs.length;
+    final style = TabBarTheme.of(context).labelStyle ?? Theme.of(context).textTheme.titleSmall;
+    return _tabs.every((name) {
+      final painter = TextPainter(
+        text: TextSpan(text: name, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final fits = painter.width + 32 <= half; // 16 padding on each side of a tab
+      painter.dispose();
+      return fits;
+    });
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final fit = _namesFit(context);
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Prakarans'),
-          bottom: const TabBar(tabs: [Tab(text: 'Collections'), Tab(text: 'My Prakarans')]),
+          bottom: TabBar(
+            isScrollable: !fit,
+            tabAlignment: fit ? null : TabAlignment.start,
+            tabs: [for (final name in _tabs) Tab(text: name)],
+          ),
         ),
         body: const TabBarView(
           children: [

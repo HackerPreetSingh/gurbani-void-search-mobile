@@ -210,9 +210,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          DrawerHeader(
+          // Like a DrawerHeader (same look), but it grows with large system text instead of overflowing.
+          Container(
+            constraints: BoxConstraints(minHeight: MediaQuery.paddingOf(context).top + 161),
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: EdgeInsets.fromLTRB(16, 16 + MediaQuery.paddingOf(context).top, 16, 8),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.primaryContainer,
+              border: Border(bottom: Divider.createBorderSide(context)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,7 +230,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 const SizedBox(height: 12),
                 Text(
                   'Keyboard Settings',
-                  style: TextStyle(
+                  // bodyLarge: the text style a DrawerHeader gives its child.
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     color: Theme.of(context).colorScheme.onPrimaryContainer,
                     fontSize: 24,
                   ),
