@@ -19,6 +19,9 @@ enum EnglishTranslationSource {
 }
 
 class DisplaySettings {
+  /// Gurmukhi (Punjabi) Tukk. Gurmukhi, Hindi transliteration ([showHindi]) and English
+  /// transliteration ([showTransliteration]) are the "Gurbani texts": at least one stays on.
+  final bool showGurmukhi;
   final bool showEnglishMeaning;
   final bool showPunjabiMeaning;
   final bool showTransliteration;
@@ -56,7 +59,37 @@ class DisplaySettings {
   bool get showEnglishBdb => showEnglishMeaning && englishTranslationSource == EnglishTranslationSource.bdb;
   bool get showEnglishMs => showEnglishMeaning && englishTranslationSource == EnglishTranslationSource.ms;
 
+  /// How many of the three Gurbani texts (Gurmukhi, Hindi and English transliteration) are on.
+  int get gurbaniTextsOn => [showGurmukhi, showHindi, showTransliteration].where((on) => on).length;
+
+  /// Smallest text size (gear buttons and pinch).
+  static const minFontSize = 12.0;
+
+  /// Largest Gurmukhi size (gear buttons and pinch).
+  static const maxFontSizeGurmukhi = 80.0;
+
+  /// Largest size of the other texts (transliterations and meanings).
+  static const maxFontSize = 60.0;
+
+  /// Pinch to zoom: every text that is visible now gets `its size at the start of the
+  /// gesture x [scale]`, kept within its own limits. A text at its limit stops; the others
+  /// keep growing / shrinking. Hidden texts keep their size.
+  DisplaySettings zoomedFrom(DisplaySettings start, double scale) {
+    double z(double size, double max) => (size * scale).clamp(minFontSize, max);
+    final englishShared = showTransliteration || showUrduTransliteration;
+    final meaningShared = showEnglishMeaning || showSpanish;
+    return copyWith(
+      fontSizeGurmukhi: showGurmukhi ? z(start.fontSizeGurmukhi, maxFontSizeGurmukhi) : null,
+      fontSizeHindi: showHindi ? z(start.fontSizeHindi, maxFontSize) : null,
+      fontSizeEnglish: englishShared ? z(start.fontSizeEnglish, maxFontSize) : null,
+      fontSizePunjabiMeaning: showPunjabiMeaning ? z(start.fontSizePunjabiMeaning, maxFontSize) : null,
+      fontSizeMeaning: meaningShared ? z(start.fontSizeMeaning, maxFontSize) : null,
+      fontSizeHindiMeaning: showHindiMeaning ? z(start.fontSizeHindiMeaning, maxFontSize) : null,
+    );
+  }
+
   const DisplaySettings({
+    this.showGurmukhi = true,
     required this.showEnglishMeaning,
     required this.showPunjabiMeaning,
     required this.showTransliteration,
@@ -81,6 +114,7 @@ class DisplaySettings {
 
   factory DisplaySettings.defaults() {
     return const DisplaySettings(
+      showGurmukhi: true,
       showEnglishMeaning: false,
       showPunjabiMeaning: true,
       showTransliteration: false,
@@ -105,6 +139,7 @@ class DisplaySettings {
 
   Map<String, dynamic> toJson() {
     return {
+      'showGurmukhi': showGurmukhi,
       'showEnglishMeaning': showEnglishMeaning,
       'showPunjabiMeaning': showPunjabiMeaning,
       'showTransliteration': showTransliteration,
@@ -148,7 +183,8 @@ class DisplaySettings {
       orElse: () => EnglishTranslationSource.bdb,
     );
 
-    return DisplaySettings(
+    final loaded = DisplaySettings(
+      showGurmukhi: json['showGurmukhi'] ?? d.showGurmukhi,
       showEnglishMeaning: json['showEnglishMeaning'] ?? d.showEnglishMeaning,
       showPunjabiMeaning: json['showPunjabiMeaning'] ?? d.showPunjabiMeaning,
       showTransliteration: json['showTransliteration'] ?? d.showTransliteration,
@@ -170,9 +206,12 @@ class DisplaySettings {
       maryada: maryadaVal,
       gurbaniBold: json['gurbaniBold'] == true,
     );
+    // Never all three Gurbani texts off (e.g. a damaged save): show Gurmukhi again.
+    return loaded.gurbaniTextsOn == 0 ? loaded.copyWith(showGurmukhi: true) : loaded;
   }
 
   DisplaySettings copyWith({
+    bool? showGurmukhi,
     bool? showEnglishMeaning,
     bool? showPunjabiMeaning,
     bool? showTransliteration,
@@ -195,6 +234,7 @@ class DisplaySettings {
     bool? gurbaniBold,
   }) {
     return DisplaySettings(
+      showGurmukhi: showGurmukhi ?? this.showGurmukhi,
       showEnglishMeaning: showEnglishMeaning ?? this.showEnglishMeaning,
       showPunjabiMeaning: showPunjabiMeaning ?? this.showPunjabiMeaning,
       showTransliteration: showTransliteration ?? this.showTransliteration,

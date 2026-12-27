@@ -6,10 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../domain/models/gurbani_search_result.dart';
+import '../../../../settings/domain/models/display_settings.dart';
 import '../../domain/verse_text.dart';
 
 /// App-bar share button for a Shabad, Bani or Ang:
-/// 1. Copy: the Gurmukhi Tukks (no meanings), up to [VerseText.clipboardLimit].
+/// 1. Copy: the Gurmukhi Tukks (no meanings), up to [VerseText.clipboardLimit]; with Gurmukhi
+///    off ([settings]) the transliterations that are shown instead.
 /// 2. Share as image: exactly what is on screen now (wrap the reading area in a
 ///    RepaintBoundary with [captureKey]).
 class ShareVersesButton extends StatelessWidget {
@@ -17,6 +19,7 @@ class ShareVersesButton extends StatelessWidget {
     super.key,
     required this.verses,
     required this.captureKey,
+    this.settings,
     this.what = 'Shabad',
     this.title = 'Gurbani',
     this.appBarInCapture = true,
@@ -28,6 +31,9 @@ class ShareVersesButton extends StatelessWidget {
   /// The Tukks to copy (called when an option is picked).
   final List<GurbaniSearchResult> Function() verses;
   final GlobalKey captureKey;
+
+  /// The screen's display settings: which Gurbani texts are shown (for Copy).
+  final DisplaySettings? settings;
 
   /// 'Shabad', 'Bani' or 'Ang', for the menu text.
   final String what;
@@ -76,7 +82,7 @@ class ShareVersesButton extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     switch (choice) {
       case 'copy':
-        final c = VerseText.gurmukhiForClipboard(verses());
+        final c = VerseText.forClipboard(verses(), settings: settings);
         await Clipboard.setData(ClipboardData(text: c.text));
         messenger.showSnackBar(SnackBar(
           content: Text(c.copied == c.total

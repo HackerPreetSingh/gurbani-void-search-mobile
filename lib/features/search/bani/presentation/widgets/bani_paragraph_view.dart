@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/models/bani.dart';
+import '../../../domain/models/gurbani_search_result.dart';
 import '../../../../settings/domain/models/display_settings.dart';
 import '../../../domain/providers/search_providers.dart';
 import '../../../shared/domain/verse_text.dart';
@@ -29,6 +30,8 @@ class BaniParagraphView extends ConsumerWidget {
       height: 1.5,
       color: isDark ? Colors.white : Colors.black,
     );
+
+    if (!settings.showGurmukhi) return _transliterationParagraphs(context);
 
     final vishramService = ref.read(vishramServiceProvider);
     final List<InlineSpan> paragraphSpans = [];
@@ -72,6 +75,79 @@ class BaniParagraphView extends ConsumerWidget {
         child: Text.rich(
           TextSpan(children: paragraphSpans),
           textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
+
+  /// Gurmukhi switched off: the paragraph in Hindi transliteration, then in English
+  /// transliteration (whichever are on). A Tukk without them keeps its Gurmukhi.
+  Widget _transliterationParagraphs(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final all = [for (final bv in verses) bv.verse];
+    final highlight = Theme.of(context).colorScheme.secondaryContainer;
+
+    TextSpan paragraph(String? Function(GurbaniSearchResult v) pick, TextStyle style) => TextSpan(children: [
+          for (final v in all)
+            if (pick(v) case final t?)
+              TextSpan(
+                text: '$t   ',
+                style: highlightVerseId != null && v.stableId == highlightVerseId
+                    ? style.copyWith(backgroundColor: highlight)
+                    : style,
+              ),
+        ]);
+
+    final hindiStyle = TextStyle(
+      fontSize: settings.fontSizeHindi,
+      fontWeight: settings.gurbaniWeight,
+      height: 1.5,
+      color: isDark ? Colors.red.shade200 : Colors.red.shade900,
+    );
+    final englishStyle = TextStyle(
+      fontSize: settings.fontSizeEnglish,
+      fontWeight: settings.gurbaniWeight,
+      height: 1.5,
+      color: isDark ? Colors.blueGrey.shade200 : Colors.blueGrey,
+    );
+    final gurmukhiStyle = hindiStyle.copyWith(
+      fontSize: settings.fontSizeGurmukhi,
+      color: isDark ? Colors.white : Colors.black,
+    );
+
+    final first = settings.showHindi
+        ? paragraph(
+            (v) => VerseText.showsGurmukhi(v, settings)
+                ? null
+                : VerseText.isValid(v.transliterationHi)
+                    ? v.transliterationHi!.trim()
+                    : null,
+            hindiStyle)
+        : null;
+    final second = settings.showTransliteration
+        ? paragraph(
+            (v) => !VerseText.showsGurmukhi(v, settings) && VerseText.isValid(v.transliteration)
+                ? v.transliteration!.trim()
+                : null,
+            englishStyle)
+        : null;
+    final fallback = paragraph((v) => VerseText.showsGurmukhi(v, settings) ? v.gurmukhi.trim() : null, gurmukhiStyle);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20.0, left: 16.0, right: 16.0),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onLongPressStart: (d) =>
+            GurbaniVerseView.showCopyMenu(context, d.globalPosition, VerseText.copyTexts(all, settings)),
+        child: Column(
+          children: [
+            for (final p in [fallback, first, second])
+              if (p != null && p.children!.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text.rich(p, textAlign: TextAlign.center),
+                ),
+          ],
         ),
       ),
     );

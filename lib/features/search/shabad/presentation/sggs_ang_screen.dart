@@ -85,6 +85,7 @@ class _SggsAngScreenState extends ConsumerState<SggsAngScreen> {
             ShareVersesButton(
               verses: () => currentVerses,
               captureKey: _captureKey,
+              settings: settings,
               what: 'Ang',
               title: 'Ang $_currentAng',
               appBarInCapture: false,
@@ -99,8 +100,8 @@ class _SggsAngScreenState extends ConsumerState<SggsAngScreen> {
         children: [
           Expanded(
             child: PinchToZoomWrapper(
-              currentSize: settings.fontSizeGurmukhi,
-              onSizeChanged: (newSize) => ref.read(shabadSettingsProvider.notifier).updateFontSizeGurmukhi(newSize),
+              settings: settings,
+              onChanged: ref.read(shabadSettingsProvider.notifier).updateSettings,
               child: PageView.builder(
                 controller: _pages,
                 itemCount: _lastAng,

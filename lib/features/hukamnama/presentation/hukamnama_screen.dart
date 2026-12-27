@@ -75,6 +75,7 @@ class _HukamnamaScreenState extends ConsumerState<HukamnamaScreen> {
             ShareVersesButton(
               verses: () => verses,
               captureKey: _captureKey,
+              settings: settings,
               what: 'Hukamnama',
               title: 'Hukamnama ${_dateFormat.format(shown!.entry.date)}',
               appBarInCapture: false,
@@ -117,8 +118,8 @@ class _HukamnamaScreenState extends ConsumerState<HukamnamaScreen> {
                         onRefresh: () => _refresh(dayKey, latest.entry.key),
                         child: switch (dayResult!) {
                           AsyncData(value: final r?) => PinchToZoomWrapper(
-                              currentSize: settings.fontSizeGurmukhi,
-                              onSizeChanged: (v) => ref.read(shabadSettingsProvider.notifier).updateFontSizeGurmukhi(v),
+                              settings: settings,
+                              onChanged: ref.read(shabadSettingsProvider.notifier).updateSettings,
                               child: RepaintBoundary(
                                 key: _captureKey,
                                 child: _HukamnamaView(entry: r.entry, settings: settings),

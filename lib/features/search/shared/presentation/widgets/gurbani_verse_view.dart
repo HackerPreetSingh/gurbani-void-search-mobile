@@ -22,9 +22,9 @@ class GurbaniVerseView extends ConsumerWidget {
 
   bool _isValidText(String? str) => VerseText.isValid(str);
 
-  /// Long press on the Gurmukhi Tukk: a small "Copy Tukk" menu at the finger.
-  /// Copies the Gurmukhi only (no meanings or transliteration).
-  static Future<void> showCopyMenu(BuildContext context, Offset at, String gurmukhi) async {
+  /// Long press on the Tukk: a small "Copy Tukk" menu at the finger.
+  /// Copies [text]: the Gurmukhi (or, with Gurmukhi off, the transliterations shown), no meanings.
+  static Future<void> showCopyMenu(BuildContext context, Offset at, String text) async {
     final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
     final choice = await showMenu<String>(
       context: context,
@@ -34,7 +34,7 @@ class GurbaniVerseView extends ConsumerWidget {
       ],
     );
     if (choice != 'copy' || !context.mounted) return;
-    await Clipboard.setData(ClipboardData(text: gurmukhi.trim()));
+    await Clipboard.setData(ClipboardData(text: text.trim()));
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Tukk copied'), duration: Duration(seconds: 2)));
     }
@@ -48,6 +48,10 @@ class GurbaniVerseView extends ConsumerWidget {
 
     final bool hasHindi = _isValidText(verse.transliterationHi);
     final bool hasTranslit = _isValidText(verse.transliteration);
+    // Gurmukhi switched off: the transliterations are the Tukk (long press copies them).
+    final bool showGurmukhi = VerseText.showsGurmukhi(verse, settings);
+    void copyMenu(LongPressStartDetails d) =>
+        showCopyMenu(context, d.globalPosition, VerseText.copyText(verse, settings));
     final bool hasUrdu = _isValidText(verse.transliterationUr);
     final bool hasSpanish = _isValidText(verse.translationEs);
     final bool hasHindiMeaning = _isValidText(verse.translationHi);
@@ -64,30 +68,33 @@ class GurbaniVerseView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onLongPressStart: (d) => showCopyMenu(context, d.globalPosition, verse.gurmukhi),
-            child: _buildGurmukhiText(context, ref, verse.gurmukhi, verse.visraams, settings),
-          ),
-          if (settings.showHindi && hasHindi) ...[
-            const SizedBox(height: 4),
-            Text(verse.transliterationHi!,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: settings.fontSizeHindi,
-                  fontWeight: weight,
-                  color: defaultHindiColor,
-                )),
-          ],
-          if (settings.showTransliteration && hasTranslit) ...[
-            const SizedBox(height: 4),
-            Text(verse.transliteration!,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: settings.fontSizeEnglish,
-                  fontWeight: weight,
-                  color: defaultTranslitColor,
-                )),
+          if (showGurmukhi)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onLongPressStart: copyMenu,
+              child: _buildGurmukhiText(context, ref, verse.gurmukhi, verse.visraams, settings),
+            ),
+          if (!showGurmukhi)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onLongPressStart: copyMenu,
+              child: Column(children: [
+                if (settings.showHindi && hasHindi) _hindiText(verse.transliterationHi!, weight, defaultHindiColor),
+                if (settings.showTransliteration && hasTranslit) ...[
+                  if (settings.showHindi && hasHindi) const SizedBox(height: 4),
+                  _translitText(verse.transliteration!, weight, defaultTranslitColor),
+                ],
+              ]),
+            )
+          else ...[
+            if (settings.showHindi && hasHindi) ...[
+              const SizedBox(height: 4),
+              _hindiText(verse.transliterationHi!, weight, defaultHindiColor),
+            ],
+            if (settings.showTransliteration && hasTranslit) ...[
+              const SizedBox(height: 4),
+              _translitText(verse.transliteration!, weight, defaultTranslitColor),
+            ],
           ],
           if (settings.showUrduTransliteration && hasUrdu) ...[
             const SizedBox(height: 4),
@@ -170,6 +177,14 @@ class GurbaniVerseView extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _hindiText(String text, FontWeight weight, Color color) => Text(text,
+      textAlign: TextAlign.center,
+      style: TextStyle(fontSize: settings.fontSizeHindi, fontWeight: weight, color: color));
+
+  Widget _translitText(String text, FontWeight weight, Color color) => Text(text,
+      textAlign: TextAlign.center,
+      style: TextStyle(fontSize: settings.fontSizeEnglish, fontWeight: weight, color: color));
 
   Widget _buildGurmukhiText(BuildContext context, WidgetRef ref, String gurmukhi, String? visraamsJson, DisplaySettings settings) {
     final isDark = Theme.of(context).brightness == Brightness.dark;

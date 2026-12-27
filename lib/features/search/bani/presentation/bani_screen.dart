@@ -253,8 +253,8 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
               ),
             ),
       body: PinchToZoomWrapper(
-        currentSize: settings.fontSizeGurmukhi,
-        onSizeChanged: (newSize) => ref.read(baniSettingsProvider.notifier).updateFontSizeGurmukhi(newSize),
+        settings: settings,
+        onChanged: ref.read(baniSettingsProvider.notifier).updateSettings,
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 400),
           child: baniDetailsAsync.when(
@@ -301,6 +301,7 @@ class _BaniScreenState extends ConsumerState<BaniScreen> {
                       ShareVersesButton(
                         verses: () => [for (final bv in prepared.verses) bv.verse],
                         captureKey: _captureKey,
+                        settings: settings,
                         what: 'Bani',
                         title: baniName ?? 'Gurbani',
                       ),

@@ -88,7 +88,7 @@ class DisplaySettingsDialog extends ConsumerWidget {
                   child: DropdownButton<BaniMaryada>(
                     value: s.maryada,
                     isExpanded: true,
-                    itemHeight: _itemHeight(context),
+                    itemHeight: _itemHeight,
                     items: const [
                       DropdownMenuItem(value: BaniMaryada.sgpc, child: Text('SGPC / Darbar Sahib (Default)')),
                       DropdownMenuItem(value: BaniMaryada.taksal, child: Text('Damdami Taksal')),
@@ -104,12 +104,15 @@ class DisplaySettingsDialog extends ConsumerWidget {
               const SizedBox(height: 12),
               const Divider(),
             ],
+            // --- GURMUKHI TUKK (one of the three Gurbani texts, see [_lastOn]) ---
             GurbaniSettingsControl(
               label: 'Gurmukhi',
-              isVisible: true,
+              isVisible: s.showGurmukhi,
               size: s.fontSizeGurmukhi,
-              isSizeOnly: true,
-              onToggle: (_) {},
+              maxSize: DisplaySettings.maxFontSizeGurmukhi,
+              switchEnabled: !_lastOn(s, s.showGurmukhi),
+              note: _lastOn(s, s.showGurmukhi) ? _lastOnNote : null,
+              onToggle: (_) => notifier.change((s) => s.copyWith(showGurmukhi: !s.showGurmukhi)),
               onSizeChanged: notifier.updateFontSizeGurmukhi,
             ),
             const Divider(),
@@ -160,6 +163,8 @@ class DisplaySettingsDialog extends ConsumerWidget {
               label: 'Hindi Transliteration',
               isVisible: s.showHindi,
               size: s.fontSizeHindi,
+              switchEnabled: !_lastOn(s, s.showHindi),
+              note: _lastOn(s, s.showHindi) ? _lastOnNote : null,
               onToggle: (_) => notifier.change((s) => s.copyWith(showHindi: !s.showHindi)),
               onSizeChanged: (v) => notifier.change((s) => s.copyWith(fontSizeHindi: v)),
             ),
@@ -169,6 +174,8 @@ class DisplaySettingsDialog extends ConsumerWidget {
               label: 'English Transliteration',
               isVisible: s.showTransliteration,
               size: s.fontSizeEnglish,
+              switchEnabled: !_lastOn(s, s.showTransliteration),
+              note: _lastOn(s, s.showTransliteration) ? _lastOnNote : null,
               onToggle: (_) => notifier.change((s) => s.copyWith(showTransliteration: !s.showTransliteration)),
               onSizeChanged: (v) => notifier.change((s) => s.copyWith(fontSizeEnglish: v)),
             ),
@@ -185,8 +192,10 @@ class DisplaySettingsDialog extends ConsumerWidget {
             // --- RECITATION ---
             _switch('Pauses (Vishrams)', s.showVishrams,
                 () => notifier.change((s) => s.copyWith(showVishrams: !s.showVishrams))),
+            // Larivaar joins the Gurmukhi words: greyed out while Gurmukhi is off.
             _switch('Larivaar Continuous Script', s.showLarivaar,
-                () => notifier.change((s) => s.copyWith(showLarivaar: !s.showLarivaar))),
+                () => notifier.change((s) => s.copyWith(showLarivaar: !s.showLarivaar)),
+                enabled: s.showGurmukhi, note: s.showGurmukhi ? null : 'Only with Gurmukhi on.'),
             if (isBani && baniId == _jaapSahibId) ...[
               const Divider(),
               _switch(
@@ -205,14 +214,23 @@ class DisplaySettingsDialog extends ConsumerWidget {
   }
 
   /// An on/off row without a size slider.
-  static Widget _switch(String label, bool value, VoidCallback onToggle) => GurbaniSettingsControl(
+  static Widget _switch(String label, bool value, VoidCallback onToggle, {bool enabled = true, String? note}) =>
+      GurbaniSettingsControl(
         label: label,
         isVisible: value,
         size: 0,
         isVisibilityOnly: true,
+        switchEnabled: enabled,
+        note: note,
         onToggle: (_) => onToggle(),
         onSizeChanged: (_) {},
       );
+
+  /// True for the only Gurbani text (Gurmukhi, Hindi or English transliteration) still on:
+  /// its switch is greyed out, because at least one must stay on.
+  static bool _lastOn(DisplaySettings s, bool isOn) => isOn && s.gurbaniTextsOn == 1;
+
+  static const _lastOnNote = 'At least one of Gurmukhi, Hindi or English transliteration stays on.';
 
   /// Dropdown under a meaning row to choose whose Teeka / translation is shown.
   static Widget _sourcePicker<T>(
@@ -236,7 +254,7 @@ class DisplaySettingsDialog extends ConsumerWidget {
             builder: (context) => DropdownButton<T>(
             value: value,
             isExpanded: true,
-            itemHeight: _itemHeight(context),
+            itemHeight: _itemHeight,
             items: [
               for (final e in items.entries)
                 DropdownMenuItem(value: e.key, child: Text(e.value, style: _itemStyle)),
@@ -251,8 +269,7 @@ class DisplaySettingsDialog extends ConsumerWidget {
     );
   }
 
-  /// Dropdown item height: normal (48) at normal text size; with large system text the
-  /// items grow with their text, so a name on two lines is not cut off.
-  static double? _itemHeight(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(10) > 13 ? null : kMinInteractiveDimension;
+  /// Dropdown item height: at least 48, and taller when a name needs two lines (narrow
+  /// phones, large system text), so it is not cut off (e.g. "SGPC / Darbar Sahib (Default)").
+  static const double? _itemHeight = null;
 }
