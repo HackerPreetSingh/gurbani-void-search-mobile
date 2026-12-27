@@ -1,7 +1,8 @@
 # Flow: Daily Hukamnama tab (and moving the main tabs)
 
 ## 1. What the user sees
-- 5th main tab **Hukamnama** (default order: Search, Banis, Hukamnama, Tracker, About).
+- Main tab **Hukamnama** (6 tabs, default order since 2026-12-27: Search, Banis, Tracker, Calendar,
+  Hukamnama, About; see `docs/flows/app/tab_bar.md`).
 - Today's Hukamnama of **Sri Harmandir Sahib, Sri Amritsar**: date, Ang, the Shabad(s)
   (some days 2-3 Shabads, e.g. Salok + Salok + Pauri of a Vaar).
 - Previous / next day arrows; tap the date to choose any day back to 2002-01-01; "Back to today".
@@ -41,7 +42,9 @@
 - Wide screens (side rail, width >= 840, e.g. the web on a computer): the rail's icon and label are
   draggable the same way (`_railTab`). Works with a finger and with a mouse (hold the button, then
   move); checked in Chrome on 2026-12-23 (rail and narrow bottom bar).
-- Tab labels are 12.5 pt so "Hukamnama" fits in 5 tabs.
+- Tab labels keep their normal size; when the 6 tabs don't fit, the bottom bar scrolls sideways with
+  edge arrows and a one-time slide hint (`docs/flows/app/tab_bar.md`).
+- `tab_order_version`: everyone was reset once to the new default order (2026-12-27).
 
 ## Tests
 `test/features/hukamnama/hukamnama_repository_test.dart` (today saved; 30-day rule; offline from the
