@@ -3,13 +3,13 @@ import 'package:gurbani_voice_search/app/router/app_router.dart';
 import 'package:gurbani_voice_search/app/shell/tab_order.dart';
 
 void main() {
-  test('default order: Search, Banis, Hukamnama, Calendar, Tracker, About', () {
+  test('default order: Search, Banis, Tracker, Calendar, Hukamnama, About', () {
     expect(resolveTabOrder(null), [
       AppRoute.search,
       AppRoute.nitnem,
-      AppRoute.hukamnama,
-      AppRoute.calendar,
       AppRoute.tracker,
+      AppRoute.calendar,
+      AppRoute.hukamnama,
       AppRoute.about,
     ]);
   });
@@ -17,7 +17,7 @@ void main() {
   test('stored order is cleaned: unknown dropped, doubles once, missing tabs at the end', () {
     expect(
       resolveTabOrder(['/about', '/old', '/', '/about', '/nitnem']),
-      ['/about', '/', '/nitnem', AppRoute.hukamnama, AppRoute.calendar, AppRoute.tracker],
+      ['/about', '/', '/nitnem', AppRoute.tracker, AppRoute.calendar, AppRoute.hukamnama],
     );
   });
 
@@ -26,14 +26,23 @@ void main() {
     expect(resolveTabOrder(saved), [...saved, AppRoute.calendar]);
   });
 
-  test('drag Hukamnama to the end', () {
+  test('an order saved with an older default (or none) starts from the new default once', () {
+    final own = [AppRoute.about, AppRoute.search, AppRoute.nitnem, AppRoute.hukamnama, AppRoute.calendar, AppRoute.tracker];
+    expect(tabOrderFor(own, 0), defaultTabOrder);
+    expect(tabOrderFor(null, 0), defaultTabOrder);
+    // After the reset the user's own order is kept again.
+    expect(tabOrderFor(own, tabOrderVersion), own);
+    expect(tabOrderFor(null, tabOrderVersion), defaultTabOrder);
+  });
+
+  test('drag Tracker to the end', () {
     expect(moveTab(defaultTabOrder, 2, 5), [
       AppRoute.search,
       AppRoute.nitnem,
       AppRoute.calendar,
-      AppRoute.tracker,
-      AppRoute.about,
       AppRoute.hukamnama,
+      AppRoute.about,
+      AppRoute.tracker,
     ]);
   });
 
