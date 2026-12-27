@@ -65,6 +65,10 @@ Use **[docs/PROJECT_MAP.md](docs/PROJECT_MAP.md)** whenever you need to locate t
 * **[docs/flows/shabad/prakaran.md](docs/flows/shabad/prakaran.md)**: Prakarans (folders) and the Collections: edit the JSON, publish with `./tool/upload_db.sh 8`.
 * **[docs/flows/nitnem/sggs_navigator.md](docs/flows/nitnem/sggs_navigator.md)**: Full 1430 Ang Sri Guru Granth Sahib Ji reader with Ang navigator and "Go to Ang" dialog.
 * **[docs/flows/tracker/logging.md](docs/flows/tracker/logging.md)** & **[docs/flows/tracker/analytics.md](docs/flows/tracker/analytics.md)**: Progress logging modal & live status analytics engine.
+* **[docs/flows/hukamnama/hukamnama.md](docs/flows/hukamnama/hukamnama.md)**: Daily Hukamnama of Sri Harmandir Sahib (BaniDB), last 30 days offline.
+* **[docs/flows/calendar/nanakshahi_calendar.md](docs/flows/calendar/nanakshahi_calendar.md)**: Nanakshahi calendar (SGPC Jantri), Gurpurab reminders, yearly update.
+* **[docs/flows/app/tab_bar.md](docs/flows/app/tab_bar.md)**: Tab order (one-time reset), scrolling bottom bar, edge arrows, first-start slide hint.
+* **[docs/flows/app/big_text_layout.md](docs/flows/app/big_text_layout.md)**: Large system text: buttons go below their text, text sizes never change.
 
 ### **Step 5: Inspect Core Database Files in `lib/core/database/`**
 * `lib/core/database/local_database.dart` (Drift ORM setup & SQLite driver)
@@ -213,7 +217,7 @@ gurbani_voice_search/
     ├── main.dart                        # App entry point & database initialization
     ├── app/
     │   ├── router/app_router.dart       # GoRouter routes setup
-    │   ├── shell/app_shell.dart         # 5 tabs (Search, Banis, Hukamnama, Tracker, About), reorderable
+    │   ├── shell/app_shell.dart         # 6 tabs (Search, Banis, Tracker, Calendar, Hukamnama, About), reorderable, scrolling bar
     │   └── theme/app_theme.dart         # Light/Dark themes & MuktaGurmukhi font config
     │
     ├── core/
@@ -259,6 +263,8 @@ Gurbani Sagar operates with **three isolated SQLite databases**:
 * **Nitnem Banis, Sukhmani Sahib & SGGS 1430 Angs**: Drag-and-drop Maryada reordering, "Jump to" list in every Bani (sections and Pauris from the Nitnem DB; Sukhmani Sahib 24 Ashtapadis with dark blue Saloks and position memory; Asa di Vaar Chant 1–24), full 1430 Ang Sri Guru Granth Sahib Ji reader with Ang turning arrows and "Go to Ang" page jump dialog, and Multi-Maryada version filtering (SGPC default, Damdami Taksal, Budha Dal, Medium).
 * **Nitnem Tracker & Spiritual Analytics**: Goal templates (Mool Mantar, Simran, Bani Count, Sehaj Path), tracking units (Raw, Maalas x108, Angs), fixed vs "No End Date" (infinite) tracking, past date logging, progress update modal, live analytics (progress bars, daily averages, expected daily targets, ahead/behind status), editing & swiping to delete logs/goals.
 * **Prakaran Custom Folders & Collections**: Two tabs (Collections = predefined, My Prakarans), sub-folders at any depth, rename/delete/reorder, deep-linked verse highlighting. Collections (Prakash Purab, Gurta Gaddi, Joti Jot, Shaheedi Purab, Festivals, Bhagto Ke Dihaare, Life Events, Sangrand, Themes) live in `assets/prakarans/predefined_prakarans.json` and are published with `./tool/upload_db.sh 8`.
+* **Hukamnama & Calendar tabs**: daily Hukamnama of Sri Harmandir Sahib (any day back to 2002, last 30 days offline); Nanakshahi calendar from the SGPC Jantri with both dates and optional Gurpurab reminders.
+* **Main tabs**: press and hold to reorder; with 6 tabs on a phone the bar scrolls sideways (edge arrows, one-time slide hint). Large system text: buttons move below their text (`lib/core/widgets/big_text_layout.dart`).
 * **About Section & Settings**: 24/7 Light Theme & Day/Night Mode theme toggle, A-Z Bold Text Mode switch, bundled Gurmukhi font family (`MuktaGurmukhi`), app-wide font scaling, interactive bilingual (EN/ਪੰਜਾਬੀ) feature walkthrough accordion, Web App & Apple iPhone (iOS) PWA Add-to-Home-Screen guide (`https://gurbani-voice-searcher.web.app`), and feedback email launcher (`hempreetsingh001@gmail.com`).
 
 ---

@@ -113,6 +113,16 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• Your Own Tab Order: Press and hold any tab at the bottom (Search, Banis, Tracker, Calendar, Hukamnama, About) and drag it to another place.\n"
           "• More Tabs: When not all tabs fit on the screen, swipe the bottom bar sideways, or tap the small arrow at its edge.",
     },
+    "calendar": {
+      "title": "9. Nanakshahi Calendar (SGPC Jantri)",
+      "description":
+          "The Calendar tab shows the Nanakshahi calendar of the SGPC Jantri, with both dates.\n\n"
+          "• Today: It opens at today, with today's Nanakshahi date (e.g. ੧੨ ਪੋਹ ੫੫੮ · 12 Poh 558) and the next Gurpurabs and historic days.\n"
+          "• Months: Scroll up or down through the Nanakshahi months. Each month shows Sangrand, Puranmashi, Masya and its days; tap a day to see what falls on it.\n"
+          "• Colours: Gurpurabs orange, historic days dark blue, Bhagat Sahiban green, other days grey.\n"
+          "• Reminders (phones): Tap the bell for a reminder 2 days before and on the day: Off (default), Gurpurabs only, or Gurpurabs, historic days and Bhagat Sahiban.\n"
+          "• Every Year: The calendar is updated from the new SGPC Jantri and downloads by itself.",
+    },
   };
 
   static const Map<String, Map<String, String>> _walkthroughPunjabi = {
@@ -155,6 +165,11 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       "title": "੮. ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਅਤੇ ਟੈਬਾਂ ਦਾ ਆਪਣਾ ਕ੍ਰਮ",
       "description":
           "Hukamnama ਟੈਬ ਵਿੱਚ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ ਦਾ ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ। ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਦਿਨ ਦਾ ਹੁਕਮਨਾਮਾ ਵੇਖੋ, ਜਾਂ ਮਿਤੀ 'ਤੇ ਦਬਾ ਕੇ ੨੦੦੨ ਤੋਂ ਹੁਣ ਤੱਕ ਕੋਈ ਵੀ ਦਿਨ ਚੁਣੋ। ਪਿਛਲੇ ੩੦ ਦਿਨ ਫ਼ੋਨ ਵਿੱਚ ਸੰਭਾਲੇ ਰਹਿੰਦੇ ਹਨ (ਸਿਰਫ਼ ਮਿਤੀ ਅਤੇ ਸ਼ਬਦ), ਇਸ ਲਈ ਇਹ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਅਰਥ, ਉਚਾਰਨ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਤੁਹਾਡੀਆਂ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ ਅਨੁਸਾਰ ਹਨ। ਹੇਠਾਂ ਦਿੱਤੇ ਕਿਸੇ ਵੀ ਟੈਬ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਖਿੱਚ ਕੇ ਹੋਰ ਥਾਂ 'ਤੇ ਲੈ ਜਾਓ; ਇਸ ਤਰ੍ਹਾਂ ਟੈਬਾਂ ਦਾ ਆਪਣਾ ਕ੍ਰਮ ਬਣਾਓ। ਜੇ ਸਾਰੇ ਟੈਬ ਸਕਰੀਨ 'ਤੇ ਨਾ ਆਉਣ, ਤਾਂ ਹੇਠਲੀ ਪੱਟੀ ਨੂੰ ਪਾਸੇ ਵੱਲ ਸਰਕਾਓ, ਜਾਂ ਉਸ ਦੇ ਕਿਨਾਰੇ ਵਾਲੇ ਛੋਟੇ ਤੀਰ ਨੂੰ ਦਬਾਓ।",
+    },
+    "calendar": {
+      "title": "੯. ਨਾਨਕਸ਼ਾਹੀ ਕੈਲੰਡਰ (ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ ਦੀ ਜੰਤਰੀ)",
+      "description":
+          "Calendar ਟੈਬ ਵਿੱਚ ਸ਼੍ਰੋਮਣੀ ਗੁਰਦੁਆਰਾ ਪ੍ਰਬੰਧਕ ਕਮੇਟੀ ਦੀ ਜੰਤਰੀ ਅਨੁਸਾਰ ਨਾਨਕਸ਼ਾਹੀ ਕੈਲੰਡਰ ਵੇਖੋ, ਦੋਵੇਂ ਤਰੀਕਾਂ ਨਾਲ। ਇਹ ਅੱਜ ਦੇ ਦਿਨ 'ਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ (ਜਿਵੇਂ ੧੨ ਪੋਹ ੫੫੮) ਅਤੇ ਆਉਣ ਵਾਲੇ ਗੁਰਪੁਰਬ ਅਤੇ ਇਤਿਹਾਸਕ ਦਿਹਾੜੇ ਦਿਖਾਉਂਦਾ ਹੈ। ਉੱਪਰ-ਹੇਠਾਂ ਸਰਕਾ ਕੇ ਨਾਨਕਸ਼ਾਹੀ ਮਹੀਨੇ ਵੇਖੋ: ਹਰ ਮਹੀਨੇ ਵਿੱਚ ਸੰਗਰਾਂਦ, ਪੂਰਨਮਾਸ਼ੀ, ਮੱਸਿਆ ਅਤੇ ਸਾਰੇ ਦਿਨ ਹਨ; ਕਿਸੇ ਦਿਨ 'ਤੇ ਦਬਾ ਕੇ ਉਸ ਦਿਨ ਦੀ ਜਾਣਕਾਰੀ ਵੇਖੋ। ਰੰਗ: ਗੁਰਪੁਰਬ ਸੰਤਰੀ, ਇਤਿਹਾਸਕ ਦਿਹਾੜੇ ਗੂੜ੍ਹਾ ਨੀਲਾ, ਭਗਤ ਸਾਹਿਬਾਨ ਹਰਾ, ਹੋਰ ਦਿਨ ਸਲੇਟੀ। ਫ਼ੋਨ 'ਤੇ ਘੰਟੀ ਦਬਾ ਕੇ ਦੋ ਦਿਨ ਪਹਿਲਾਂ ਅਤੇ ਉਸ ਦਿਨ ਯਾਦ ਪ੍ਰਾਪਤ ਕਰੋ: ਬੰਦ (ਸ਼ੁਰੂ ਵਿੱਚ), ਸਿਰਫ਼ ਗੁਰਪੁਰਬ, ਜਾਂ ਗੁਰਪੁਰਬ, ਇਤਿਹਾਸਕ ਦਿਹਾੜੇ ਅਤੇ ਭਗਤ ਸਾਹਿਬਾਨ। ਕੈਲੰਡਰ ਹਰ ਸਾਲ ਨਵੀਂ ਜੰਤਰੀ ਤੋਂ ਨਵਾਂ ਹੁੰਦਾ ਹੈ ਅਤੇ ਆਪਣੇ ਆਪ ਡਾਊਨਲੋਡ ਹੋ ਜਾਂਦਾ ਹੈ।",
     },
   };
 
@@ -675,7 +690,9 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   static const _email = 'hempreetsingh001@gmail.com';
 
   /// Guide sections in display order, with their icons.
-  static const _featureKeys = ['search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker', 'reminders', 'hukamnama'];
+  static const _featureKeys = [
+    'search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker', 'reminders', 'hukamnama', 'calendar',
+  ];
   static const _featureIcons = [
     Icons.search,
     Icons.menu_book,
@@ -685,6 +702,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     Icons.track_changes,
     Icons.notifications_active_outlined,
     Icons.wb_sunny_outlined,
+    Icons.calendar_month_outlined,
   ];
 
   /// Copies [text] and confirms it in a SnackBar.
