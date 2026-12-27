@@ -10,6 +10,9 @@ move the block under **Released** with its version and date.
 
 ## Next release
 
+2026-12-27: the user built **1.0.1+14** (contains everything below, incl. the Calendar; calendar JSON is
+online). If +14 is uploaded with the block below, move it under **Released**.
+
 **1.0.1+12** was built on 2026-12-23 but does **not** contain the Hukamnama tab, tab moving, English
 transliteration, SGGS continue/swipe, English Bani names and the two text weights (merged later that
 day): bump the version (1.0.1+13) and build a new AAB before uploading. Not uploaded yet.
