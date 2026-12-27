@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/widgets/big_text_layout.dart';
 import '../../../settings/presentation/display_settings_notifier.dart';
 import '../../domain/models/tracker_models.dart';
 import '../../domain/services/tracker_analytics_service.dart';
@@ -30,8 +31,8 @@ class TrackerSummaryCard extends ConsumerWidget {
             padding: const EdgeInsets.all(20.0),
             child: Column(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                WrapRow(
+                  alignment: WrapAlignment.spaceAround,
                   children: [
                     _buildStatItem('Total Done', analytics.formatCount(status.totalDone, goal.templateType), isBold),
                     if (status.totalRemaining != null)
@@ -41,8 +42,7 @@ class TrackerSummaryCard extends ConsumerWidget {
                 const Divider(height: 32),
                 _buildStatusIndicator(status, goal, isBold),
                 const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                WrapRow(
                   children: [
                     Text('Start: ${DateFormat('MMM dd, yyyy').format(goal.startDate)}', style: TextStyle(fontSize: 12, fontWeight: isBold ? boldWeight : FontWeight.normal, color: Colors.grey)),
                     if (goal.deadlineDate != null)
@@ -99,19 +99,21 @@ class TrackerSummaryCard extends ConsumerWidget {
             children: [
               Icon(icon, color: color),
               const SizedBox(width: 12),
-              Text(text, style: TextStyle(color: color, fontWeight: isBold ? strongBoldWeight : FontWeight.bold, fontSize: 16)),
+              Flexible(
+                child: Text(text, style: TextStyle(color: color, fontWeight: isBold ? strongBoldWeight : FontWeight.bold, fontSize: 16)),
+              ),
             ],
           ),
         ),
         const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        WrapRow(
+          alignment: WrapAlignment.center,
+          spacing: 16,
           children: [
             Text(
               'Expected: ${status.expectedPerDay} ${goal.unitName} / day',
               style: TextStyle(fontSize: 14, fontWeight: isBold ? boldWeight : FontWeight.w500, color: AppPalette.surmaiMid),
             ),
-            const SizedBox(width: 16),
             Text(
               'Avg: ${status.averagePerDay.toStringAsFixed(1)} / day',
               style: TextStyle(fontSize: 14, fontWeight: isBold ? boldWeight : FontWeight.normal, color: Colors.grey),

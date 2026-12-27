@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/big_text_layout.dart';
 import '../../settings/presentation/display_settings_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -93,10 +94,12 @@ class _ProgressUpdateModalState extends ConsumerState<ProgressUpdateModal> {
             const SizedBox(height: 24),
             
             if (_isSimran) ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
+              // Side by side; with large system text one below the other, so the names fit.
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  // Room for a field's name: half the width minus the icon (48) and padding (~24).
+                  final sideBySide = fitsBeside(context, (constraints.maxWidth - 16) / 2 - 72);
+                  final maala = TextField(
                       controller: _maalaController,
                       keyboardType: TextInputType.number,
                       autofocus: true,
@@ -105,11 +108,8 @@ class _ProgressUpdateModalState extends ConsumerState<ProgressUpdateModal> {
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.exposure_plus_1),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: TextField(
+                    );
+                  final raw = TextField(
                       controller: _rawController,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
@@ -117,9 +117,12 @@ class _ProgressUpdateModalState extends ConsumerState<ProgressUpdateModal> {
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.add_circle_outline),
                       ),
-                    ),
-                  ),
-                ],
+                    );
+                  if (!sideBySide) return Column(children: [maala, const SizedBox(height: 16), raw]);
+                  return Row(
+                    children: [Expanded(child: maala), const SizedBox(width: 16), Expanded(child: raw)],
+                  );
+                },
               ),
               const Padding(
                 padding: EdgeInsets.only(top: 8.0),

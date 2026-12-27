@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/widgets/big_text_layout.dart';
 import '../../../../settings/presentation/display_settings_notifier.dart';
 
 class GurbaniSettingsControl extends StatelessWidget {
@@ -29,47 +30,44 @@ class GurbaniSettingsControl extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2.0),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: appWeight(FontWeight.w500),
-                color: textColor,
-              ),
-            ),
+      // Large system text: the size buttons and the switch go below the name.
+      child: AdaptiveActionRow(
+        content: Text(
+          label,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: appWeight(FontWeight.w500),
+            color: textColor,
           ),
-          if (!isVisibilityOnly) ...[
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.remove, size: 18),
-                  onPressed: () => onSizeChanged((size - 2).clamp(12, 60)),
-                ),
-                Text(
-                  '${size.toInt()}pt',
-                  style: TextStyle(fontSize: 12, fontWeight: appWeight(FontWeight.bold), color: textColor),
-                ),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.add, size: 18),
-                  onPressed: () => onSizeChanged((size + 2).clamp(12, 60)),
-                ),
-              ],
-            ),
-            const SizedBox(width: 4),
+        ),
+        action: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!isVisibilityOnly) ...[
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.remove, size: 18),
+                onPressed: () => onSizeChanged((size - 2).clamp(12, 60)),
+              ),
+              Text(
+                '${size.toInt()}pt',
+                style: TextStyle(fontSize: 12, fontWeight: appWeight(FontWeight.bold), color: textColor),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.add, size: 18),
+                onPressed: () => onSizeChanged((size + 2).clamp(12, 60)),
+              ),
+              const SizedBox(width: 4),
+            ],
+            if (!isSizeOnly)
+              Switch.adaptive(
+                value: isVisible,
+                onChanged: onToggle,
+                activeTrackColor: Theme.of(context).colorScheme.secondary,
+              ),
           ],
-          if (!isSizeOnly)
-            Switch.adaptive(
-              value: isVisible,
-              onChanged: onToggle,
-              activeTrackColor: Theme.of(context).colorScheme.secondary,
-            ),
-        ],
+        ),
       ),
     );
   }

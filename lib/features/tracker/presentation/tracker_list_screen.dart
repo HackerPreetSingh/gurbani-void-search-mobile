@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/widgets/big_text_layout.dart';
 import '../../settings/presentation/display_settings_notifier.dart';
 import '../domain/models/tracker_models.dart';
 import 'tracker_view_model.dart';
@@ -122,17 +123,15 @@ class _TrackerCard extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      goal.title,
-                      style: TextStyle(fontSize: 18, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
-                    ),
-                  ),
-                  _buildTypeBadge(goal.templateType),
-                ],
+              // Large system text: the badge goes below the title.
+              AdaptiveActionRow(
+                letterFontSize: 18,
+                stackedActionAlignment: AlignmentDirectional.centerStart,
+                content: Text(
+                  goal.title,
+                  style: TextStyle(fontSize: 18, fontWeight: isBold ? strongBoldWeight : FontWeight.bold),
+                ),
+                action: _buildTypeBadge(goal.templateType),
               ),
               const SizedBox(height: 12),
               FutureBuilder<TrackerStatus>(
@@ -144,8 +143,7 @@ class _TrackerCard extends ConsumerWidget {
                   return Column(
                     children: [
                       if (goal.totalGoal != null) ...[
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        WrapRow(
                           children: [
                             Text('${status.completionPercentage.toStringAsFixed(1)}% Complete'),
                             Text('${status.totalDone} / ${goal.totalGoal} ${goal.unitName}'),
@@ -163,8 +161,7 @@ class _TrackerCard extends ConsumerWidget {
                         ),
                         const SizedBox(height: 12),
                       ],
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      WrapRow(
                         children: [
                           _buildTrendInfo(status, goal),
                           Column(
@@ -260,6 +257,7 @@ class _TrackerCard extends ConsumerWidget {
     }
 
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 16, color: color),
         const SizedBox(width: 4),
