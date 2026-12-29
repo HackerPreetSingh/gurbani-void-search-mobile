@@ -34,6 +34,7 @@ class FileDownloader {
     final errors = <String>[];
     var allUnreachable = true; // no source could even be reached
     var badFile = false; // a source sent a file with the wrong size or checksum
+    var refused = false; // a source answered with an HTTP error (e.g. 404: file not there)
 
     for (final url in urls) {
       try {
@@ -64,6 +65,7 @@ class FileDownloader {
       } on DioException catch (e) {
         if (CancelToken.isCancel(e)) rethrow;
         if (e.type != DioExceptionType.connectionError) allUnreachable = false;
+        if (e.type == DioExceptionType.badResponse) refused = true;
         errors.add('${Uri.parse(url).host}: ${e.message ?? e.type.name}');
       } on FileSystemException catch (e) {
         // Wrong size or checksum: a bad file must not be resumed from the next mirror.
@@ -85,7 +87,12 @@ class FileDownloader {
       }
       _log('$logLabel: ${errors.last} — trying next source');
     }
-    throw DownloadException(noInternet: allUnreachable, badFile: badFile, details: errors.join('; '));
+    throw DownloadException(
+      noInternet: allUnreachable,
+      badFile: badFile,
+      refused: refused,
+      details: errors.join('; '),
+    );
   }
 
   Future<void> _fetch(
@@ -153,13 +160,21 @@ class FileDownloader {
 /// Every source failed. [toString] is the user-facing message; [details] the
 /// technical reasons (logged).
 class DownloadException implements Exception {
-  const DownloadException({required this.noInternet, this.badFile = false, required this.details});
+  const DownloadException({
+    required this.noInternet,
+    this.badFile = false,
+    this.refused = false,
+    required this.details,
+  });
 
   /// No source could be reached at all: almost always no internet connection.
   final bool noInternet;
 
   /// A source sent a complete file that failed the size / SHA-256 check.
   final bool badFile;
+
+  /// A source answered with an HTTP error (e.g. 404: the file is not there).
+  final bool refused;
   final String details;
 
   @override

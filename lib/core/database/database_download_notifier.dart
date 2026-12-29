@@ -236,10 +236,11 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
     }
 
     // One bar for both files, by bytes to download (97 %), the rest for unpacking.
+    final totals = {for (final f in plan) f.name: f.downloadBytes};
     final received = {for (final f in plan) f.name: _doneThisRun.contains(f.name) ? f.downloadBytes : 0};
-    final total = plan.fold(0, (n, f) => n + f.downloadBytes);
     void onBytes(String name, int bytes) {
       received[name] = bytes;
+      final total = totals.values.fold(0, (a, b) => a + b);
       _onProgress(received.values.fold(0, (a, b) => a + b), total, 0.0, 0.97);
     }
 
@@ -251,27 +252,32 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
       if (_doneThisRun.contains(f.name)) return; // finished in an earlier attempt
       _transfers++;
       try {
-        if (f.gzSha != null) {
+        if (f.gzSha != null && !_plainOnly.contains(f.name)) {
           try {
             await _fetchCompressed(downloader, f, cancel, (bytes) => onBytes(f.name, bytes));
+            _doneThisRun.add(f.name);
+            return;
           } on DownloadException catch (e) {
-            if (!e.badFile) rethrow; // network problem: try again / pause as usual
-            _usePlainNextTime(f, e);
+            // Network trouble: try the compressed copy again / pause, as usual.
+            if (!e.badFile && !e.refused) rethrow;
+            _switchToPlain(f, e); // not there (e.g. 404) or failed its check
           } on _UnpackMismatch catch (e) {
-            _usePlainNextTime(f, e);
+            _switchToPlain(f, e);
           }
-        } else {
-          await downloader.download(
-            urls: f.urls,
-            savePath: f.path,
-            logLabel: f.label,
-            expectedBytes: f.size,
-            expectedSha256: f.sha,
-            resumable: true,
-            cancelToken: cancel,
-            onProgress: (bytes, _) => onBytes(f.name, bytes),
-          );
+          totals[f.name] = f.size; // the bar now counts the plain file
+          onBytes(f.name, 0);
         }
+        // Plain file (no compressed copy published, or it failed).
+        await downloader.download(
+          urls: f.urls,
+          savePath: f.path,
+          logLabel: f.label,
+          expectedBytes: f.size,
+          expectedSha256: f.sha,
+          resumable: true,
+          cancelToken: cancel,
+          onProgress: (bytes, _) => onBytes(f.name, bytes),
+        );
       } finally {
         _transfers--;
       }
@@ -325,11 +331,15 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
     await File(gzPath).delete();
   }
 
-  /// The compressed copy is broken: the next try downloads the plain file instead.
-  Never _usePlainNextTime(_DbFile f, Object reason) {
+  /// Fallback: the compressed copy is not there or failed its check, so this file is
+  /// downloaded uncompressed from now on (this download and its retries). Safe: the
+  /// plain file is still published next to the `.gz`.
+  void _switchToPlain(_DbFile f, Object reason) {
     print('${AppConstants.logTag} DOWNLOAD ${f.label}: compressed copy failed ($reason), using the plain file');
     _plainOnly.add(f.name);
-    throw DownloadException(noInternet: false, details: 'compressed copy of ${f.name} failed: $reason');
+    for (final path in ['${f.path}.gz', '${f.path}.gz.part', '${f.path}.unpack']) {
+      if (File(path).existsSync()) File(path).deleteSync();
+    }
   }
 
   /// `files` of db_version.json ({name: {sha256, size, ...}}). Throws a
