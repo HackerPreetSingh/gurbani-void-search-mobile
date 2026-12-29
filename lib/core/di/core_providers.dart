@@ -55,9 +55,13 @@ final databaseStatusProvider = FutureProvider<DatabaseStatus>((Ref ref) async {
     return DatabaseStatus(initializedAtUtc: DateTime.now().toUtc(), isAvailable: false);
   }
   
-  // Actually initialize them if files exist
-  await shabadDb.initialize();
-  await nitnemDb.initialize();
+  // Open them. A damaged file (e.g. from a broken download) is removed, and the
+  // download card is shown again instead of an error that only a reinstall fixes.
+  final shabadOk = await shabadDb.openOrRemoveIfDamaged();
+  final nitnemOk = await nitnemDb.openOrRemoveIfDamaged();
+  if (!shabadOk || !nitnemOk) {
+    return DatabaseStatus(initializedAtUtc: DateTime.now().toUtc(), isAvailable: false);
+  }
   await trackerDb.initialize();
 
   final end = DateTime.now();

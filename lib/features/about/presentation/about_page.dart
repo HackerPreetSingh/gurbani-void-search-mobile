@@ -1078,11 +1078,7 @@ class _ManualDownloadView extends ConsumerWidget {
           const SizedBox(height: 16),
           LinearProgressIndicator(value: downloadState.progress),
           const SizedBox(height: 8),
-          Text(
-            downloadState.progress != null && downloadState.progress! >= 0
-                ? 'Downloading: ${(downloadState.progress! * 100).toStringAsFixed(1)}%'
-                : 'Starting download...',
-          ),
+          Text(downloadState.progressLabel),
         ] else if (downloadState.status == DownloadStatus.idle || downloadState.status == DownloadStatus.error) ...[
           Icon(Icons.cloud_download, size: 48, color: cs.primary),
           const SizedBox(height: 16),
