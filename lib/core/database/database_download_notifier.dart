@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +12,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../constants/app_constants.dart';
 import '../di/core_providers.dart';
 import '../network/file_downloader.dart';
+import '../network/gzip_unpacker.dart';
 
 enum DownloadStatus { idle, downloading, success, error }
 
@@ -65,18 +67,23 @@ class DownloadState {
 /// * coming back to the app restarts a stalled download, or one that failed
 ///   while the app was in the background;
 /// * a file is only used after its size and SHA-256 (db_version.json) were checked.
-///   Without that list the attempt fails and is tried again (never an unchecked file).
+///   Without that list the attempt fails and is tried again (never an unchecked file);
+/// * when db_version.json lists a gzip copy (`gz`), that is downloaded instead (about 4x
+///   smaller) and unpacked on the phone; the unpacked file must match the same size and
+///   SHA-256. A broken compressed copy falls back to the plain file;
+/// * both databases download at the same time, with one combined progress bar.
 class DatabaseDownloadNotifier extends Notifier<DownloadState> {
   static const _maxAttempts = 3;
 
   CancelToken? _cancel; // the running attempt, null between attempts
   bool _restartRequested = false;
-  bool _fileTransfer = false; // a file download is running (the cancel token can stop it)
+  int _transfers = 0; // file downloads running (the cancel token can stop them)
   bool _inBackground = false;
   bool _failedInBackground = false;
   DateTime _lastProgressAt = DateTime.now();
   Map<String, dynamic>? _files; // db_version.json `files`, kept for retries
   final _doneThisRun = <String>{}; // files already finished in this download
+  final _plainOnly = <String>{}; // compressed copy failed its check: use the plain file
   Completer<void>? _resumed; // completes when the app is open again (paused download)
 
   @override
@@ -102,7 +109,7 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
     if (state.status == DownloadStatus.downloading) {
       final stalled = DateTime.now().difference(_lastProgressAt) > const Duration(seconds: 8);
       // Only during a file transfer: the manifest fetch and the reload can't be cancelled.
-      if (stalled && _cancel != null && _fileTransfer) {
+      if (stalled && _cancel != null && _transfers > 0) {
         print('${AppConstants.logTag} DOWNLOAD: stalled while in background, restarting');
         _restartRequested = true;
         _cancel!.cancel('stalled');
@@ -129,6 +136,7 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
     state = state.copyWith(status: DownloadStatus.downloading, progress: keepProgress ? (state.progress ?? 0) : 0);
     if (!keepProgress) {
       _doneThisRun.clear();
+      _plainOnly.clear();
       _files = null; // a new download: read the published versions again
     }
     _failedInBackground = false;
@@ -198,39 +206,88 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
     // network's login page) could be saved as the database. Throws when unavailable.
     final files = _files ??= await _publishedFiles(dio);
 
-    // Each file: GitHub Releases first, Vercel as backup. Downloaded to a
-    // temporary file and swapped in only when complete, so a dropped
-    // connection never leaves a broken database behind. With the published
-    // size and SHA-256 (db_version.json) the file is also checked, and an
-    // interrupted download continues where it stopped next time.
-    Future<void> fetch(String name, List<String> urls, String label, double from, double to) async {
-      if (_doneThisRun.contains(name)) return; // finished in an earlier attempt
+    // What each file needs: the plain file's size + SHA-256, and (if published) the
+    // compressed copy's. Checked before anything is downloaded.
+    final plan = <_DbFile>[];
+    for (final (name, urls, label) in [
+      (AppConstants.shabadDbFile, AppConstants.shabadDownloadUrls, 'SHABAD_DB'),
+      (AppConstants.nitnemDbFile, AppConstants.nitnemDownloadUrls, 'NITNEM_DB'),
+    ]) {
       final info = files[name];
       final sha = info is Map ? info['sha256'] as String? : null;
       final size = info is Map ? (info['size'] as num?)?.toInt() : null;
       if (sha == null || size == null) {
         throw DownloadException(noInternet: false, details: 'no size/sha256 for $name in db_version.json');
       }
-      _fileTransfer = true;
-      try {
-        await downloader.download(
-          urls: urls,
-          savePath: p.join(docsDir.path, name),
-          logLabel: label,
-          expectedBytes: size,
-          expectedSha256: sha,
-          resumable: true,
-          cancelToken: cancel,
-          onProgress: (received, total) => _onProgress(received, total > 0 ? total : size, from, to),
-        );
-      } finally {
-        _fileTransfer = false;
-      }
-      _doneThisRun.add(name);
+      final gz = info is Map ? info['gz'] : null;
+      final gzSha = gz is Map ? gz['sha256'] as String? : null;
+      final gzSize = gz is Map ? (gz['size'] as num?)?.toInt() : null;
+      final compressed = gzSha != null && gzSize != null && !_plainOnly.contains(name);
+      plan.add(_DbFile(
+        name: name,
+        urls: urls,
+        label: label,
+        path: p.join(docsDir.path, name),
+        sha: sha,
+        size: size,
+        gzSha: compressed ? gzSha : null,
+        gzSize: compressed ? gzSize : null,
+      ));
     }
 
-    await fetch(AppConstants.shabadDbFile, AppConstants.shabadDownloadUrls, 'SHABAD_DB', 0.0, 0.85);
-    await fetch(AppConstants.nitnemDbFile, AppConstants.nitnemDownloadUrls, 'NITNEM_DB', 0.85, 1.0);
+    // One bar for both files, by bytes to download (97 %), the rest for unpacking.
+    final totals = {for (final f in plan) f.name: f.downloadBytes};
+    final received = {for (final f in plan) f.name: _doneThisRun.contains(f.name) ? f.downloadBytes : 0};
+    void onBytes(String name, int bytes) {
+      received[name] = bytes;
+      final total = totals.values.fold(0, (a, b) => a + b);
+      _onProgress(received.values.fold(0, (a, b) => a + b), total, 0.0, 0.97);
+    }
+
+    // Each file: GitHub Releases first, Vercel as backup. Downloaded to a
+    // temporary file and swapped in only when complete and checked (size and
+    // SHA-256 from db_version.json), so a dropped connection never leaves a broken
+    // database behind; an interrupted download continues where it stopped.
+    Future<void> fetch(_DbFile f) async {
+      if (_doneThisRun.contains(f.name)) return; // finished in an earlier attempt
+      _transfers++;
+      try {
+        if (f.gzSha != null && !_plainOnly.contains(f.name)) {
+          try {
+            await _fetchCompressed(downloader, f, cancel, (bytes) => onBytes(f.name, bytes));
+            _doneThisRun.add(f.name);
+            return;
+          } on DownloadException catch (e) {
+            // Network trouble: try the compressed copy again / pause, as usual.
+            if (!e.badFile && !e.refused) rethrow;
+            _switchToPlain(f, e); // not there (e.g. 404) or failed its check
+          } on _UnpackMismatch catch (e) {
+            _switchToPlain(f, e);
+          }
+          totals[f.name] = f.size; // the bar now counts the plain file
+          onBytes(f.name, 0);
+        }
+        // Plain file (no compressed copy published, or it failed).
+        await downloader.download(
+          urls: f.urls,
+          savePath: f.path,
+          logLabel: f.label,
+          expectedBytes: f.size,
+          expectedSha256: f.sha,
+          resumable: true,
+          cancelToken: cancel,
+          onProgress: (bytes, _) => onBytes(f.name, bytes),
+        );
+      } finally {
+        _transfers--;
+      }
+      _doneThisRun.add(f.name);
+    }
+
+    // Both at once (each on its own connection). Future.wait waits for both before
+    // reporting an error, so a retry never runs next to a still-running download.
+    await Future.wait([for (final f in plan) fetch(f)]);
+    state = state.copyWith(progress: 1.0);
 
     print('${AppConstants.logTag} [${DateTime.now()}] RELOAD_PHASE: Triggering local database reloads');
     await shabadDb.reload();
@@ -238,6 +295,51 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
 
     print('${AppConstants.logTag} [${DateTime.now()}] RELOAD_PHASE: Invalidating databaseStatusProvider');
     ref.invalidate(databaseStatusProvider);
+  }
+
+  /// Downloads `<name>.gz`, unpacks it next to the database, checks the result against
+  /// the plain file's size and SHA-256 and swaps it in.
+  Future<void> _fetchCompressed(
+    FileDownloader downloader,
+    _DbFile f,
+    CancelToken cancel,
+    void Function(int bytes) onBytes,
+  ) async {
+    final gzPath = '${f.path}.gz';
+    await downloader.download(
+      urls: AppConstants.compressedUrls(f.urls),
+      savePath: gzPath,
+      logLabel: '${f.label}_GZ',
+      expectedBytes: f.gzSize,
+      expectedSha256: f.gzSha,
+      resumable: true,
+      cancelToken: cancel,
+      onProgress: (bytes, _) => onBytes(bytes),
+    );
+    final started = DateTime.now();
+    final unpackPath = '${f.path}.unpack';
+    final result = await gunzipFile(gzPath, unpackPath);
+    print('${AppConstants.logTag} DOWNLOAD ${f.label}: unpacked ${result.size} bytes in '
+        '${DateTime.now().difference(started).inMilliseconds} ms');
+    if (result.size != f.size || result.sha256 != f.sha) {
+      for (final path in [unpackPath, gzPath]) {
+        if (File(path).existsSync()) File(path).deleteSync();
+      }
+      throw _UnpackMismatch('${f.name}: unpacked ${result.size} bytes, expected ${f.size} (or checksum differs)');
+    }
+    await File(unpackPath).rename(f.path);
+    await File(gzPath).delete();
+  }
+
+  /// Fallback: the compressed copy is not there or failed its check, so this file is
+  /// downloaded uncompressed from now on (this download and its retries). Safe: the
+  /// plain file is still published next to the `.gz`.
+  void _switchToPlain(_DbFile f, Object reason) {
+    print('${AppConstants.logTag} DOWNLOAD ${f.label}: compressed copy failed ($reason), using the plain file');
+    _plainOnly.add(f.name);
+    for (final path in ['${f.path}.gz', '${f.path}.gz.part', '${f.path}.unpack']) {
+      if (File(path).existsSync()) File(path).deleteSync();
+    }
   }
 
   /// `files` of db_version.json ({name: {sha256, size, ...}}). Throws a
@@ -288,6 +390,39 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
       state = state.copyWith(isIndeterminate: true);
     }
   }
+}
+
+/// One database to download: the plain file and, if published, its gzip copy.
+class _DbFile {
+  _DbFile({
+    required this.name,
+    required this.urls,
+    required this.label,
+    required this.path,
+    required this.sha,
+    required this.size,
+    this.gzSha,
+    this.gzSize,
+  });
+
+  final String name;
+  final List<String> urls;
+  final String label;
+  final String path;
+  final String sha;
+  final int size;
+  final String? gzSha;
+  final int? gzSize;
+
+  /// Bytes that come over the network for this file.
+  int get downloadBytes => gzSize ?? size;
+}
+
+class _UnpackMismatch implements Exception {
+  const _UnpackMismatch(this.message);
+  final String message;
+  @override
+  String toString() => message;
 }
 
 final databaseDownloadProvider =
