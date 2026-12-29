@@ -66,6 +66,12 @@ Press a number and Enter. Everything else happens by itself.
 4. **Update `db_version.json`** on both (sha256, size, time, voice index
    version) — for the app's future "new data available" check.
 
+Databases are also uploaded **gzip-compressed** (`<name>.gz`, about 4x smaller).
+Before uploading, the script checks the `.gz` unpacks to exactly the same file.
+`db_version.json` lists it as `gz: {sha256, size}`; the app downloads that and
+unpacks it (falls back to the plain file, which stays online for older app
+versions). See `docs/flows/app/db_download.md`.
+
 A new voice model? Update `voiceModelFile`, `voiceModelBytes` and
 `voiceModelSha256` in `app_constants.dart` first; the script refuses a model
 the app would reject.
