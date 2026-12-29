@@ -68,6 +68,7 @@ Use **[docs/PROJECT_MAP.md](docs/PROJECT_MAP.md)** whenever you need to locate t
 * **[docs/flows/hukamnama/hukamnama.md](docs/flows/hukamnama/hukamnama.md)**: Daily Hukamnama of Sri Harmandir Sahib (BaniDB), last 30 days offline.
 * **[docs/flows/calendar/nanakshahi_calendar.md](docs/flows/calendar/nanakshahi_calendar.md)**: Nanakshahi calendar (SGPC Jantri), Gurpurab reminders, yearly update.
 * **[docs/flows/app/tab_bar.md](docs/flows/app/tab_bar.md)**: Tab order (one-time reset), scrolling bottom bar, edge arrows, first-start slide hint.
+* **[docs/flows/app/db_download.md](docs/flows/app/db_download.md)**: First database download: gzip copies (80 MB instead of 330 MB), checks, pause/continue in the background, fallback to the plain files, damaged files removed.
 * **[docs/flows/shabad/gurbani_visibility.md](docs/flows/shabad/gurbani_visibility.md)**: Gurmukhi Tukk switch, pinch for all visible texts, Vishrams in the Hindi transliteration.
 * **[docs/flows/app/big_text_layout.md](docs/flows/app/big_text_layout.md)**: Large system text: buttons go below their text, text sizes never change.
 

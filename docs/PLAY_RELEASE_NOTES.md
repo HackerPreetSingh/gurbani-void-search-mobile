@@ -10,7 +10,24 @@ move the block under **Released** with its version and date.
 
 ## Next release
 
-**1.0.1+15** (2026-12-27): AAB built from `feature/whisper-voice` after merging
+**1.0.1+16** (2026-12-29): AAB built from `feature/whisper-voice` after merging `fix/db-download`
+(pause in the background and continue, files always checked, damaged databases removed on start) and
+`feature/fast-download` (gzip copies, 80 MB instead of 330 MB, both files at once). The `.gz` files are
+online (GitHub + Vercel) since 2026-12-29. Website deployed the same day. 227 characters (only what is
+new since +15, which the user has uploaded).
+
+```
+<en-US>
+• First download of the Gurbani database about 3x faster (80 MB instead of 330 MB)
+• Download pauses when you leave the app and continues where it stopped
+• A broken download no longer needs a reinstall
+• Fixes and improvements
+</en-US>
+```
+
+## Released
+
+**1.0.1+15** (built 2026-12-27, uploaded by the user): AAB built from `feature/whisper-voice` after merging
 `feature/gurbani-visibility` (Gurmukhi switch, pinch for all texts, Vishrams in Hindi, gear names not
 cut); contains everything below, incl. tab hints and big text layout. Website deployed the same day.
 Block below: 498 characters (lines merged to make room for the Gurmukhi/Hindi/English and pinch lines).
@@ -49,7 +66,3 @@ bottom bar scrolls sideways when the tabs don't fit.
 • Fixes and improvements
 </en-US>
 ```
-
-## Released
-
-(none recorded yet)
