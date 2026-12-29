@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gurbani_voice_search/core/database/database_download_notifier.dart';
 import 'package:gurbani_voice_search/core/database/local_database.dart';
 import 'package:gurbani_voice_search/core/network/file_downloader.dart';
+import 'package:gurbani_voice_search/core/network/gzip_unpacker.dart';
 
 /// Serves [data]; honours "Range: bytes=N-"; with [breakAfter] the connection
 /// "closes" after that many bytes (like Android cutting a background app's network).
@@ -104,6 +105,15 @@ void main() {
     expect(isDamagedDatabaseError(Exception('SqliteException(26): file is not a database')), isTrue);
     expect(isDamagedDatabaseError(Exception('database disk image is malformed')), isTrue);
     expect(isDamagedDatabaseError(Exception('database is locked')), isFalse);
+  });
+
+  test('gzip copy unpacks to exactly the same file', () async {
+    final gzPath = '${dir.path}/db.sqlite.gz';
+    File(gzPath).writeAsBytesSync(gzip.encode(data));
+    final r = await gunzipFile(gzPath, '${dir.path}/db.sqlite.unpack');
+    expect(r.size, data.length);
+    expect(r.sha256, sha);
+    expect(File('${dir.path}/db.sqlite.unpack').readAsBytesSync(), data);
   });
 
   test('paused download text', () {

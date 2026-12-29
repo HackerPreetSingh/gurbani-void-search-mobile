@@ -33,6 +33,7 @@ class FileDownloader {
     final part = File('$savePath.part');
     final errors = <String>[];
     var allUnreachable = true; // no source could even be reached
+    var badFile = false; // a source sent a file with the wrong size or checksum
 
     for (final url in urls) {
       try {
@@ -67,6 +68,7 @@ class FileDownloader {
       } on FileSystemException catch (e) {
         // Wrong size or checksum: a bad file must not be resumed from the next mirror.
         allUnreachable = false;
+        badFile = true;
         errors.add('${Uri.parse(url).host}: $e');
         if (part.existsSync()) part.deleteSync();
       } on IOException catch (e) {
@@ -83,7 +85,7 @@ class FileDownloader {
       }
       _log('$logLabel: ${errors.last} — trying next source');
     }
-    throw DownloadException(noInternet: allUnreachable, details: errors.join('; '));
+    throw DownloadException(noInternet: allUnreachable, badFile: badFile, details: errors.join('; '));
   }
 
   Future<void> _fetch(
@@ -151,10 +153,13 @@ class FileDownloader {
 /// Every source failed. [toString] is the user-facing message; [details] the
 /// technical reasons (logged).
 class DownloadException implements Exception {
-  const DownloadException({required this.noInternet, required this.details});
+  const DownloadException({required this.noInternet, this.badFile = false, required this.details});
 
   /// No source could be reached at all: almost always no internet connection.
   final bool noInternet;
+
+  /// A source sent a complete file that failed the size / SHA-256 check.
+  final bool badFile;
   final String details;
 
   @override
