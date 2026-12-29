@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -18,10 +19,15 @@ class DownloadState {
   final double? progress; 
   final String? errorMessage;
 
+  /// Downloading, but waiting for the app to be open again (Android cuts the network
+  /// of an app in the background). It continues by itself where it stopped.
+  final bool paused;
+
   DownloadState({
     required this.status,
     this.progress = 0,
     this.errorMessage,
+    this.paused = false,
   });
 
   DownloadState copyWith({
@@ -29,12 +35,24 @@ class DownloadState {
     double? progress,
     bool isIndeterminate = false,
     String? errorMessage,
+    bool? paused,
   }) {
     return DownloadState(
       status: status ?? this.status,
       progress: isIndeterminate ? null : (progress ?? this.progress),
       errorMessage: errorMessage ?? this.errorMessage,
+      paused: paused ?? this.paused,
     );
+  }
+
+  /// Text under the progress bar while downloading.
+  String get progressLabel {
+    final p = progress;
+    final percent = p != null && p >= 0 ? '${(p * 100).toStringAsFixed(1)}%' : null;
+    if (paused) {
+      return 'Paused${percent == null ? '' : ' at $percent'}: continues when you return to the app.';
+    }
+    return percent == null ? 'Downloading...' : 'Downloading: $percent';
   }
 }
 
@@ -42,8 +60,12 @@ class DownloadState {
 /// and against leaving the app mid-download (Android may freeze an app in the
 /// background, which stalls its connection):
 /// * a failed attempt is retried by itself ([_maxAttempts]), continuing where it stopped;
+/// * a failure while the app is in the background does not use up the attempts: the
+///   download pauses and continues where it stopped when the app is open again;
 /// * coming back to the app restarts a stalled download, or one that failed
-///   while the app was in the background.
+///   while the app was in the background;
+/// * a file is only used after its size and SHA-256 (db_version.json) were checked.
+///   Without that list the attempt fails and is tried again (never an unchecked file).
 class DatabaseDownloadNotifier extends Notifier<DownloadState> {
   static const _maxAttempts = 3;
 
@@ -55,12 +77,14 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
   DateTime _lastProgressAt = DateTime.now();
   Map<String, dynamic>? _files; // db_version.json `files`, kept for retries
   final _doneThisRun = <String>{}; // files already finished in this download
+  Completer<void>? _resumed; // completes when the app is open again (paused download)
 
   @override
   DownloadState build() {
     if (!kIsWeb) {
       final lifecycle = AppLifecycleListener(
         onPause: () => _inBackground = true,
+        onHide: () => _inBackground = true,
         onResume: _onResume,
       );
       ref.onDispose(lifecycle.dispose);
@@ -70,6 +94,11 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
 
   void _onResume() {
     _inBackground = false;
+    if (_resumed != null) {
+      _resumed!.complete();
+      _resumed = null;
+      return;
+    }
     if (state.status == DownloadStatus.downloading) {
       final stalled = DateTime.now().difference(_lastProgressAt) > const Duration(seconds: 8);
       // Only during a file transfer: the manifest fetch and the reload can't be cancelled.
@@ -116,7 +145,17 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
           break;
         } catch (e) {
           _cancel = null;
-          if (_restartRequested) {
+          if (_inBackground && !_restartRequested) {
+            // Android cut the network while the app is away: wait for the user to come
+            // back, then continue where it stopped with a fresh set of attempts.
+            print('${AppConstants.logTag} DOWNLOAD: failed in background ($e), paused until the app is open');
+            state = state.copyWith(paused: true);
+            _resumed = Completer<void>();
+            await _resumed!.future;
+            state = state.copyWith(paused: false);
+            await Future<void>.delayed(const Duration(seconds: 1)); // let the network come back
+            attempt = 0;
+          } else if (_restartRequested) {
             _restartRequested = false;
             attempt = 0; // the user came back: a fresh set of attempts
           } else if (attempt >= _maxAttempts) {
@@ -129,7 +168,7 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
         }
       }
       _restartRequested = false;
-      state = state.copyWith(status: DownloadStatus.success, progress: 1.0);
+      state = state.copyWith(status: DownloadStatus.success, progress: 1.0, paused: false);
       print('${AppConstants.logTag} [${DateTime.now()}] END_TO_END_SUCCESS: All databases downloaded and ready.');
     } catch (e) {
       final methodEnd = DateTime.now();
@@ -137,6 +176,7 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
       _failedInBackground = _inBackground;
       state = state.copyWith(
         status: DownloadStatus.error,
+        paused: false,
         // DownloadException gives a plain message (e.g. "No internet connection").
         errorMessage: e is DownloadException ? e.toString() : 'Download failed. Please try again.',
       );
@@ -154,6 +194,8 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
     final nitnemDb = ref.read(nitnemDatabaseProvider);
 
     final docsDir = await getApplicationDocumentsDirectory();
+    // Required: without each file's size and SHA-256 a broken or wrong file (e.g. a
+    // network's login page) could be saved as the database. Throws when unavailable.
     final files = _files ??= await _publishedFiles(dio);
 
     // Each file: GitHub Releases first, Vercel as backup. Downloaded to a
@@ -163,9 +205,12 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
     // interrupted download continues where it stopped next time.
     Future<void> fetch(String name, List<String> urls, String label, double from, double to) async {
       if (_doneThisRun.contains(name)) return; // finished in an earlier attempt
-      final info = files?[name];
+      final info = files[name];
       final sha = info is Map ? info['sha256'] as String? : null;
       final size = info is Map ? (info['size'] as num?)?.toInt() : null;
+      if (sha == null || size == null) {
+        throw DownloadException(noInternet: false, details: 'no size/sha256 for $name in db_version.json');
+      }
       _fileTransfer = true;
       try {
         await downloader.download(
@@ -174,9 +219,9 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
           logLabel: label,
           expectedBytes: size,
           expectedSha256: sha,
-          resumable: sha != null,
+          resumable: true,
           cancelToken: cancel,
-          onProgress: (received, total) => _onProgress(received, total > 0 ? total : (size ?? -1), from, to),
+          onProgress: (received, total) => _onProgress(received, total > 0 ? total : size, from, to),
         );
       } finally {
         _fileTransfer = false;
@@ -195,9 +240,11 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
     ref.invalidate(databaseStatusProvider);
   }
 
-  /// `files` of db_version.json ({name: {sha256, size, ...}}), or null when it
-  /// can't be fetched (the download then runs without the extra checks).
-  Future<Map<String, dynamic>?> _publishedFiles(Dio dio) async {
+  /// `files` of db_version.json ({name: {sha256, size, ...}}). Throws a
+  /// [DownloadException] when no source has it (the attempt is then tried again).
+  Future<Map<String, dynamic>> _publishedFiles(Dio dio) async {
+    var allUnreachable = true;
+    final errors = <String>[];
     for (final url in AppConstants.manifestUrls) {
       try {
         final res = await dio.get<String>(
@@ -206,11 +253,15 @@ class DatabaseDownloadNotifier extends Notifier<DownloadState> {
         );
         final files = (jsonDecode(res.data ?? '') as Map)['files'];
         if (files is Map) return Map<String, dynamic>.from(files);
+        allUnreachable = false;
+        errors.add('$url: no files list');
       } catch (e) {
+        if (e is! DioException || e.type != DioExceptionType.connectionError) allUnreachable = false;
+        errors.add('$url: $e');
         print('${AppConstants.logTag} MANIFEST: $url failed: $e');
       }
     }
-    return null;
+    throw DownloadException(noInternet: allUnreachable, details: errors.join('; '));
   }
 
   /// Deletes the downloaded Shabad and Nitnem databases to free space. User data

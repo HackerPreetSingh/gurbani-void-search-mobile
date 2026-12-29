@@ -103,6 +103,29 @@ class LocalDatabase {
     return File(path).existsSync();
   }
 
+  /// False when the file is there but is not an SQLite database at all (e.g. a web
+  /// page saved instead of the download). Opening such a file can hang or fail.
+  Future<bool> looksLikeSqlite() async {
+    if (kIsWeb) return true;
+    return sqliteHeaderOk(File(await getDatabasePath()));
+  }
+
+  /// Opens a downloaded database. If its file is damaged (not a database, or
+  /// "malformed"), the file is removed and false is returned, so the app shows the
+  /// download card again instead of an error that only a reinstall would fix.
+  Future<bool> openOrRemoveIfDamaged() async {
+    try {
+      if (!await looksLikeSqlite()) throw const DamagedDatabaseException();
+      await initialize();
+      return true;
+    } catch (e) {
+      if (e is! DamagedDatabaseException && !isDamagedDatabaseError(e)) rethrow;
+      print('${AppConstants.logTag} [${DateTime.now()}] DB_DAMAGED: $dbName could not be opened ($e). Removing it.');
+      await hardReset();
+      return false;
+    }
+  }
+
   Future<void> reload() async {
     print('${AppConstants.logTag} [${DateTime.now()}] DB_RELOAD: Starting database reload sequence for $dbName...');
     close();
@@ -158,6 +181,33 @@ class LocalDatabase {
     
     return DatabaseStatus(initializedAtUtc: DateTime.now().toUtc());
   }
+}
+
+/// The first 16 bytes of every SQLite database file.
+const _sqliteHeader = 'SQLite format 3\u0000';
+
+/// True when [file] exists and starts like an SQLite database.
+Future<bool> sqliteHeaderOk(File file) async {
+  if (!file.existsSync() || file.lengthSync() < 100) return false;
+  final raf = await file.open();
+  try {
+    return String.fromCharCodes(await raf.read(16)) == _sqliteHeader;
+  } finally {
+    await raf.close();
+  }
+}
+
+/// SQLite's "not a database" (26) and "database disk image is malformed" (11):
+/// the file is broken, opening it again will not help.
+bool isDamagedDatabaseError(Object e) => RegExp(
+      r'SqliteException\((11|26)\)|not a database|malformed',
+      caseSensitive: false,
+    ).hasMatch(e.toString());
+
+class DamagedDatabaseException implements Exception {
+  const DamagedDatabaseException();
+  @override
+  String toString() => 'not an SQLite database file';
 }
 
 class _LocalDatabaseConnectionUser extends QueryExecutorUser {

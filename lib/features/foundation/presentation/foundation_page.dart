@@ -70,9 +70,7 @@ class _DownloadDatabaseView extends ConsumerWidget {
               LinearProgressIndicator(value: downloadState.progress),
               const SizedBox(height: 8),
               Text(
-                downloadState.progress != null && downloadState.progress! >= 0
-                    ? 'Downloading: ${(downloadState.progress! * 100).toStringAsFixed(1)}%'
-                    : 'Downloading...',
+                downloadState.progressLabel,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ] else ...[

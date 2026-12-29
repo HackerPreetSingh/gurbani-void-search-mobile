@@ -37,8 +37,15 @@ class FileDownloader {
     for (final url in urls) {
       try {
         if (!resumable && part.existsSync()) part.deleteSync();
-        await _fetch(url, part, logLabel, onProgress, cancelToken);
-        _log('$logLabel: downloaded from ${Uri.parse(url).host}, verifying…');
+        final have = part.existsSync() ? part.lengthSync() : 0;
+        if (resumable && expectedBytes != null && have >= expectedBytes) {
+          // Already complete (e.g. the app stopped before swapping it in): only check it.
+          // Asking the server for the rest would fail (nothing left to send).
+          _log('$logLabel: partial file already complete, verifying…');
+        } else {
+          await _fetch(url, part, logLabel, onProgress, cancelToken);
+          _log('$logLabel: downloaded from ${Uri.parse(url).host}, verifying…');
+        }
 
         final size = part.lengthSync();
         if (expectedBytes != null && size != expectedBytes) {
@@ -57,6 +64,17 @@ class FileDownloader {
         if (CancelToken.isCancel(e)) rethrow;
         if (e.type != DioExceptionType.connectionError) allUnreachable = false;
         errors.add('${Uri.parse(url).host}: ${e.message ?? e.type.name}');
+      } on FileSystemException catch (e) {
+        // Wrong size or checksum: a bad file must not be resumed from the next mirror.
+        allUnreachable = false;
+        errors.add('${Uri.parse(url).host}: $e');
+        if (part.existsSync()) part.deleteSync();
+      } on IOException catch (e) {
+        // The connection broke mid-transfer (e.g. "Connection closed while receiving
+        // data": Android cuts the network of an app in the background). What arrived
+        // is fine: keep it, the next try continues there.
+        allUnreachable = false;
+        errors.add('${Uri.parse(url).host}: $e');
       } catch (e) {
         allUnreachable = false;
         errors.add('${Uri.parse(url).host}: $e');
