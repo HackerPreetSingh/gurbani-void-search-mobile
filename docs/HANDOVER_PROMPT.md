@@ -14,7 +14,13 @@ once if task branches start to pile up unmerged. Flutter SDK on this Mac: 3.50.4
 First read docs/HANDOVER_2026-12-30.md (start with "Release 1.0.1+18"), then
 docs/HANDOVER_2026-12-29.md, docs/HANDOVER_2026-12-27.md (working rules), docs/PROJECT_MAP.md.
 Flow docs: docs/flows/nitnem/reading.md (3.1 Vishrams), docs/flows/app/db_download.md (backups),
-settings.md, versions.md, backup_restore.md, big_text_layout.md.
+settings.md, versions.md, backup_restore.md, big_text_layout.md, seo_pages.md (website pages, Search
+Console), docs/flows/shabad/voice_search_web.md (website voice search).
+
+IMPORTANT, every session: Google Search Console lets me "Request indexing" for only ONE address per day
+(quota). At the start of each session (and again when we finish), remind me of the next address to
+submit from the queue in docs/flows/app/seo_pages.md ("Request indexing queue"), ask whether I did the
+previous one, and tick it there when I say it is done.
 
 Rules: keep replies short and simple, use respectful words (Tukk, not "line"), ask questions as short
 plain text. Plan first and wait for my OK unless I say "go ahead"; analysis requests are analysis only.
@@ -36,8 +42,10 @@ the old databases are backed up locally, on GitHub (release offline-data-backup-
 (backup/...). main is behind (merge only when I say).
 
 Next tasks:
-0. Website: I try voice search in Safari; Search Console is verified with the tag in web/index.html
-   (keep it); I submit the sitemap and request indexing. See docs/flows/app/seo_pages.md.
+0. Website: I try voice search in Safari. Search Console: verified with the tag in web/index.html
+   (keep it); sitemap.xml submitted by me; Request indexing ONE address per day from the queue in
+   docs/flows/app/seo_pages.md (remind me, see IMPORTANT above). Bing: import from Google.
+   I upload AAB 1.0.1+18 to Play (notes block in docs/PLAY_RELEASE_NOTES.md).
 1. Install build/app/outputs/flutter-apk/app-release.apk (1.0.1+18) on my SM-S741B when I connect it,
    WITHOUT backing up first (I want to test Import): adb install -r.
 2. I am testing the new Vishrams with some users; I will tell you if they need changes.
