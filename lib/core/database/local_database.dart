@@ -44,11 +44,8 @@ class LocalDatabase {
     _connection = null;
     if (!kIsWeb) {
       final path = await getDatabasePath();
-      // The database plus SQLite's side files and any unfinished (compressed) download.
-      for (final f in [
-        path, '$path-wal', '$path-shm', '$path-journal', '$path.part',
-        '$path.gz', '$path.gz.part', '$path.unpack',
-      ]) {
+      // The database plus SQLite's side files and any unfinished download.
+      for (final f in [path, '$path-wal', '$path-shm', '$path-journal', '$path.part']) {
         final file = File(f);
         if (await file.exists()) {
           print('${AppConstants.logTag} [${DateTime.now()}] DB_RESET: Deleting file at $f');

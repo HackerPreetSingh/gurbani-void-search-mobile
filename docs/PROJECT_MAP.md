@@ -21,7 +21,7 @@ This document maps every single feature, service, provider, screen, widget, sche
 ## 2. Core Databases & Schemas
 * **Database Driver**: `lib/core/database/local_database.dart` (Drift ORM & SQLite manager)
 * **Contains search index**: `lib/core/database/contains_index.dart` (FTS5 trigram table `verses_fts`; built by `bin/add_search_index.dart`; see `docs/flows/shabad/search.md` "Speed")
-* **Database Download Notifier**: `lib/core/database/database_download_notifier.dart` (Downloading offline databases; checked by size + SHA-256, pauses in the background and continues, damaged files removed on start; downloads the gzip copies (`.gz`, 4x smaller) of both databases at once and unpacks them with `lib/core/network/gzip_unpacker.dart`, falling back to the plain file; flow: `docs/flows/app/db_download.md`)
+* **Database Download Notifier**: `lib/core/database/database_download_notifier.dart` (Downloading offline databases; checked by size + SHA-256, pauses in the background and continues, damaged files removed on start; flow: `docs/flows/app/db_download.md`)
 * **Metadata Schema**: `lib/core/database/schema/metadata_schema.dart` (`app_metadata` key-value table)
 * **Production Schema**: `lib/core/database/schema/production_schema.dart` (`verses` table schema)
 * **Tracker Schema**: `lib/core/database/schema/tracker_schema.dart` (`trackers`, `tracker_logs`, `prakarans`, `prakaran_items`, `search_history`)

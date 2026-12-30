@@ -20,16 +20,9 @@
 //   3. Downloads each one back from both and compares SHA-256 with the local file.
 //   4. Updates db_version.json on both (sha256, size, time) for the app's
 //      future "new data available" check.
-// Databases are also uploaded gzip-compressed (`<name>.gz`, about 4x smaller; the
-// app downloads that and unpacks it). Checked first: it must unpack to exactly the
-// same file. db_version.json lists it as `gz: {sha256, size}` next to the plain file,
-// which stays online for older app versions.
 
 import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream, existsSync, statSync, readFileSync, openSync, readSync, closeSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { pipeline } from 'node:stream/promises';
-import { createGzip, createGunzip, constants as zlibConstants } from 'node:zlib';
+import { createReadStream, existsSync, statSync, readFileSync, openSync, readSync, closeSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -393,43 +386,6 @@ function checkLocal(key) {
   return { key, ...f, file, size, meta };
 }
 
-// ---------------------------------------------------------------- gzip copy
-
-/** Writes `<name>.gz` (level 9) to a temp folder and checks it unpacks to the same SHA-256. */
-async function makeGzip(file, name, sha) {
-  const dir = mkdtempSync(join(tmpdir(), 'gurbani-gz-'));
-  const gzFile = join(dir, `${name}.gz`);
-  process.stdout.write(`  ${'gzip'.padEnd(16)}compressing…`);
-  await pipeline(createReadStream(file), createGzip({ level: zlibConstants.Z_BEST_COMPRESSION }), createWriteStream(gzFile));
-  const back = await sha256OfStream(createReadStream(gzFile).pipe(createGunzip()));
-  if (back !== sha) fail(`${name}.gz does not unpack to the same file.`);
-  const size = statSync(gzFile).size;
-  process.stdout.write('\r');
-  row('gzip', `${mb(size)} (unpacks to the same file ✓)`);
-  return { dir, file: gzFile, size, sha: await sha256OfStream(createReadStream(gzFile)) };
-}
-
-/** Uploads one file to GitHub and Vercel and checks both copies by SHA-256. */
-async function uploadAndVerify(tokens, gt, release, name, filePath, size, sha, vercelPathname, vercelUrl, contentType) {
-  const ghUrl = await githubUpload(tokens.github, gt, release, name, filePath, size);
-  const vUrl = await vercelUpload(tokens.vercel, vercelPathname, filePath, size, vercelUrl, contentType);
-  log(`\nStep 3/3  Verifying ${name} (downloading it back from both)`);
-  for (const [host, url] of [['GitHub', ghUrl], ['Vercel', bust(vUrl)]]) {
-    // GitHub's download link can serve the old file for a few seconds after an upload
-    // (replaced assets): try again before calling it a mismatch.
-    let got = '';
-    for (let attempt = 1; attempt <= 6; attempt++) {
-      process.stdout.write(`  ${host.padEnd(16)}downloading…${attempt > 1 ? ` (try ${attempt})` : ''}`);
-      got = await sha256OfUrl(url);
-      process.stdout.write('\r');
-      if (got === sha) break;
-      await new Promise((r) => setTimeout(r, 10000));
-    }
-    if (got !== sha) fail(`${host} copy of ${name} does not match the local file (${got.slice(0, 16)}…).`);
-    row(host, `✓ identical  ${url.split('?')[0]}`);
-  }
-}
-
 // ---------------------------------------------------------------- main
 
 async function main() {
@@ -454,7 +410,6 @@ async function main() {
     }
     local.vercelUrl = new URL(constant(local.vercelConstant));
     local.vercel = await vercelCheck(tokens.vercel, local.vercelUrl);
-    if (local.kind === 'sqlite') local.gz = await makeGzip(local.file, local.file.split('/').pop(), local.sha);
     row('on Vercel now', local.vercel.current ? `${mb(local.vercel.current.size)}, ${local.vercel.current.uploadedAt.toISOString()}` : '(none yet)');
     plan.push(local);
   }
@@ -472,20 +427,30 @@ async function main() {
   for (const p of plan) {
     const name = p.file.split('/').pop();
     log(`\nStep 2/3  Uploading ${p.label} (${mb(p.size)})`);
-    await uploadAndVerify(tokens, gt, release, name, p.file, p.size, p.sha, p.vercel.pathname, p.vercelUrl,
+    const ghUrl = await githubUpload(tokens.github, gt, release, name, p.file, p.size);
+    const vUrl = await vercelUpload(tokens.vercel, p.vercel.pathname, p.file, p.size, p.vercelUrl,
       p.kind === 'json' ? 'application/json' : undefined);
-    if (p.gz) {
-      log(`\nStep 2/3  Uploading ${p.label}, compressed (${mb(p.gz.size)})`);
-      await uploadAndVerify(tokens, gt, release, `${name}.gz`, p.gz.file, p.gz.size, p.gz.sha,
-        `${p.vercel.pathname}.gz`, new URL(`${p.vercelUrl.href}.gz`), 'application/gzip');
-      rmSync(p.gz.dir, { recursive: true, force: true });
+
+    log(`\nStep 3/3  Verifying ${p.label} (downloading it back from both)`);
+    for (const [host, url] of [['GitHub', ghUrl], ['Vercel', bust(vUrl)]]) {
+      // GitHub's download link can serve the old file for a few seconds after an upload
+      // (replaced assets): try again before calling it a mismatch.
+      let got = '';
+      for (let attempt = 1; attempt <= 6; attempt++) {
+        process.stdout.write(`  ${host.padEnd(16)}downloading…${attempt > 1 ? ` (try ${attempt})` : ''}`);
+        got = await sha256OfUrl(url);
+        process.stdout.write('\r');
+        if (got === p.sha) break;
+        await new Promise((r) => setTimeout(r, 10000));
+      }
+      if (got !== p.sha) fail(`${host} copy of ${name} does not match the local file (${got.slice(0, 16)}…).`);
+      row(host, `✓ identical  ${url.split('?')[0]}`);
     }
 
     manifestEntries[name] = {
       sha256: p.sha,
       size: p.size,
       uploaded_at: new Date().toISOString(),
-      ...(p.gz ? { gz: { sha256: p.gz.sha, size: p.gz.size } } : {}),
       ...(p.meta['voice index'] ? { voice_index_version: Number(p.meta['voice index']) } : {}),
       ...(p.meta.version ? { version: p.meta.version } : {}),
     };

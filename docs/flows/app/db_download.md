@@ -20,24 +20,6 @@ Files: `lib/core/database/database_download_notifier.dart` (attempts, pause, res
   "malformed", is deleted and the download card is shown again (before: the app stayed stuck until
   a reinstall).
 
-## Faster download: gzip copies (2026-12-29, `feature/fast-download`)
-- `tool/upload_db` (menu 3 "Both databases") also publishes `<name>.gz` (level 9, checked to unpack to
-  exactly the same SHA-256) on GitHub Releases and Vercel, and lists it in `db_version.json` as
-  `gz: {sha256, size}`. The plain files stay online (older app versions; fallback).
-  Sizes: Shabads 268 MB -> 66 MB, Nitnem 60 MB -> 14 MB (328 -> 80 MB).
-- The app downloads the `.gz` (same resume / pause / checks), unpacks it with the phone's built-in zlib
-  (`lib/core/network/gzip_unpacker.dart`, off the UI thread) to `<name>.unpack`, checks the result against
-  the plain file's size + SHA-256, then swaps it in. The database on the phone is byte-for-byte the same.
-- **Fallback:** a `.gz` that is missing (HTTP error, e.g. 404) or fails its check switches that file to the
-  plain download at once (`_switchToPlain`); network problems just retry / pause as before.
-  Once gz has been stable for a while, the fallback and the plain files on the hosts could be removed
-  (but older app versions still download the plain files: keep them while those are in use).
-- Both databases download at the same time (one connection each), one combined progress bar.
-- Testing without uploading: `--dart-define=DB_TEST_BASE=http://127.0.0.1:8088` makes the databases and
-  `db_version.json` come from one local server (`adb reverse tcp:8088 tcp:8088`).
-- Measured on the phone (local server over USB): Nitnem unpack 1.5 s, Shabads unpack 7.6 s (incl. SHA-256).
-  Fallback tested with a missing and with a cut-off `.gz`.
-
 ## Tested 2026-12-29
 Phone SM-S711B (Android 16, release build with `--dart-define=RELEASE_LOGS=true`): home screen during the
 download (paused at 75 MB, continued from 29 %, finished); offline tap then online after 2 s (manifest
