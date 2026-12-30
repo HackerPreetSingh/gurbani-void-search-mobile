@@ -10,12 +10,15 @@ move the block under **Released** with its version and date.
 
 ## Next release
 
-2026-12-30: merged into `feature/whisper-voice`: `feature/backup-restore` (Backup & Restore, About texts),
-`chore/upgrade-deps` (Flutter 3.50.4 etc.), `fix/download-card-layout`, `chore/material-ui` (same look),
-`feature/settings-screen`. The gzip download of +16 was removed again (plain files, no line needed).
-Later: `fix/bani-order-drag`, `fix/tracker-delete-flash` (both under "Fixes"), `feature/shabados-vishrams`
-and `fix/vishram-comma-main` (new databases uploaded 2026-12-30, see `docs/flows/app/db_download.md`).
-Block: 310 characters.
+(nothing yet)
+
+## Released
+
+**1.0.1+17** (2026-12-30, AAB built for the user; upload by the user): from `feature/whisper-voice` with
+`feature/backup-restore`, `chore/upgrade-deps` (Flutter 3.50.4), `fix/download-card-layout`,
+`chore/material-ui`, `feature/settings-screen`, `fix/bani-order-drag`, `fix/tracker-delete-flash`,
+`feature/shabados-vishrams`, `fix/vishram-comma-main`. New databases (Shabad OS Vishrams) online since
+2026-12-30. Website deployed the same day. 310 characters.
 
 ```
 <en-US>
@@ -25,8 +28,6 @@ Block: 310 characters.
 • Fixes and improvements
 </en-US>
 ```
-
-## Released
 
 **1.0.1+16** (2026-12-29, uploaded by the user, confirmed 2026-12-30): AAB built from `feature/whisper-voice` after merging `fix/db-download`
 (pause in the background and continue, files always checked, damaged databases removed on start) and
