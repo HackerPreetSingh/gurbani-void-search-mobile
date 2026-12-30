@@ -134,6 +134,14 @@ Future<void> startDailyReminders(WidgetRef ref) async {
     } else {
       await Future<void>.delayed(const Duration(seconds: 3)); // let the app finish loading first
       if (await settings.getRemindersScheduledOn() == await _stamp(scheduler)) return;
+      // Turned on before, maybe on another phone (backup restored): this phone may not
+      // allow notifications yet. Asks once if needed (no window when already allowed);
+      // refused = off, so About shows the truth.
+      if (!await scheduler.requestPermission()) {
+        await settings.saveDailyRemindersEnabled(false);
+        ref.invalidate(dailyRemindersProvider);
+        return;
+      }
     }
     await scheduler.scheduleAll();
     if (await settings.getDailyRemindersChoice() == false) {

@@ -69,6 +69,7 @@ Use **[docs/PROJECT_MAP.md](docs/PROJECT_MAP.md)** whenever you need to locate t
 * **[docs/flows/calendar/nanakshahi_calendar.md](docs/flows/calendar/nanakshahi_calendar.md)**: Nanakshahi calendar (SGPC Jantri), Gurpurab reminders, yearly update.
 * **[docs/flows/app/tab_bar.md](docs/flows/app/tab_bar.md)**: Tab order (one-time reset), scrolling bottom bar, edge arrows, first-start slide hint.
 * **[docs/flows/app/db_download.md](docs/flows/app/db_download.md)**: First database download: checks, pause/continue in the background, damaged files removed.
+* **[docs/flows/app/backup_restore.md](docs/flows/app/backup_restore.md)**: Backup & Restore: Export / Import file (About) and Android's own Google Drive backup (only the user's data).
 * **[docs/flows/shabad/gurbani_visibility.md](docs/flows/shabad/gurbani_visibility.md)**: Gurmukhi Tukk switch, pinch for all visible texts, Vishrams in the Hindi transliteration.
 * **[docs/flows/app/big_text_layout.md](docs/flows/app/big_text_layout.md)**: Large system text: buttons go below their text, text sizes never change.
 

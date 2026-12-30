@@ -2,9 +2,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../app/app_restart.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/database/database_download_notifier.dart';
+import '../../../core/database/user_data_migration.dart';
+import '../../../core/di/core_providers.dart';
+import '../../backup/data/backup_file.dart';
+import '../../backup/data/user_backup.dart';
+import '../../calendar/presentation/calendar_reminders_notifier.dart';
 import '../../../core/widgets/big_text_layout.dart';
 import '../../search/data/whisper_speech_service.dart';
 import '../../reminders/data/reminder_scheduler.dart';
@@ -23,6 +30,7 @@ class AboutPage extends ConsumerStatefulWidget {
 
 class _AboutPageState extends ConsumerState<AboutPage> {
   int _expandedIndex = -1; // Default all features closed by default
+  bool _backupBusy = false; // export / import running
   bool _isPunjabiLanguage = false; // Language toggle for walkthrough
 
   static const Map<String, Map<String, String>> _walkthroughEnglish = {
@@ -123,6 +131,15 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• Reminders (phones): Tap the bell for a reminder 2 days before and on the day: Off (default), Gurpurabs only, or Gurpurabs, historic days and Bhagat Sahiban.\n"
           "• Every Year: The calendar is updated from the new SGPC Jantri and downloads by itself.",
     },
+    "backup": {
+      "title": "10. Backup & Restore",
+      "description":
+          "Keep your Trackers, Prakarans, history and settings (tab order, Bani order, text sizes, reminders) safe.\n\n"
+          "• Export backup: 'Backup & Restore' near the top of this page makes one small file. Save it to Google Drive, send it to yourself on WhatsApp or by email.\n"
+          "• Import backup: After reinstalling, on a new phone or in the browser, tap 'Import backup' and choose that file. It replaces the data on this device; the app then reloads.\n"
+          "• Automatic (Android): If Google backup is on in your phone's settings, Android also keeps a copy and brings it back by itself when you install the app again.\n"
+          "• The Gurbani databases are not in the backup: download them again in the app.",
+    },
   };
 
   static const Map<String, Map<String, String>> _walkthroughPunjabi = {
@@ -170,6 +187,11 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       "title": "੯. ਨਾਨਕਸ਼ਾਹੀ ਕੈਲੰਡਰ (ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ ਦੀ ਜੰਤਰੀ)",
       "description":
           "Calendar ਟੈਬ ਵਿੱਚ ਸ਼੍ਰੋਮਣੀ ਗੁਰਦੁਆਰਾ ਪ੍ਰਬੰਧਕ ਕਮੇਟੀ ਦੀ ਜੰਤਰੀ ਅਨੁਸਾਰ ਨਾਨਕਸ਼ਾਹੀ ਕੈਲੰਡਰ ਵੇਖੋ, ਦੋਵੇਂ ਤਰੀਕਾਂ ਨਾਲ। ਇਹ ਅੱਜ ਦੇ ਦਿਨ 'ਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ (ਜਿਵੇਂ ੧੨ ਪੋਹ ੫੫੮) ਅਤੇ ਆਉਣ ਵਾਲੇ ਗੁਰਪੁਰਬ ਅਤੇ ਇਤਿਹਾਸਕ ਦਿਹਾੜੇ ਦਿਖਾਉਂਦਾ ਹੈ। ਉੱਪਰ-ਹੇਠਾਂ ਸਰਕਾ ਕੇ ਨਾਨਕਸ਼ਾਹੀ ਮਹੀਨੇ ਵੇਖੋ: ਹਰ ਮਹੀਨੇ ਵਿੱਚ ਸੰਗਰਾਂਦ, ਪੂਰਨਮਾਸ਼ੀ, ਮੱਸਿਆ ਅਤੇ ਸਾਰੇ ਦਿਨ ਹਨ; ਕਿਸੇ ਦਿਨ 'ਤੇ ਦਬਾ ਕੇ ਉਸ ਦਿਨ ਦੀ ਜਾਣਕਾਰੀ ਵੇਖੋ। ਰੰਗ: ਗੁਰਪੁਰਬ ਸੰਤਰੀ, ਇਤਿਹਾਸਕ ਦਿਹਾੜੇ ਗੂੜ੍ਹਾ ਨੀਲਾ, ਭਗਤ ਸਾਹਿਬਾਨ ਹਰਾ, ਹੋਰ ਦਿਨ ਸਲੇਟੀ। ਫ਼ੋਨ 'ਤੇ ਘੰਟੀ ਦਬਾ ਕੇ ਦੋ ਦਿਨ ਪਹਿਲਾਂ ਅਤੇ ਉਸ ਦਿਨ ਯਾਦ ਪ੍ਰਾਪਤ ਕਰੋ: ਬੰਦ (ਸ਼ੁਰੂ ਵਿੱਚ), ਸਿਰਫ਼ ਗੁਰਪੁਰਬ, ਜਾਂ ਗੁਰਪੁਰਬ, ਇਤਿਹਾਸਕ ਦਿਹਾੜੇ ਅਤੇ ਭਗਤ ਸਾਹਿਬਾਨ। ਕੈਲੰਡਰ ਹਰ ਸਾਲ ਨਵੀਂ ਜੰਤਰੀ ਤੋਂ ਨਵਾਂ ਹੁੰਦਾ ਹੈ ਅਤੇ ਆਪਣੇ ਆਪ ਡਾਊਨਲੋਡ ਹੋ ਜਾਂਦਾ ਹੈ।",
+    },
+    "backup": {
+      "title": "੧੦. ਬੈਕਅੱਪ ਅਤੇ ਵਾਪਸੀ (Backup & Restore)",
+      "description":
+          "ਆਪਣੇ ਟਰੈਕਰ, ਪ੍ਰਕਰਣ, ਖੋਜਾਂ ਦਾ ਇਤਿਹਾਸ ਅਤੇ ਸੈਟਿੰਗਾਂ (ਟੈਬਾਂ ਦਾ ਕ੍ਰਮ, ਬਾਣੀਆਂ ਦਾ ਕ੍ਰਮ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਯਾਦਾਂ) ਸੰਭਾਲ ਕੇ ਰੱਖੋ। ਇਸ ਪੰਨੇ ਦੇ ਉੱਪਰ 'Backup & Restore' ਵਿੱਚ 'Export backup' ਦਬਾਓ: ਇੱਕ ਛੋਟੀ ਫਾਈਲ ਬਣਦੀ ਹੈ, ਜਿਸ ਨੂੰ Google Drive ਵਿੱਚ ਸੰਭਾਲੋ ਜਾਂ WhatsApp / ਈਮੇਲ ਰਾਹੀਂ ਆਪਣੇ ਆਪ ਨੂੰ ਭੇਜੋ। ਐਪ ਦੁਬਾਰਾ ਇੰਸਟਾਲ ਕਰਨ ਤੋਂ ਬਾਅਦ, ਨਵੇਂ ਫ਼ੋਨ ਵਿੱਚ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ 'Import backup' ਦਬਾ ਕੇ ਉਹ ਫਾਈਲ ਚੁਣੋ: ਇਸ ਡਿਵਾਈਸ ਦਾ ਡਾਟਾ ਬੈਕਅੱਪ ਵਾਲੇ ਡਾਟੇ ਨਾਲ ਬਦਲ ਜਾਂਦਾ ਹੈ ਅਤੇ ਐਪ ਮੁੜ ਖੁੱਲ੍ਹਦੀ ਹੈ। Android ਵਿੱਚ, ਜੇ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ Google backup ਚਾਲੂ ਹੈ, ਤਾਂ ਫ਼ੋਨ ਆਪਣੇ ਆਪ ਵੀ ਇੱਕ ਕਾਪੀ ਰੱਖਦਾ ਹੈ ਅਤੇ ਐਪ ਦੁਬਾਰਾ ਇੰਸਟਾਲ ਕਰਨ 'ਤੇ ਵਾਪਸ ਲੈ ਆਉਂਦਾ ਹੈ। ਗੁਰਬਾਣੀ ਦੇ ਡਾਟਾਬੇਸ ਬੈਕਅੱਪ ਵਿੱਚ ਨਹੀਂ ਹੁੰਦੇ: ਉਹਨਾਂ ਨੂੰ ਐਪ ਵਿੱਚ ਦੁਬਾਰਾ ਡਾਊਨਲੋਡ ਕਰੋ।",
     },
   };
 
@@ -334,6 +356,8 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                   ),
                 ),
               ],
+              const SizedBox(height: 12),
+              _buildBackupCard(cs, cardColor, isBold),
 
               const SizedBox(height: 32),
               const Divider(),
@@ -691,7 +715,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
 
   /// Guide sections in display order, with their icons.
   static const _featureKeys = [
-    'search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker', 'reminders', 'hukamnama', 'calendar',
+    'search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker', 'reminders', 'hukamnama', 'calendar', 'backup',
   ];
   static const _featureIcons = [
     Icons.search,
@@ -703,6 +727,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     Icons.notifications_active_outlined,
     Icons.wb_sunny_outlined,
     Icons.calendar_month_outlined,
+    Icons.settings_backup_restore,
   ];
 
   /// Copies [text] and confirms it in a SnackBar.
@@ -1004,6 +1029,184 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       const SnackBar(content: Text('Offline data removed. Download the Gurbani databases again to use the app.')),
     );
   }
+
+  // ------------------------------------------------------------ Backup & Restore
+
+  /// Export / Import of the user's own data as one file (docs/flows/app/backup_restore.md).
+  Widget _buildBackupCard(ColorScheme cs, Color cardColor, bool isBold) {
+    final isAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    final textStyle = TextStyle(
+      fontSize: 13,
+      color: cs.onSurfaceVariant,
+      fontWeight: isBold ? boldWeight : FontWeight.normal,
+    );
+    return Card(
+      color: cardColor,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: cs.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.settings_backup_restore, color: cs.primary, size: 28),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    'Backup & Restore',
+                    style: TextStyle(fontSize: 16, fontWeight: isBold ? boldWeight : FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Save your Trackers, Prakarans, history and settings (tab order, Bani order, text sizes…) '
+              'in one file. Keep it in Google Drive, WhatsApp or email, and import it after reinstalling '
+              '${kIsWeb ? 'or on your phone' : 'or on a new phone'}.',
+              style: textStyle,
+            ),
+            if (isAndroid) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Android also keeps a copy in your Google account (if Google backup is on in the phone\'s '
+                'settings) and brings it back by itself when you install the app again.',
+                style: textStyle,
+              ),
+            ],
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Builder(
+                  // Its own context: the share menu on iPad points at this button.
+                  builder: (buttonContext) => FilledButton.icon(
+                    onPressed: _backupBusy ? null : () => _exportBackup(buttonContext),
+                    icon: const Icon(Icons.upload_file),
+                    label: Text('Export backup', style: TextStyle(fontWeight: isBold ? strongBoldWeight : FontWeight.bold)),
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _backupBusy ? null : _importBackup,
+                  icon: const Icon(Icons.restore),
+                  label: Text('Import backup', style: TextStyle(fontWeight: isBold ? strongBoldWeight : FontWeight.bold)),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _exportBackup(BuildContext buttonContext) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final box = buttonContext.findRenderObject() as RenderBox?;
+    final origin = box == null || !box.hasSize ? null : box.localToGlobal(Offset.zero) & box.size;
+    setState(() => _backupBusy = true);
+    try {
+      await ref.read(userDataReadyProvider.future);
+      final now = DateTime.now();
+      final text = await UserBackup.export(ref.read(userTrackerDatabaseProvider), now: now);
+      final result = await saveBackupFile(backupFileName(now), text, origin: origin);
+      if (result == BackupSaveResult.cancelled) return;
+      messenger.showSnackBar(SnackBar(
+        content: Text(kIsWeb
+            ? 'Backup downloaded (${backupFileName(now)}). Keep it somewhere safe.'
+            : 'Backup made: ${backupFileName(now)}. Keep it somewhere safe (e.g. Google Drive).'),
+      ));
+    } catch (e) {
+      print('${AppConstants.logTag} BACKUP: export failed: $e');
+      messenger.showSnackBar(const SnackBar(content: Text('Could not make the backup. Please try again.')));
+    } finally {
+      if (mounted) setState(() => _backupBusy = false);
+    }
+  }
+
+  Future<void> _importBackup() async {
+    final String? text;
+    try {
+      text = await pickBackupFile();
+    } catch (e) {
+      print('${AppConstants.logTag} BACKUP: picking a file failed: $e');
+      if (mounted) await _backupMessage('Could not open the file', 'Please try again, or choose another file.');
+      return;
+    }
+    if (text == null || !mounted) return; // cancelled
+
+    final BackupFile backup;
+    try {
+      backup = UserBackup.parse(text);
+    } on BackupException catch (e) {
+      await _backupMessage('Not a backup', e.message);
+      return;
+    }
+    if (!mounted) return;
+
+    final made = backup.createdAt == null ? '' : ' made on ${DateFormat('d MMM yyyy, HH:mm').format(backup.createdAt!)}';
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Restore this backup?'),
+        content: SingleChildScrollView(
+          child: Text(
+            'Backup$made:\n'
+            '${backup.summary.lines.map((l) => '• $l').join('\n')}\n\n'
+            'This replaces the Trackers, Prakarans, history and settings on this '
+            '${kIsWeb ? 'browser' : 'device'} with the ones in the backup. '
+            'The Gurbani databases are not changed.',
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Restore')),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+
+    setState(() => _backupBusy = true);
+    try {
+      await ref.read(userDataReadyProvider.future);
+      await UserBackup.import(ref.read(userTrackerDatabaseProvider), backup);
+      // The restored reminder choices may differ: clear this device's schedule; after the
+      // reload the app schedules them again from the restored choices.
+      if (ReminderScheduler.isSupported) {
+        try {
+          await ref.read(reminderSchedulerProvider).cancelAll();
+          await ref.read(calendarReminderSchedulerProvider).cancelAll();
+        } catch (e) {
+          print('${AppConstants.logTag} BACKUP: cancelling reminders failed: $e');
+        }
+      }
+    } on BackupException catch (e) {
+      print('${AppConstants.logTag} BACKUP: import failed: $e');
+      if (mounted) {
+        setState(() => _backupBusy = false);
+        await _backupMessage('Could not restore', 'This backup could not be restored. Nothing was changed.');
+      }
+      return;
+    }
+    if (!mounted) return;
+    await _backupMessage('Backup restored 🙏', 'The app now reloads with your Trackers, Prakarans and settings.');
+    // Fresh start of the whole app, so every screen reads the restored data.
+    if (mounted) AppRestart.restart(context);
+  }
+
+  Future<void> _backupMessage(String title, String message) => showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(title),
+          content: SingleChildScrollView(child: Text(message)),
+          actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+        ),
+      );
 
   Future<void> _confirmDeleteVoiceModel(VoiceModelDownloadNotifier notifier) async {
     final yes = await showDialog<bool>(

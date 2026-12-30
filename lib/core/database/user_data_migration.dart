@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../constants/app_constants.dart';
 import '../di/core_providers.dart';
@@ -70,11 +74,37 @@ class UserDataMigration {
   }
 }
 
+/// Android's own backup (Google Drive) restores user_tracker.sqlite when the app is
+/// installed again or on a new phone, but not the reminders scheduled on the old phone.
+/// A small marker file (not backed up) tells a new install apart: there, the "scheduled
+/// on" stamps are removed so the reminders are scheduled again. Rules:
+/// android/app/src/main/res/xml/backup_rules.xml, docs/flows/app/backup_restore.md.
+class NewInstallCheck {
+  static const _marker = '.install_marker';
+
+  /// Same keys as SettingsDataSource.remindersScheduledOnKey / calendarRemindersScheduledOnKey.
+  static const stampKeys = ['daily_reminders_scheduled_on', 'calendar_reminders_scheduled_on'];
+
+  static Future<void> run(LocalDatabase userDb) async {
+    if (kIsWeb) return; // the browser's storage is not backed up
+    try {
+      final marker = File(p.join((await getApplicationDocumentsDirectory()).path, _marker));
+      if (await marker.exists()) return;
+      await userDb.transaction((e) => e.runCustom(
+            'DELETE FROM app_metadata WHERE key IN (${List.filled(stampKeys.length, '?').join(', ')})',
+            stampKeys,
+          ));
+      await marker.writeAsString(DateTime.now().toUtc().toIso8601String());
+    } catch (e) {
+      debugPrint('${AppConstants.logTag} USER_DATA: new-install check failed: $e');
+    }
+  }
+}
+
 /// Completes once the one-time move has run. Settings and search history wait
 /// for it, so an updated app never shows defaults instead of the user's choices.
-final userDataReadyProvider = FutureProvider<void>((ref) {
-  return UserDataMigration.run(
-    shabadDb: ref.watch(shabadDatabaseProvider),
-    userDb: ref.watch(userTrackerDatabaseProvider),
-  );
+final userDataReadyProvider = FutureProvider<void>((ref) async {
+  final userDb = ref.watch(userTrackerDatabaseProvider);
+  await UserDataMigration.run(shabadDb: ref.watch(shabadDatabaseProvider), userDb: userDb);
+  await NewInstallCheck.run(userDb);
 });

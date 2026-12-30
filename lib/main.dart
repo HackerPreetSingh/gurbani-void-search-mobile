@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app/app_restart.dart';
 import 'app/gurbani_search_app.dart';
 
 /// Release builds stay quiet: print() and debugPrint() lines reach the device
@@ -16,7 +17,8 @@ void main() {
     () {
       WidgetsFlutterBinding.ensureInitialized();
       print('[GURBANI_LOG] App main entry point triggered');
-      runApp(const ProviderScope(child: GurbaniSearchApp()));
+      // AppRestart: a restored backup reloads the whole app (fresh ProviderScope).
+      runApp(const AppRestart(child: ProviderScope(child: GurbaniSearchApp())));
     },
     zoneSpecification: ZoneSpecification(
       print: (self, parent, zone, line) {
