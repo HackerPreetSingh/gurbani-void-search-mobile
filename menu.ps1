@@ -88,6 +88,8 @@ do {
             if (Run-CleanAndPubGet) {
                 Write-Host "`nBuilding Web App for Firebase Hosting..." -ForegroundColor Cyan
                 flutter build web
+                # Bani pages + robots.txt + sitemap.xml for search engines (bin/build_seo_pages.dart).
+                if ($LASTEXITCODE -eq 0) { dart run bin/build_seo_pages.dart build/web }
                 if ($LASTEXITCODE -eq 0) {
                     Write-Host "`nDeploying to Firebase Hosting..." -ForegroundColor Cyan
                     firebase deploy --only hosting

@@ -72,6 +72,8 @@ Use **[docs/PROJECT_MAP.md](docs/PROJECT_MAP.md)** whenever you need to locate t
 * **[docs/flows/app/backup_restore.md](docs/flows/app/backup_restore.md)**: Backup & Restore: Export / Import file (About) and Android's own Google Drive backup (only the user's data).
 * **[docs/flows/shabad/gurbani_visibility.md](docs/flows/shabad/gurbani_visibility.md)**: Gurmukhi Tukk switch, pinch for all visible texts, Vishrams in the Hindi transliteration.
 * **[docs/flows/app/big_text_layout.md](docs/flows/app/big_text_layout.md)**: Large system text: buttons go below their text, text sizes never change.
+* **[docs/flows/shabad/voice_search_web.md](docs/flows/shabad/voice_search_web.md)**: Website voice search (own Web Speech code, the app's matcher from a ~3 MB file).
+* **[docs/flows/app/seo_pages.md](docs/flows/app/seo_pages.md)**: Website pages for search engines (one page per Bani, sitemap, Google Search Console steps).
 
 ### **Step 5: Inspect Core Database Files in `lib/core/database/`**
 * `lib/core/database/local_database.dart` (Drift ORM setup & SQLite driver)
@@ -155,7 +157,7 @@ chmod +x menu.sh
 #### **Build Menu Options**:
 1. **Clean & Fetch Dependencies**: Runs `flutter clean` & `flutter pub get`.
 2. **Build Shareable Android Release APK**: Generates `build/app/outputs/flutter-apk/app-release.apk`.
-3. **Build Web & Deploy to Firebase Hosting**: Runs `flutter build web` & `firebase deploy --only hosting`.
+3. **Build Web & Deploy to Firebase Hosting**: Runs `flutter build web`, `dart run bin/build_seo_pages.dart build/web` (Bani pages, `robots.txt`, `sitemap.xml` for search engines) & `firebase deploy --only hosting`.
 4. **Build Play Store App Bundle**: Generates `build/app/outputs/bundle/release/app-release.aab`.
 5. **Exit**.
 
@@ -175,6 +177,7 @@ dart run flutter_launcher_icons
 #### **Deploy Web App to Firebase Hosting**:
 ```bash
 flutter build web
+dart run bin/build_seo_pages.dart build/web   # Bani pages + robots.txt + sitemap.xml (search engines)
 firebase deploy --only hosting
 ```
 
@@ -267,6 +270,7 @@ Gurbani Sagar operates with **three isolated SQLite databases**:
 * **Nitnem Tracker & Spiritual Analytics**: Goal templates (Mool Mantar, Simran, Bani Count, Sehaj Path), tracking units (Raw, Maalas x108, Angs), fixed vs "No End Date" (infinite) tracking, past date logging, progress update modal, live analytics (progress bars, daily averages, expected daily targets, ahead/behind status), editing & swiping to delete logs/goals.
 * **Prakaran Custom Folders & Collections**: Two tabs (Collections = predefined, My Prakarans), sub-folders at any depth, rename/delete/reorder, deep-linked verse highlighting. Collections (Prakash Purab, Gurta Gaddi, Joti Jot, Shaheedi Purab, Festivals, Bhagto Ke Dihaare, Life Events, Sangrand, Themes) live in `assets/prakarans/predefined_prakarans.json` and are published with `./tool/upload_db.sh 8`.
 * **Hukamnama & Calendar tabs**: daily Hukamnama of Sri Harmandir Sahib (any day back to 2002, last 30 days offline); Nanakshahi calendar from the SGPC Jantri with both dates and optional Gurpurab reminders.
+* **Website** (`https://gurbani-voice-searcher.web.app`): the same app on the web; voice search in Chrome, Edge and Safari with the app's matcher (`docs/flows/shabad/voice_search_web.md`); plain pages for search engines, one per Bani in the app's look (`/banis/…`, `docs/flows/app/seo_pages.md`).
 * **Main tabs**: press and hold to reorder; with 6 tabs on a phone the bar scrolls sideways (edge arrows, one-time slide hint). Large system text: buttons move below their text (`lib/core/widgets/big_text_layout.dart`).
 * **About Section & Settings**: About has a gear icon (top right) that opens the Settings screen (Text Weight, Night Mode, Daily Path Reminders, Offline Voice Search, Gurbani databases, Backup & Restore; `docs/flows/app/settings.md`). Day/Night Mode theme toggle, Bold Text Mode switch, bundled Gurmukhi font family (`MuktaGurmukhi`), app-wide font scaling, interactive bilingual (EN/ਪੰਜਾਬੀ) feature walkthrough accordion, Web App & Apple iPhone (iOS) PWA Add-to-Home-Screen guide (`https://gurbani-voice-searcher.web.app`), and feedback email launcher (`hempreetsingh001@gmail.com`).
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -18,7 +18,36 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Offline-first Gurbani search.">
+  <!-- Same as the tag Flutter writes when it starts (it replaces this one); here for phones
+       and search engines before the app has loaded. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+
+  <!-- Search engines and link previews (WhatsApp, Facebook, X). The tab title is set back to
+       "Gurbani Sagar" by the app once it has loaded. Bani pages: bin/build_seo_pages.dart. -->
+  <title>Gurbani Sagar – Gurbani Search, Nitnem Banis, Japji Sahib Path, Hukamnama</title>
+  <meta name="description" content="Free Gurbani app: search Gurbani by voice or first letters, read Nitnem Banis like Japji Sahib, Jaap Sahib and Sukhmani Sahib with Vishrams, and today's Hukamnama.">
+  <link rel="canonical" href="https://gurbani-voice-searcher.web.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gurbani Sagar">
+  <meta property="og:title" content="Gurbani Sagar – Gurbani Search, Nitnem Banis, Hukamnama">
+  <meta property="og:description" content="Free Gurbani app: search Gurbani by voice or first letters, read Nitnem Banis with Vishrams, and today's Hukamnama.">
+  <meta property="og:url" content="https://gurbani-voice-searcher.web.app/">
+  <meta property="og:image" content="https://gurbani-voice-searcher.web.app/icons/Icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Gurbani Sagar",
+    "url": "https://gurbani-voice-searcher.web.app/",
+    "description": "Free Gurbani app: search Sri Guru Granth Sahib Ji and other Gurbani by voice or first letters, read Nitnem Banis with Vishrams, today's Hukamnama from Sri Harmandir Sahib, Nanakshahi calendar and a path tracker.",
+    "applicationCategory": "ReferenceApplication",
+    "operatingSystem": "Web, Android",
+    "inLanguage": ["pa", "en", "hi"],
+    "isAccessibleForFree": true,
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}
+  }
+  </script>
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -32,10 +61,46 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" sizes="32x32" href="favicon.png"/>
 
-  <title>Gurbani Sagar</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    /* Text for search engines, seen while the app loads; the app is drawn on top of it. */
+    #seo-intro { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1F3A5F;
+      max-width: 34rem; margin: 18vh auto 0; padding: 0 1.25rem; text-align: center; }
+    #seo-intro img { width: 72px; height: 72px; border-radius: 16px; }
+    #seo-intro h1 { font-size: 1.5rem; margin: .75rem 0 .25rem; }
+    #seo-intro p { margin: .25rem 0 1rem; color: #4a5a70; line-height: 1.5; }
+    #seo-intro nav { font-size: .9rem; line-height: 1.9; }
+    #seo-intro a { color: #1F3A5F; margin: 0 .35rem; }
+    /* No dark colours on purpose: the page behind the app stays white, as before. */
+  </style>
 </head>
 <body>
+  <div id="seo-intro">
+    <img src="icons/Icon-192.png" alt="Gurbani Sagar icon">
+    <h1>Gurbani Sagar</h1>
+    <p>Free Gurbani search by voice or first letters, Nitnem Banis with Vishrams, today's Hukamnama,
+      Nanakshahi calendar and path tracker.</p>
+    <nav aria-label="Banis">
+      <a href="banis/japji-sahib/">Japji Sahib</a>
+      <a href="banis/jaap-sahib/">Jaap Sahib</a>
+      <a href="banis/tav-prasad-savaiye/">Tav Prasad Savaiye</a>
+      <a href="banis/chaupai-sahib/">Chaupai Sahib</a>
+      <a href="banis/anand-sahib/">Anand Sahib</a>
+      <a href="banis/rehras-sahib/">Rehras Sahib</a>
+      <a href="banis/kirtan-sohila/">Kirtan Sohila</a>
+      <a href="banis/sukhmani-sahib/">Sukhmani Sahib</a>
+      <a href="banis/">All Banis</a>
+    </nav>
+  </div>
+  <script>
+    // Once the app shows, the browser ignores the intro behind it: no Tab focus, no find in page,
+    // no screen reader (inert). It stays in the page for search engines.
+    window.addEventListener('flutter-first-frame', function () {
+      var intro = document.getElementById('seo-intro');
+      if (intro) intro.inert = true;
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
