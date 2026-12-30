@@ -24,10 +24,10 @@ Files: `lib/core/database/database_download_notifier.dart` (attempts, pause, res
 Version 1.0.1+16 downloaded gzip copies (`<name>.gz`, 80 MB, both files at once, unpacked on the phone).
 At the user's wish this was removed again (revert of the `feature/fast-download` merge `ff52749`): the app
 downloads the plain files one after the other, as above. The download code is the same as in `9c13a50`.
-The `.gz` files and their `gz` entries in `db_version.json` stay online, because 1.0.1+16 phones use them;
-the upload tool no longer makes `.gz` files. Safe for later uploads: the tool writes each database entry
-in `db_version.json` fresh (no `gz`), and +16 then downloads the plain file (checked in its code). The old
-`.gz` files can be deleted online after such an upload.
+The `.gz` files were then **deleted online** (GitHub Releases + Vercel) and the `gz` entries removed from
+`db_version.json` on both (2026-12-30, checked: `.gz` = 404, plain files 200, same SHA-256). Phones with
+1.0.1+16 see no `gz` entry and download the plain files (checked in its code); the upload tool no longer
+makes `.gz` files.
 
 ## Tested 2026-12-29
 Phone SM-S711B (Android 16, release build with `--dart-define=RELEASE_LOGS=true`): home screen during the
