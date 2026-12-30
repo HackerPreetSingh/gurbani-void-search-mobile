@@ -27,24 +27,11 @@ abstract final class AppConstants {
   static const String _vercelVoiceModelUrl =
       'https://9adxmnfutozpuzyq.public.blob.vercel-storage.com/ggml-surt-small-v3-q8_0.bin';
 
-  /// Testing only (`--dart-define=DB_TEST_BASE=http://127.0.0.1:8088`): the databases and
-  /// db_version.json come from this one server instead (e.g. a local test server).
-  static const String _dbTestBase = String.fromEnvironment('DB_TEST_BASE');
-
   static List<String> _hosts(String github, String vercel) => githubFirst ? [github, vercel] : [vercel, github];
 
-  static List<String> _dbHosts(String file, String github, String vercel) =>
-      _dbTestBase.isNotEmpty ? ['$_dbTestBase/$file'] : _hosts(github, vercel);
-
   /// Download URLs, in the order they are tried.
-  static final List<String> shabadDownloadUrls =
-      _dbHosts(shabadDbFile, '$_githubReleaseBase/$shabadDbFile', _vercelShabadUrl);
-  static final List<String> nitnemDownloadUrls =
-      _dbHosts(nitnemDbFile, '$_githubReleaseBase/$nitnemDbFile', _vercelNitnemUrl);
-
-  /// The same databases gzip-compressed (`<name>.gz` next to each file, made by
-  /// tool/upload_db): about 4x smaller to download, unpacked on the phone.
-  static List<String> compressedUrls(List<String> urls) => [for (final u in urls) '$u.gz'];
+  static final List<String> shabadDownloadUrls = _hosts('$_githubReleaseBase/$shabadDbFile', _vercelShabadUrl);
+  static final List<String> nitnemDownloadUrls = _hosts('$_githubReleaseBase/$nitnemDbFile', _vercelNitnemUrl);
   static final List<String> voiceModelDownloadUrls =
       _hosts('$_githubReleaseBase/$voiceModelFile', _vercelVoiceModelUrl);
 
@@ -63,8 +50,7 @@ abstract final class AppConstants {
   static final List<String> calendarDownloadUrls = _hosts('$_githubReleaseBase/$calendarFile', _vercelCalendarUrl);
 
   /// db_version.json (written by tool/upload_db): size and SHA-256 of every file.
-  static final List<String> manifestUrls = _dbHosts(
-    'db_version.json',
+  static final List<String> manifestUrls = _hosts(
     '$_githubReleaseBase/db_version.json',
     'https://9adxmnfutozpuzyq.public.blob.vercel-storage.com/db_version.json',
   );

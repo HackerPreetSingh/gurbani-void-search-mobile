@@ -292,7 +292,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                             ),
                             Text(
                               'Shabads (Sri Guru Granth Sahib Ji, Dasam Granth, Vaaran…) and Nitnem Banis, '
-                              'about 330 MB on the phone (about 80 MB to download). Download them again to get the latest corrections.',
+                              'about 330 MB. Download them again to get the latest corrections.',
                               style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? boldWeight : FontWeight.normal),
                             ),
                           ],
@@ -1083,9 +1083,8 @@ class _ManualDownloadView extends ConsumerWidget {
           Icon(Icons.cloud_download, size: 48, color: cs.primary),
           const SizedBox(height: 16),
           const Text(
-            'Downloads the latest Shabads database (about 270 MB) and Nitnem database (about 60 MB), '
-            'compressed to about 80 MB, and replaces the ones on this phone. Your settings, history, '
-            'Trackers and Prakarans are kept.\n\n'
+            'Downloads the latest Shabads database (about 270 MB) and Nitnem database (about 60 MB) '
+            'and replaces the ones on this phone. Your settings, history, Trackers and Prakarans are kept.\n\n'
             'Use Wi-Fi if you can.',
             textAlign: TextAlign.center,
           ),
@@ -1101,7 +1100,7 @@ class _ManualDownloadView extends ConsumerWidget {
           ElevatedButton(
             onPressed: () => downloadNotifier.downloadDatabase(),
             style: ElevatedButton.styleFrom(backgroundColor: cs.primary, foregroundColor: cs.onPrimary),
-            child: const Text('Download (about 80 MB)'),
+            child: const Text('Download (about 330 MB)'),
           ),
         ] else if (downloadState.status == DownloadStatus.success) ...[
           const Icon(Icons.check_circle, size: 48, color: Colors.green),
