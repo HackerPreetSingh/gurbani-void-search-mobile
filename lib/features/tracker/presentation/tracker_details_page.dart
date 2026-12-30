@@ -20,7 +20,9 @@ class TrackerDetailsPage extends ConsumerWidget {
 
     return trackersAsync.when(
       data: (trackers) {
-        final goal = trackers.firstWhere((t) => t.id == trackerId);
+        final goal = trackers.where((t) => t.id == trackerId).firstOrNull;
+        // Just deleted: the page closes in a moment, show nothing meanwhile.
+        if (goal == null) return const Scaffold();
         final dailyAggsAsync = ref.watch(trackerDailyAggsProvider(trackerId));
 
         return Scaffold(
