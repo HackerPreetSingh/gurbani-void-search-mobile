@@ -428,12 +428,16 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                             children: [
                               Icon(Icons.open_in_new, size: 18, color: cs.primary),
                               const SizedBox(width: 8),
-                              Text(
-                                'gurbani-sagar.web.app',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: appWeight(FontWeight.bold),
-                                  color: cs.primary,
+                              // Flexible: with large text (font 2.0) the link wraps
+                              // instead of overflowing the card.
+                              Flexible(
+                                child: Text(
+                                  'gurbani-sagar.web.app',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: appWeight(FontWeight.bold),
+                                    color: cs.primary,
+                                  ),
                                 ),
                               ),
                             ],
