@@ -1,8 +1,10 @@
 // Vishrams from the Shabad OS database, in our `visraams` format.
 //
 // Shabad OS writes the pauses into the Gurmukhi text itself, right after a word:
-// ';' = main Vishram, ',' or '.' = short pause (Yamki). Ours (BaniDB's format) is
-// JSON with the word index: [{"p": 3, "t": "y"}, {"p": 6, "t": "v"}].
+// ';' = main Vishram, ',' or '.' = short pause (Yamki), except that in a Tukk without
+// ';' its ',' IS the main Vishram (BaniDB marks it so in 106 of 109 Sri Guru Granth
+// Sahib Ji Tukks and 48 of 50 Dasam Tukks where both have marks; checked 2026-12-30).
+// Ours (BaniDB's format) is JSON with the word index: [{"p": 3, "t": "y"}, {"p": 6, "t": "v"}].
 // Example: "ਸੋ ਦਰੁ ਤੇਰਾ ਕੇਹਾ, ਸੋ ਘਰੁ ਕੇਹਾ; ਜਿਤੁ ਬਹਿ ਸਰਬ ਸਮਾਲੇ ॥"
 //          → [{"p":3,"t":"y"},{"p":6,"t":"v"}] (same as BaniDB for this Tukk).
 
@@ -39,9 +41,16 @@ String matchKey(String text) {
 /// The pauses of a Shabad OS Tukk as (n-th real word, 'v' | 'y'), or empty when it has none.
 List<({int n, String t})> pausesOf(String shabadOsText) {
   final ws = words(shabadOsText);
+  // No ';' in the Tukk: its ',' is the main Vishram, not a short pause.
+  final comma = shabadOsText.contains(';') ? 'y' : 'v';
   return [
     for (final (n, i) in _wordIndexes(ws).indexed)
-      if (ws[i].contains(';')) (n: n, t: 'v') else if (ws[i].contains(',') || ws[i].contains('.')) (n: n, t: 'y'),
+      if (ws[i].contains(';'))
+        (n: n, t: 'v')
+      else if (ws[i].contains(','))
+        (n: n, t: comma)
+      else if (ws[i].contains('.'))
+        (n: n, t: 'y'),
   ];
 }
 

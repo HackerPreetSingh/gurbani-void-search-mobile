@@ -16,6 +16,19 @@ void main() {
     );
   });
 
+  test('a Tukk with only commas: the comma is the main Vishram (as BaniDB marks it)', () {
+    // BaniDB: ਤਵ ਸਰਬ ਨਾਮ ਕਥੈ ਕਵਨ[main] ਕਰਮ ਨਾਮ ਬਰਨਤ ਸੁਮਤਿ ॥੧॥
+    expect(visraamsFor('ਤਵ ਸਰਬ ਨਾਮ ਕਥੈ ਕਵਨ ਕਰਮ ਨਾਮ ਬਰਨਤ ਸੁਮਤਿ ॥੧॥', 'ਤਵ ਸਰਬ ਨਾਮ ਕਥੈ ਕਵਨ, ਕਰਮ ਨਾਮ ਬਰਨਤ ਸੁਮਤਿ ॥੧॥'),
+        '[{"p":4,"t":"v"}]');
+    expect(visraamsFor('ਹੁਜਰੇ ਕੁਲਫ ਕਲੀਦ ਜੁਹਦ ਕਮਾਵਹੀ।', 'ਹੁਜਰੇ ਕੁਲਫ ਕਲੀਦ, ਜੁਹਦ ਕਮਾਵਹੀ ।'), '[{"p":2,"t":"v"}]');
+  });
+
+  test('commas next to a main Vishram stay short pauses', () {
+    // BaniDB: ਆਦਿ ਦੇਵ[short] ਅਨਾਦਿ ਮੂਰਤਿ[main] ਥਾਪਿਓ ਸਬੈ ਜਿਂਹ ਥਾਪਿ ॥
+    expect(visraamsFor('ਆਦਿ ਦੇਵ ਅਨਾਦਿ ਮੂਰਤਿ ਥਾਪਿਓ ਸਬੈ ਜਿਂਹ ਥਾਪਿ ॥', 'ਆਦਿ ਦੇਵ, ਅਨਾਦਿ ਮੂਰਤਿ; ਥਾਪਿਓ ਸਬੈ ਜਿਂਹ ਥਾਪਿ ॥'),
+        '[{"p":1,"t":"y"},{"p":3,"t":"v"}]');
+  });
+
   test('danda written with or without a space', () {
     expect(visraamsFor('ਅਖੀ ਅੰਦਰਿ ਦੇਖਦਾ ਸਭ ਚੋਜ ਵਿਡਾਣਾ।', 'ਅਖੀ ਅੰਦਰਿ ਦੇਖਦਾ; ਸਭ ਚੋਜ ਵਿਡਾਣਾ ।'), '[{"p":2,"t":"v"}]');
   });
