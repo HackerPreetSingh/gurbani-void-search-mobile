@@ -51,10 +51,42 @@ accessibility 100, best practices 100 (after the app-look update, 2026-12-30). P
    `https://gurbani-voice-searcher.web.app/` → verify with "HTML tag" (its `content` value goes into
    `web/index.html` as `<meta name="google-site-verification" content="…">`, then deploy).
    Done 2026-12-30: the tag is in `web/index.html` (keep it there, or Search Console loses access).
-2. Sitemaps → submit `sitemap.xml`. URL inspection → "Request indexing" for the main Bani pages.
+2. Sitemaps → submit `sitemap.xml` (covers all 106 pages; no daily limit). URL inspection →
+   "Request indexing" for the main pages, **one per day** (see the queue below).
 3. Bing Webmaster Tools: "Import from Google Search Console".
 4. Links from other places help most: the Play Store listing (once public), Gurdwara websites,
    Sikh groups and forums.
+
+## Request indexing queue: ONE address per day (IMPORTANT, remind the user)
+On 2026-12-30 Search Console said "quota exceeded" after one request: this site can request indexing for
+**only one address per day**. Every session: remind the user of the next address below, and tick it here
+when the user says it is done. Everything else is found through the sitemap anyway (just slower).
+
+| # | Address | Done |
+|---|---------|------|
+| 1 | https://gurbani-voice-searcher.web.app/ | 2026-12-30 (first request; user to confirm which one) |
+| 2 | https://gurbani-voice-searcher.web.app/banis/ | |
+| 3 | https://gurbani-voice-searcher.web.app/banis/japji-sahib/ | |
+| 4 | https://gurbani-voice-searcher.web.app/banis/rehras-sahib/ | |
+| 5 | https://gurbani-voice-searcher.web.app/banis/kirtan-sohila/ | |
+| 6 | https://gurbani-voice-searcher.web.app/banis/sukhmani-sahib/ | |
+| 7 | https://gurbani-voice-searcher.web.app/banis/jaap-sahib/ | |
+| 8 | https://gurbani-voice-searcher.web.app/banis/chaupai-sahib/ | |
+| 9 | https://gurbani-voice-searcher.web.app/banis/anand-sahib/ | |
+| 10 | https://gurbani-voice-searcher.web.app/banis/tav-prasad-savaiye/ | |
+| 11 | https://gurbani-voice-searcher.web.app/banis/ardas/ | |
+| 12 | https://gurbani-voice-searcher.web.app/banis/asa-di-vaar/ | |
+| 13 | https://gurbani-voice-searcher.web.app/banis/dukh-bhanjani-sahib/ | |
+| 14 | https://gurbani-voice-searcher.web.app/banis/shabad-hazare/ | |
+| 15 | https://gurbani-voice-searcher.web.app/banis/aarti/ | |
+| 16 | https://gurbani-voice-searcher.web.app/banis/laavan/ | |
+| 17 | https://gurbani-voice-searcher.web.app/banis/salok-mahalla-9/ | |
+| 18 | https://gurbani-voice-searcher.web.app/banis/akal-ustat/ | |
+| 19 | https://gurbani-voice-searcher.web.app/banis/chandi-di-vaar/ | |
+| 20 | https://gurbani-voice-searcher.web.app/banis/barah-maha-majh/ | |
+
+After these 20, stop: the other pages come through the sitemap. Check Search Console → Pages (indexed
+count) and Performance (searches that bring visitors) about once a week instead.
 
 ## Cost limit
 Firebase's free plan has a daily download limit (check the exact number in the Firebase console →
