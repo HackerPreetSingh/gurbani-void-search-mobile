@@ -19,8 +19,7 @@ width, button under it). At normal text size nothing changes.
 - Tests: `test/core/big_text_layout_test.dart`.
 
 ## Where it is used
-- About: database card ("Download again" below the text), Night Mode / Daily Path reminders / Offline
-  Voice switches, Feature Guide title + EN/ਪੰਜਾਬੀ switch, download sheet title (wraps).
+- About: Night Mode / Daily Path reminders / Offline Voice switches, Feature Guide title + EN/ਪੰਜਾਬੀ switch, download sheet title (wraps).
 - Gear dialog (`display_settings_dialog.dart`, `gurbani_settings_control.dart`): "Gurbani Text" +
   Normal/Bold, each text row (- size + and switch below the name); Maryada and Teeka dropdowns grow
   with the text (`itemHeight` null only with large text, 48 at normal size).
@@ -35,6 +34,11 @@ width, button under it). At normal text size nothing changes.
 - Gear dialog at normal size: "SGPC / Darbar Sahib (Default)" was cut (2 lines in a 48 px item) on
   narrow phones. The dropdown items now always grow with their text (`itemHeight: null`, still at
   least 48); one-line names look the same as before.
+
+- About "Gurbani Databases (offline)" card (user's wish 2026-12-30, `fix/download-card-layout`): on the
+  user's SM-S741B the text beside "Download again" showed 1-2 words per line (12 letters at 14 px is too
+  little for a long text, and Bold is wider). The card no longer uses `AdaptiveActionRow`: title beside
+  the icon, the text over the full width and the button **always below** it (same look as the Backup card).
 
 ## Testing
 `adb shell settings put system font_scale 2.0` (back to 1.0 afterwards); check About, gear dialog

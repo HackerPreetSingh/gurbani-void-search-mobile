@@ -328,24 +328,31 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  // Large system text: the button goes below the text.
-                  child: AdaptiveActionRow(
-                      leading: Icon(Icons.cloud_download_outlined, color: cs.primary, size: 28),
-                      content: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
+                  // Title beside the icon, the text over the full width, the button always below it
+                  // (beside the text it left only 1-2 words per line on narrow phones).
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.cloud_download_outlined, color: cs.primary, size: 28),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Text(
                               'Gurbani Databases (offline)',
                               style: TextStyle(fontSize: 16, fontWeight: isBold ? boldWeight : FontWeight.w600),
                             ),
-                            Text(
-                              'Shabads (Sri Guru Granth Sahib Ji, Dasam Granth, Vaaran…) and Nitnem Banis, '
-                              'about 330 MB. Download them again to get the latest corrections.',
-                              style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? boldWeight : FontWeight.normal),
-                            ),
-                          ],
-                        ),
-                      action: ElevatedButton(
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Shabads (Sri Guru Granth Sahib Ji, Dasam Granth, Vaaran…) and Nitnem Banis, '
+                        'about 330 MB. Download them again to get the latest corrections.',
+                        style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? boldWeight : FontWeight.normal),
+                      ),
+                      const SizedBox(height: 10),
+                      ElevatedButton(
                         onPressed: () => _showDownloadDialog(context),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: cs.primary,
@@ -355,6 +362,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                         ),
                         child: Text('Download again', style: TextStyle(fontWeight: isBold ? strongBoldWeight : FontWeight.bold)),
                       ),
+                    ],
                   ),
                 ),
               ),
