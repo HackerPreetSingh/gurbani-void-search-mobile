@@ -3,7 +3,7 @@
 // ORIGINAL STABLE BASELINE (UNCOMMENT THIS BLOCK TO ROLLBACK)
 // =============================================================================
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PinchToZoomWrapper extends StatefulWidget {
   final Widget child;
@@ -56,7 +56,7 @@ class _PinchToZoomWrapperState extends State<PinchToZoomWrapper> {
 // =============================================================================
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../settings/domain/models/display_settings.dart';
 

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Loading state for the Prakarans / Collections lists. Usually gone in a moment; when it
 /// takes longer (the Collections are being set up on this phone for the first time, or a

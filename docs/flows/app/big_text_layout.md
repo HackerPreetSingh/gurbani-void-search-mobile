@@ -14,6 +14,8 @@ width, button under it). At normal text size nothing changes.
   Its intrinsic sizes use the children's intrinsics, not their dry layout (SegmentedButton fails in a
   dry layout, and AlertDialog asks for these sizes).
 - `AdaptiveSwitchListTile`: a plain `SwitchListTile` when the text fits; else icon on top, text, switch below.
+  Its limit is **22 letters** (`minLetters`), not 12 (user's wish 2026-12-30: About's Night Mode / Daily Path
+  reminders / Offline Voice rows showed 2-3 words per line at font scale 2.0). At normal size nothing changes.
 - `WrapRow`: two short texts side by side (spaceBetween / spaceAround / center) that wrap to the
   next line instead of overflowing. `spacing` = the old `SizedBox` gap, so normal text looks the same.
 - Tests: `test/core/big_text_layout_test.dart`.

@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class VishramService {
   /// Hindi transliteration with the Vishram colours of its Gurmukhi Tukk. The Vishram

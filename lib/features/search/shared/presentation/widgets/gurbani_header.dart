@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/gurbani_search_result.dart';
 import '../../../../settings/domain/models/display_settings.dart';
 
