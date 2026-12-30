@@ -18,9 +18,9 @@ settings.md, versions.md, backup_restore.md, big_text_layout.md, seo_pages.md (w
 Console), docs/flows/shabad/voice_search_web.md (website voice search).
 
 IMPORTANT, every session: Google Search Console lets me "Request indexing" for only ONE address per day
-(quota). At the start of each session (and again when we finish), remind me of the next address to
-submit from the queue in docs/flows/app/seo_pages.md ("Request indexing queue"), ask whether I did the
-previous one, and tick it there when I say it is done.
+(in total, all my sites). My general list is ~/SEARCH_CONSOLE_TODO.md (not in this repo). At the start of
+each session (and when we finish), remind me of the next open address there, ask whether I did the last
+one, and write the date in its "Done" column when I say it is done.
 
 Rules: keep replies short and simple, use respectful words (Tukk, not "line"), ask questions as short
 plain text. Plan first and wait for my OK unless I say "go ahead"; analysis requests are analysis only.
@@ -43,8 +43,8 @@ the old databases are backed up locally, on GitHub (release offline-data-backup-
 
 Next tasks:
 0. Website: I try voice search in Safari. Search Console: verified with the tag in web/index.html
-   (keep it); sitemap.xml submitted by me; Request indexing ONE address per day from the queue in
-   docs/flows/app/seo_pages.md (remind me, see IMPORTANT above). Bing: import from Google.
+   (keep it); sitemap.xml submitted by me; Request indexing ONE address per day from ~/SEARCH_CONSOLE_TODO.md
+   (remind me, see IMPORTANT above; no Gurbani Sagar page done yet). Bing: import from Google.
    I upload AAB 1.0.1+18 to Play (notes block in docs/PLAY_RELEASE_NOTES.md).
 1. Install build/app/outputs/flutter-apk/app-release.apk (1.0.1+18) on my SM-S741B when I connect it,
    WITHOUT backing up first (I want to test Import): adb install -r.

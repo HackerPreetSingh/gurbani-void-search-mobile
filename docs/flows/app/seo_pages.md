@@ -57,36 +57,12 @@ accessibility 100, best practices 100 (after the app-look update, 2026-12-30). P
 4. Links from other places help most: the Play Store listing (once public), Gurdwara websites,
    Sikh groups and forums.
 
-## Request indexing queue: ONE address per day (IMPORTANT, remind the user)
-On 2026-12-30 Search Console said "quota exceeded" after one request: this site can request indexing for
-**only one address per day**. Every session: remind the user of the next address below, and tick it here
-when the user says it is done. Everything else is found through the sitemap anyway (just slower).
-
-| # | Address | Done |
-|---|---------|------|
-| 1 | https://gurbani-voice-searcher.web.app/ | 2026-12-30 (first request; user to confirm which one) |
-| 2 | https://gurbani-voice-searcher.web.app/banis/ | |
-| 3 | https://gurbani-voice-searcher.web.app/banis/japji-sahib/ | |
-| 4 | https://gurbani-voice-searcher.web.app/banis/rehras-sahib/ | |
-| 5 | https://gurbani-voice-searcher.web.app/banis/kirtan-sohila/ | |
-| 6 | https://gurbani-voice-searcher.web.app/banis/sukhmani-sahib/ | |
-| 7 | https://gurbani-voice-searcher.web.app/banis/jaap-sahib/ | |
-| 8 | https://gurbani-voice-searcher.web.app/banis/chaupai-sahib/ | |
-| 9 | https://gurbani-voice-searcher.web.app/banis/anand-sahib/ | |
-| 10 | https://gurbani-voice-searcher.web.app/banis/tav-prasad-savaiye/ | |
-| 11 | https://gurbani-voice-searcher.web.app/banis/ardas/ | |
-| 12 | https://gurbani-voice-searcher.web.app/banis/asa-di-vaar/ | |
-| 13 | https://gurbani-voice-searcher.web.app/banis/dukh-bhanjani-sahib/ | |
-| 14 | https://gurbani-voice-searcher.web.app/banis/shabad-hazare/ | |
-| 15 | https://gurbani-voice-searcher.web.app/banis/aarti/ | |
-| 16 | https://gurbani-voice-searcher.web.app/banis/laavan/ | |
-| 17 | https://gurbani-voice-searcher.web.app/banis/salok-mahalla-9/ | |
-| 18 | https://gurbani-voice-searcher.web.app/banis/akal-ustat/ | |
-| 19 | https://gurbani-voice-searcher.web.app/banis/chandi-di-vaar/ | |
-| 20 | https://gurbani-voice-searcher.web.app/banis/barah-maha-majh/ | |
-
-After these 20, stop: the other pages come through the sitemap. Check Search Console → Pages (indexed
-count) and Performance (searches that bring visitors) about once a week instead.
+## Request indexing: ONE address per day (IMPORTANT, remind the user)
+Search Console allows only one "Request indexing" per day, in total across the user's websites (on
+2026-12-30 the day's request went to another site). The order and the "Done" dates are kept in ONE general
+list outside this repo: `~/SEARCH_CONSOLE_TODO.md` (all sites; Gurbani Sagar: main page, `/banis/`, then
+the Nitnem and popular Bani pages). Every session: remind the user of the next open row and write the date
+there when they say it is done. The sitemap covers all 106 pages anyway.
 
 ## Cost limit
 Firebase's free plan has a daily download limit (check the exact number in the Firebase console →
