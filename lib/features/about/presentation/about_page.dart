@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../app/app_restart.dart';
 import '../../../core/constants/app_constants.dart';
@@ -31,13 +32,16 @@ class AboutPage extends ConsumerStatefulWidget {
 class _AboutPageState extends ConsumerState<AboutPage> {
   int _expandedIndex = -1; // Default all features closed by default
   bool _backupBusy = false; // export / import running
+  final Future<PackageInfo> _packageInfo = PackageInfo.fromPlatform();
   bool _isPunjabiLanguage = false; // Language toggle for walkthrough
 
   static const Map<String, Map<String, String>> _walkthroughEnglish = {
     "search": {
       "title": "1. Shabad Search & Custom Keyboard",
       "description":
-          "Search instantly across Sri Guru Granth Sahib Ji, Dasam Bani, and Vaaran Bhai Gurdas Ji with zero internet required.\n\n"
+          "Search Sri Guru Granth Sahib Ji, Dasam Bani, the Vaaran of Bhai Gurdas Ji and Bhai Gurdas Singh Ji, the Bani of Bhai Nand Lal Ji and Amrit Keertan. "
+          "Once the Gurbani databases are downloaded (see the top of this page), search works without internet; the web version searches online.\n\n"
+          "• Choose What to Search: The filter icon at the top of the Search tab searches All (default) or only one: Sri Guru Granth Sahib Ji, Dasam Bani, Bhai Gurdas Ji Vaaran, Bhai Gurdas Singh Ji Vaaran, Bhai Nand Lal Ji or Amrit Keertan.\n"
           "• Gurmukhi First-Letter Search: Type the first letters of words in Gurmukhi (e.g. type 'ਸਸਗ' to find 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ').\n"
           "• Phonetic English Search: Type first letters using English/Roman characters (e.g. type 'kejjb' to find 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ').\n"
           "• Middle-of-Tukk Search: You don't have to start from the beginning! Enter continuous word initials starting from anywhere in a Tukk (e.g. 'sgepjc' will find 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ').\n"
@@ -61,8 +65,11 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       "title": "3. Prakarans (Custom Shabad Folders)",
       "description":
           "Organize Gurbani Shabads for special events, programs, or daily contemplation.\n\n"
-          "• Create Occasion Folders: Build personal folders (e.g. 'Anand Karaj', 'Morning Routine', 'Gurpurab Keertan', 'Sukhmani Sahib Tukks') and save Shabads into them.\n"
-          "• Instant Access: Tap the folder icon on the top-left of the Search home screen to view all your folders.\n"
+          "• Instant Access: Tap the folder icon on the top-left of the Search tab. There are two tabs: 'Collections' (ready-made folders) and 'My Prakarans' (your own folders).\n"
+          "• Create Occasion Folders: Build personal folders (e.g. 'Anand Karaj', 'Morning Routine', 'Gurpurab Keertan', 'Sukhmani Sahib Tukks') with the new-folder button, and save Shabads into them from any Shabad (folder icon).\n"
+          "• Folders inside Folders: Open a folder and tap the new-folder icon at the top to make a folder inside it.\n"
+          "• Your Own Order: Press and hold a folder or a Shabad and drag it up or down.\n"
+          "• Rename & Delete: Tap the pencil to rename a folder. Swipe a folder or a Shabad to the left to delete it.\n"
           "• Exact Tukk Highlighting: Tapping any saved entry inside a folder automatically opens the Shabad and scrolls straight to the exact Tukk you saved.\n"
           "• Collections: Ready-made folders for Gurpurabs, Shaheedi Purabs, festivals, Sangrand, life events (Anand Karaj, Antim Ardas…), themes and Kirtan Topics (ਕੀਰਤਨ ਪ੍ਰਕਰਣ). They update by themselves when new Shabads are added. The first time (and after an update) setting them up takes a few seconds.",
     },
@@ -112,14 +119,12 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• Turn them on or off with 'Daily Path Reminders' at the top of this page.",
     },
     "hukamnama": {
-      "title": "8. Daily Hukamnama & Your Own Tab Order",
+      "title": "8. Daily Hukamnama",
       "description":
           "Read the daily Hukamnama of Sri Harmandir Sahib, Sri Amritsar, in the Hukamnama tab.\n\n"
           "• Any Day: Use the arrows for the previous or next day, or tap the date to choose any day back to 2002.\n"
           "• Without Internet: The last 30 days are kept on your phone (only the date and the Shabads), so they open offline too.\n"
-          "• Same Settings: Meanings, transliteration, Vishrams and text size follow your Display Settings (gear icon). Pull down to refresh.\n"
-          "• Your Own Tab Order: Press and hold any tab at the bottom (Search, Banis, Tracker, Calendar, Hukamnama, About) and drag it to another place.\n"
-          "• More Tabs: When not all tabs fit on the screen, swipe the bottom bar sideways, or tap the small arrow at its edge.",
+          "• Same Settings: Meanings, transliteration, Vishrams and text size follow your Display Settings (gear icon). Pull down to refresh.",
     },
     "calendar": {
       "title": "9. Nanakshahi Calendar (SGPC Jantri)",
@@ -140,13 +145,24 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• Automatic (Android): If Google backup is on in your phone's settings, Android also keeps a copy and brings it back by itself when you install the app again.\n"
           "• The Gurbani databases are not in the backup: download them again in the app.",
     },
+    "settings": {
+      "title": "11. Tabs & Settings on this Page",
+      "description":
+          "Make the app your own.\n\n"
+          "• Your Own Tab Order: Press and hold any tab at the bottom (Search, Banis, Tracker, Calendar, Hukamnama, About) and drag it to another place. On a computer the tabs are on the left side.\n"
+          "• More Tabs: When not all tabs fit on the screen, swipe the bottom bar sideways, or tap the small arrow at its edge.\n"
+          "• Text Weight: Normal or Bold for the app's own text (tabs, lists, this page). Gurbani has its own Normal / Bold in the reading settings (gear icon).\n"
+          "• Night Mode: Dark colours for reading in low light.\n"
+          "• Daily Path Reminders and Offline Voice Search (phones): turn them on or off at the top of this page.\n"
+          "• Gurbani Databases (phones): 'Download again' gets the latest corrections (about 330 MB). 'Remove Offline Data' frees that space, plus 264 MB if Offline Voice is downloaded; your own data stays.",
+    },
   };
 
   static const Map<String, Map<String, String>> _walkthroughPunjabi = {
     "search": {
       "title": "੧. ਸ਼ਬਦ ਖੋਜ ਅਤੇ ਕਸਟਮ ਕੀਬੋਰਡ",
       "description":
-          "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ ਵਿੱਚ ਤੇਜ਼ੀ ਨਾਲ ਖੋਜ ਕਰੋ। ਪੰਜਾਬੀ ਦੇ ਪਹਿਲੇ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'ਸਸਗ' ਨਾਲ 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ') ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਫੋਨੇਟਿਕ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'kejjb' ਨਾਲ 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ') ਨਾਲ ਖੋਜ ਕਰੋ। ਤੁਕ ਦੇ ਵਿਚਕਾਰਲੇ ਸ਼ਬਦਾਂ ਨਾਲ ਵੀ ਖੋਜ (ਜਿਵੇਂ: 'sgepjc' ਨਾਲ 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ') ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ। ਕੀਬੋਰਡ ਦਾ ਲੇਆਉਟ ਬਦਲਣ ਲਈ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਕੀਬੋਰਡ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਪਹਿਲਾਂ ਕੀਤੀਆਂ ਖੋਜਾਂ ਵੇਖਣ ਲਈ ਘੜੀ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਮਾਈਕ ਦਬਾ ਕੇ ਕੋਈ ਤੁਕ ਬੋਲੋ, ਐਪ ਸ਼ਬਦ ਲੱਭ ਦੇਵੇਗੀ। ਔਫਲਾਈਨ ਆਵਾਜ਼ (Beta, ਹੌਲੀ): About ਵਿੱਚ Offline Voice Search ਚਾਲੂ ਕਰੋ; ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਤੋਂ ਬਾਅਦ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਬੋਲ ਕੇ ਖੋਜ ਹੁੰਦੀ ਹੈ।",
+          "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ, ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਦੀ ਬਾਣੀ ਅਤੇ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਵਿੱਚ ਖੋਜ ਕਰੋ। ਗੁਰਬਾਣੀ ਡਾਟਾਬੇਸ ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਹੋਣ ਤੋਂ ਬਾਅਦ (ਇਸ ਪੰਨੇ ਦੇ ਉੱਪਰ) ਖੋਜ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਹੁੰਦੀ ਹੈ; ਵੈੱਬ ਵਾਲਾ ਰੂਪ ਇੰਟਰਨੈੱਟ ਰਾਹੀਂ ਖੋਜਦਾ ਹੈ। Search ਟੈਬ ਦੇ ਉੱਪਰ ਫਿਲਟਰ ਆਈਕਨ ਨਾਲ ਸਾਰੇ ਸਰੋਤਾਂ (ਸ਼ੁਰੂ ਵਿੱਚ) ਜਾਂ ਸਿਰਫ਼ ਇੱਕ ਵਿੱਚ ਖੋਜ ਚੁਣੋ: ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ, ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਜਾਂ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ। ਪੰਜਾਬੀ ਦੇ ਪਹਿਲੇ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'ਸਸਗ' ਨਾਲ 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ') ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਫੋਨੇਟਿਕ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'kejjb' ਨਾਲ 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ') ਨਾਲ ਖੋਜ ਕਰੋ। ਤੁਕ ਦੇ ਵਿਚਕਾਰਲੇ ਸ਼ਬਦਾਂ ਨਾਲ ਵੀ ਖੋਜ (ਜਿਵੇਂ: 'sgepjc' ਨਾਲ 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ') ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ। ਕੀਬੋਰਡ ਦਾ ਲੇਆਉਟ ਬਦਲਣ ਲਈ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਕੀਬੋਰਡ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਪਹਿਲਾਂ ਕੀਤੀਆਂ ਖੋਜਾਂ ਵੇਖਣ ਲਈ ਘੜੀ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਮਾਈਕ ਦਬਾ ਕੇ ਕੋਈ ਤੁਕ ਬੋਲੋ, ਐਪ ਸ਼ਬਦ ਲੱਭ ਦੇਵੇਗੀ। ਔਫਲਾਈਨ ਆਵਾਜ਼ (Beta, ਹੌਲੀ): About ਵਿੱਚ Offline Voice Search ਚਾਲੂ ਕਰੋ; ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਤੋਂ ਬਾਅਦ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਬੋਲ ਕੇ ਖੋਜ ਹੁੰਦੀ ਹੈ।",
     },
     "reading": {
       "title": "੨. ਸ਼ਬਦ ਪੜ੍ਹਨਾ ਅਤੇ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ",
@@ -156,7 +172,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "prakaran": {
       "title": "੩. ਪ੍ਰਕਰਣ (ਕਸਟਮ ਸ਼ਬਦ ਫੋਲਡਰ)",
       "description":
-          "ਆਪਣੇ ਕਸਟਮ ਫੋਲਡਰ (ਜਿਵੇਂ: ਆਨੰਦ ਕਾਰਜ, ਸਵੇਰ ਦੀ ਰੁਟੀਨ) ਬਣਾਓ ਅਤੇ ਵੱਖ-ਵੱਖ ਮੌਕਿਆਂ ਲਈ ਸ਼ਬਦਾਂ ਨੂੰ ਸੁਵਿਧਾਜਨਕ ਢੰਗ ਨਾਲ ਸੰਭਾਲੋ। Search ਟੈਬ ਵਿੱਚ ਉੱਪਰ ਖੱਬੇ ਪਾਸੇ ਵਾਲੇ ਆਈਕਨ ਤੋਂ ਸੰਭਾਲੇ ਹੋਏ ਫੋਲਡਰ ਖੋਲ੍ਹੋ। ਕਿਸੇ ਵੀ ਸੰਭਾਲੀ ਹੋਈ ਐਂਟਰੀ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਸਿੱਧਾ ਉਸੇ ਤੁਕ 'ਤੇ ਪਹੁੰਚ ਜਾਵੋਗੇ। Collections ਵਿੱਚ ਗੁਰਪੁਰਬਾਂ, ਸ਼ਹੀਦੀ ਪੁਰਬਾਂ, ਤਿਉਹਾਰਾਂ, ਸੰਗਰਾਂਦ, ਜੀਵਨ ਸੰਸਕਾਰਾਂ (ਅਨੰਦ ਕਾਰਜ, ਅੰਤਿਮ ਅਰਦਾਸ ਆਦਿ) ਵਿਸ਼ਿਆਂ ਅਤੇ ਕੀਰਤਨ ਪ੍ਰਕਰਣਾਂ ਲਈ ਤਿਆਰ ਫੋਲਡਰ ਹਨ, ਜੋ ਨਵੇਂ ਸ਼ਬਦ ਜੁੜਨ 'ਤੇ ਆਪਣੇ ਆਪ ਅੱਪਡੇਟ ਹੋ ਜਾਂਦੇ ਹਨ। ਪਹਿਲੀ ਵਾਰ (ਅਤੇ ਅੱਪਡੇਟ ਮਗਰੋਂ) ਇਹਨਾਂ ਨੂੰ ਤਿਆਰ ਕਰਨ ਵਿੱਚ ਕੁਝ ਸਕਿੰਟ ਲੱਗਦੇ ਹਨ।",
+          "ਆਪਣੇ ਕਸਟਮ ਫੋਲਡਰ (ਜਿਵੇਂ: ਆਨੰਦ ਕਾਰਜ, ਸਵੇਰ ਦੀ ਰੁਟੀਨ) ਬਣਾਓ ਅਤੇ ਵੱਖ-ਵੱਖ ਮੌਕਿਆਂ ਲਈ ਸ਼ਬਦਾਂ ਨੂੰ ਸੁਵਿਧਾਜਨਕ ਢੰਗ ਨਾਲ ਸੰਭਾਲੋ। Search ਟੈਬ ਵਿੱਚ ਉੱਪਰ ਖੱਬੇ ਪਾਸੇ ਵਾਲੇ ਆਈਕਨ ਤੋਂ ਸੰਭਾਲੇ ਹੋਏ ਫੋਲਡਰ ਖੋਲ੍ਹੋ। ਇੱਥੇ ਦੋ ਟੈਬ ਹਨ: 'Collections' (ਤਿਆਰ ਫੋਲਡਰ) ਅਤੇ 'My Prakarans' (ਤੁਹਾਡੇ ਆਪਣੇ ਫੋਲਡਰ)। ਕਿਸੇ ਫੋਲਡਰ ਨੂੰ ਖੋਲ੍ਹ ਕੇ ਉੱਪਰ ਨਵੇਂ ਫੋਲਡਰ ਵਾਲੇ ਆਈਕਨ ਨਾਲ ਉਸ ਦੇ ਅੰਦਰ ਫੋਲਡਰ ਬਣਾਓ। ਫੋਲਡਰ ਜਾਂ ਸ਼ਬਦ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਉੱਪਰ-ਹੇਠਾਂ ਖਿੱਚ ਕੇ ਆਪਣਾ ਕ੍ਰਮ ਬਣਾਓ। ਪੈਨਸਿਲ ਨਾਲ ਫੋਲਡਰ ਦਾ ਨਾਮ ਬਦਲੋ; ਮਿਟਾਉਣ ਲਈ ਫੋਲਡਰ ਜਾਂ ਸ਼ਬਦ ਨੂੰ ਖੱਬੇ ਵੱਲ ਸਵਾਈਪ ਕਰੋ। ਕਿਸੇ ਵੀ ਸੰਭਾਲੀ ਹੋਈ ਐਂਟਰੀ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਸਿੱਧਾ ਉਸੇ ਤੁਕ 'ਤੇ ਪਹੁੰਚ ਜਾਵੋਗੇ। Collections ਵਿੱਚ ਗੁਰਪੁਰਬਾਂ, ਸ਼ਹੀਦੀ ਪੁਰਬਾਂ, ਤਿਉਹਾਰਾਂ, ਸੰਗਰਾਂਦ, ਜੀਵਨ ਸੰਸਕਾਰਾਂ (ਅਨੰਦ ਕਾਰਜ, ਅੰਤਿਮ ਅਰਦਾਸ ਆਦਿ) ਵਿਸ਼ਿਆਂ ਅਤੇ ਕੀਰਤਨ ਪ੍ਰਕਰਣਾਂ ਲਈ ਤਿਆਰ ਫੋਲਡਰ ਹਨ, ਜੋ ਨਵੇਂ ਸ਼ਬਦ ਜੁੜਨ 'ਤੇ ਆਪਣੇ ਆਪ ਅੱਪਡੇਟ ਹੋ ਜਾਂਦੇ ਹਨ। ਪਹਿਲੀ ਵਾਰ (ਅਤੇ ਅੱਪਡੇਟ ਮਗਰੋਂ) ਇਹਨਾਂ ਨੂੰ ਤਿਆਰ ਕਰਨ ਵਿੱਚ ਕੁਝ ਸਕਿੰਟ ਲੱਗਦੇ ਹਨ।",
     },
     "nitnem": {
       "title": "੪. ਨਿਤਨੇਮ ਅਤੇ ਬਾਣੀਆਂ",
@@ -179,9 +195,9 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "ਦਿਨ ਵਿੱਚ ਚਾਰ ਵਾਰ, ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਨਵੀਂ ਤੁਕ ਨਾਲ ਪਾਠ ਦੀ ਯਾਦ: ਸਵੇਰੇ ੪ ਵਜੇ ਅੰਮ੍ਰਿਤ ਵੇਲਾ (ਜਪੁਜੀ ਸਾਹਿਬ), ਬਾਅਦ ਦੁਪਹਿਰ ੪ ਵਜੇ ਸੁਖਮਨੀ ਸਾਹਿਬ, ਸ਼ਾਮ ੭ ਵਜੇ ਰਹਰਾਸਿ ਸਾਹਿਬ ਅਤੇ ਰਾਤ ੧੦ ਵਜੇ ਸੋਹਿਲਾ ਸਾਹਿਬ। ਯਾਦ ਵਾਲੇ ਸੁਨੇਹੇ 'ਤੇ ਦਬਾਉਣ ਨਾਲ ਉਹ ਬਾਣੀ ਸਿੱਧੀ ਖੁੱਲ੍ਹ ਜਾਂਦੀ ਹੈ। ਐਪ ਪਹਿਲੀ ਵਾਰ ਖੋਲ੍ਹਣ 'ਤੇ ਪੁੱਛਦੀ ਹੈ ਕਿ ਕੀ ਤੁਸੀਂ ਇਹ ਯਾਦ ਚਾਹੁੰਦੇ ਹੋ। ਇਸ ਪੰਨੇ ਦੇ ਉੱਪਰ 'Daily Path Reminders' ਨਾਲ ਇਹਨਾਂ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ।",
     },
     "hukamnama": {
-      "title": "੮. ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਅਤੇ ਟੈਬਾਂ ਦਾ ਆਪਣਾ ਕ੍ਰਮ",
+      "title": "੮. ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ",
       "description":
-          "Hukamnama ਟੈਬ ਵਿੱਚ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ ਦਾ ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ। ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਦਿਨ ਦਾ ਹੁਕਮਨਾਮਾ ਵੇਖੋ, ਜਾਂ ਮਿਤੀ 'ਤੇ ਦਬਾ ਕੇ ੨੦੦੨ ਤੋਂ ਹੁਣ ਤੱਕ ਕੋਈ ਵੀ ਦਿਨ ਚੁਣੋ। ਪਿਛਲੇ ੩੦ ਦਿਨ ਫ਼ੋਨ ਵਿੱਚ ਸੰਭਾਲੇ ਰਹਿੰਦੇ ਹਨ (ਸਿਰਫ਼ ਮਿਤੀ ਅਤੇ ਸ਼ਬਦ), ਇਸ ਲਈ ਇਹ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਅਰਥ, ਉਚਾਰਨ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਤੁਹਾਡੀਆਂ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ ਅਨੁਸਾਰ ਹਨ। ਹੇਠਾਂ ਦਿੱਤੇ ਕਿਸੇ ਵੀ ਟੈਬ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਖਿੱਚ ਕੇ ਹੋਰ ਥਾਂ 'ਤੇ ਲੈ ਜਾਓ; ਇਸ ਤਰ੍ਹਾਂ ਟੈਬਾਂ ਦਾ ਆਪਣਾ ਕ੍ਰਮ ਬਣਾਓ। ਜੇ ਸਾਰੇ ਟੈਬ ਸਕਰੀਨ 'ਤੇ ਨਾ ਆਉਣ, ਤਾਂ ਹੇਠਲੀ ਪੱਟੀ ਨੂੰ ਪਾਸੇ ਵੱਲ ਸਰਕਾਓ, ਜਾਂ ਉਸ ਦੇ ਕਿਨਾਰੇ ਵਾਲੇ ਛੋਟੇ ਤੀਰ ਨੂੰ ਦਬਾਓ।",
+          "Hukamnama ਟੈਬ ਵਿੱਚ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ ਦਾ ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ। ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਦਿਨ ਦਾ ਹੁਕਮਨਾਮਾ ਵੇਖੋ, ਜਾਂ ਮਿਤੀ 'ਤੇ ਦਬਾ ਕੇ ੨੦੦੨ ਤੋਂ ਹੁਣ ਤੱਕ ਕੋਈ ਵੀ ਦਿਨ ਚੁਣੋ। ਪਿਛਲੇ ੩੦ ਦਿਨ ਫ਼ੋਨ ਵਿੱਚ ਸੰਭਾਲੇ ਰਹਿੰਦੇ ਹਨ (ਸਿਰਫ਼ ਮਿਤੀ ਅਤੇ ਸ਼ਬਦ), ਇਸ ਲਈ ਇਹ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਅਰਥ, ਉਚਾਰਨ, ਵਿਸ਼ਰਾਮ ਅਤੇ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਤੁਹਾਡੀਆਂ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ ਅਨੁਸਾਰ ਹਨ।",
     },
     "calendar": {
       "title": "੯. ਨਾਨਕਸ਼ਾਹੀ ਕੈਲੰਡਰ (ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ ਦੀ ਜੰਤਰੀ)",
@@ -192,6 +208,16 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       "title": "੧੦. ਬੈਕਅੱਪ ਅਤੇ ਵਾਪਸੀ (Backup & Restore)",
       "description":
           "ਆਪਣੇ ਟਰੈਕਰ, ਪ੍ਰਕਰਣ, ਖੋਜਾਂ ਦਾ ਇਤਿਹਾਸ ਅਤੇ ਸੈਟਿੰਗਾਂ (ਟੈਬਾਂ ਦਾ ਕ੍ਰਮ, ਬਾਣੀਆਂ ਦਾ ਕ੍ਰਮ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਯਾਦਾਂ) ਸੰਭਾਲ ਕੇ ਰੱਖੋ। ਇਸ ਪੰਨੇ ਦੇ ਉੱਪਰ 'Backup & Restore' ਵਿੱਚ 'Export backup' ਦਬਾਓ: ਇੱਕ ਛੋਟੀ ਫਾਈਲ ਬਣਦੀ ਹੈ, ਜਿਸ ਨੂੰ Google Drive ਵਿੱਚ ਸੰਭਾਲੋ ਜਾਂ WhatsApp / ਈਮੇਲ ਰਾਹੀਂ ਆਪਣੇ ਆਪ ਨੂੰ ਭੇਜੋ। ਐਪ ਦੁਬਾਰਾ ਇੰਸਟਾਲ ਕਰਨ ਤੋਂ ਬਾਅਦ, ਨਵੇਂ ਫ਼ੋਨ ਵਿੱਚ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ 'Import backup' ਦਬਾ ਕੇ ਉਹ ਫਾਈਲ ਚੁਣੋ: ਇਸ ਡਿਵਾਈਸ ਦਾ ਡਾਟਾ ਬੈਕਅੱਪ ਵਾਲੇ ਡਾਟੇ ਨਾਲ ਬਦਲ ਜਾਂਦਾ ਹੈ ਅਤੇ ਐਪ ਮੁੜ ਖੁੱਲ੍ਹਦੀ ਹੈ। Android ਵਿੱਚ, ਜੇ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ Google backup ਚਾਲੂ ਹੈ, ਤਾਂ ਫ਼ੋਨ ਆਪਣੇ ਆਪ ਵੀ ਇੱਕ ਕਾਪੀ ਰੱਖਦਾ ਹੈ ਅਤੇ ਐਪ ਦੁਬਾਰਾ ਇੰਸਟਾਲ ਕਰਨ 'ਤੇ ਵਾਪਸ ਲੈ ਆਉਂਦਾ ਹੈ। ਗੁਰਬਾਣੀ ਦੇ ਡਾਟਾਬੇਸ ਬੈਕਅੱਪ ਵਿੱਚ ਨਹੀਂ ਹੁੰਦੇ: ਉਹਨਾਂ ਨੂੰ ਐਪ ਵਿੱਚ ਦੁਬਾਰਾ ਡਾਊਨਲੋਡ ਕਰੋ।",
+    },
+    "settings": {
+      "title": "੧੧. ਟੈਬ ਅਤੇ ਇਸ ਪੰਨੇ ਦੀਆਂ ਸੈਟਿੰਗਾਂ",
+      "description":
+          "ਹੇਠਾਂ ਦਿੱਤੇ ਕਿਸੇ ਵੀ ਟੈਬ (Search, Banis, Tracker, Calendar, Hukamnama, About) ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਖਿੱਚ ਕੇ ਹੋਰ ਥਾਂ 'ਤੇ ਲੈ ਜਾਓ; ਇਸ ਤਰ੍ਹਾਂ ਟੈਬਾਂ ਦਾ ਆਪਣਾ ਕ੍ਰਮ ਬਣਾਓ (ਕੰਪਿਊਟਰ 'ਤੇ ਟੈਬ ਖੱਬੇ ਪਾਸੇ ਹੁੰਦੇ ਹਨ)। "
+          "ਜੇ ਸਾਰੇ ਟੈਬ ਸਕਰੀਨ 'ਤੇ ਨਾ ਆਉਣ, ਤਾਂ ਹੇਠਲੀ ਪੱਟੀ ਨੂੰ ਪਾਸੇ ਵੱਲ ਸਰਕਾਓ, ਜਾਂ ਉਸ ਦੇ ਕਿਨਾਰੇ ਵਾਲੇ ਛੋਟੇ ਤੀਰ ਨੂੰ ਦਬਾਓ। "
+          "Text Weight: ਐਪ ਦੀ ਆਪਣੀ ਲਿਖਤ (ਟੈਬ, ਸੂਚੀਆਂ, ਇਹ ਪੰਨਾ) ਲਈ Normal ਜਾਂ Bold; ਗੁਰਬਾਣੀ ਲਈ Normal / Bold ਪੜ੍ਹਨ ਵਾਲੀਆਂ ਸੈਟਿੰਗਾਂ (ਗੀਅਰ ਆਈਕਨ) ਵਿੱਚ ਵੱਖਰਾ ਹੈ। "
+          "Night Mode: ਘੱਟ ਰੋਸ਼ਨੀ ਵਿੱਚ ਪੜ੍ਹਨ ਲਈ ਗੂੜ੍ਹੇ ਰੰਗ। "
+          "ਫ਼ੋਨ 'ਤੇ Daily Path Reminders ਅਤੇ Offline Voice Search ਇਸ ਪੰਨੇ ਦੇ ਉੱਪਰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ। "
+          "ਗੁਰਬਾਣੀ ਡਾਟਾਬੇਸ (ਫ਼ੋਨ): 'Download again' ਨਾਲ ਨਵੀਆਂ ਸੋਧਾਂ ਮਿਲਦੀਆਂ ਹਨ (ਲਗਭਗ 330 MB)। 'Remove Offline Data' ਇਹ ਥਾਂ ਖਾਲੀ ਕਰਦਾ ਹੈ, ਅਤੇ ਜੇ Offline Voice ਡਾਊਨਲੋਡ ਹੈ ਤਾਂ 264 MB ਹੋਰ; ਤੁਹਾਡਾ ਆਪਣਾ ਡਾਟਾ ਸੰਭਲਿਆ ਰਹਿੰਦਾ ਹੈ।",
     },
   };
 
@@ -348,8 +374,8 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       style: TextStyle(fontSize: 16, fontWeight: isBold ? boldWeight : FontWeight.w600),
                     ),
                     subtitle: Text(
-                      'Frees up to about 600 MB: deletes the Shabads and Nitnem databases and the offline voice. '
-                      'Settings, history, Trackers and Prakarans are kept.',
+                      'Frees about 330 MB (the Shabads and Nitnem databases), plus about 264 MB if Offline Voice '
+                      'is downloaded. Settings, history, Trackers and Prakarans are kept.',
                       style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? boldWeight : FontWeight.normal),
                     ),
                     onTap: _confirmRemoveDownloadedData,
@@ -689,6 +715,11 @@ class _AboutPageState extends ConsumerState<AboutPage> {
               ),
               const SizedBox(height: 12),
               BulletPoint(text: 'The BaniDB Team & Khalis Foundation for their dedication to digital Gurbani preservation.', isBold: isBold),
+              BulletPoint(
+                text: 'Shiromani Gurdwara Parbandhak Committee (SGPC): the Nanakshahi calendar follows its Jantri; '
+                    'the daily Hukamnama is from Sri Harmandir Sahib, Sri Amritsar.',
+                isBold: isBold,
+              ),
 
               const SizedBox(height: 48),
               Center(
@@ -700,6 +731,22 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                     fontStyle: FontStyle.italic,
                     fontWeight: isBold ? boldWeight : FontWeight.normal,
                   ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              // App version, e.g. "Version 1.0.1 (16)": helps when someone reports a problem.
+              Center(
+                child: FutureBuilder<PackageInfo>(
+                  future: _packageInfo,
+                  builder: (context, snap) {
+                    final info = snap.data;
+                    if (info == null) return const SizedBox.shrink();
+                    final build = info.buildNumber.isEmpty ? '' : ' (${info.buildNumber})';
+                    return SelectableText(
+                      'Version ${info.version}$build',
+                      style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant, fontWeight: isBold ? boldWeight : FontWeight.normal),
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 24),
@@ -715,7 +762,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
 
   /// Guide sections in display order, with their icons.
   static const _featureKeys = [
-    'search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker', 'reminders', 'hukamnama', 'calendar', 'backup',
+    'search', 'reading', 'prakaran', 'nitnem', 'sggs', 'tracker', 'reminders', 'hukamnama', 'calendar', 'backup', 'settings',
   ];
   static const _featureIcons = [
     Icons.search,
@@ -728,6 +775,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     Icons.wb_sunny_outlined,
     Icons.calendar_month_outlined,
     Icons.settings_backup_restore,
+    Icons.tune,
   ];
 
   /// Copies [text] and confirms it in a SnackBar.
@@ -1003,7 +1051,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     if (yes == true) notifier.download(turnOnWhenDone: true);
   }
 
-  /// Deletes both downloaded databases and the offline voice model (frees up to ~600 MB).
+  /// Deletes both downloaded databases (~330 MB) and the offline voice model (~264 MB, if downloaded).
   Future<void> _confirmRemoveDownloadedData() async {
     final yes = await showDialog<bool>(
       context: context,
@@ -1011,7 +1059,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
         title: const Text('Remove offline data?'),
         content: const Text(
           'This deletes the Shabads database (about 270 MB), the Nitnem database (about 60 MB) '
-          'and the offline voice (about 260 MB, if downloaded).\n\n'
+          'and the offline voice (about 264 MB, if downloaded).\n\n'
           'Your settings, search history, Trackers and Prakarans are kept.\n\n'
           'To use the app again, download the Gurbani databases again (needs internet).',
         ),
