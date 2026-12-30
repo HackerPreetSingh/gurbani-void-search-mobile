@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import '../domain/models/gurbani_search_result.dart';
@@ -100,8 +101,34 @@ class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
     final currentVersion = _searchVersion;
     state = const AsyncValue.loading();
 
+    // Website: the voice index file (downloaded at the mic tap). Gurmukhi only;
+    // English (Roman) words and a failed download use the first-letter search below.
+    if (kIsWeb && AppConstants.useFuzzyVoiceSearch && _gurmukhi.hasMatch(transcript)) {
+      try {
+        final results = await ref.read(webVoiceSearchProvider).search(
+              transcript,
+              alternates: alternates,
+              sourceId: _source,
+            );
+        if (results != null) {
+          if (currentVersion == _searchVersion) {
+            state = AsyncValue.data(PunjabiSearchResponse(
+              status: PunjabiSearchStatus.complete,
+              query: transcript,
+              results: results,
+              source: 'Voice',
+            ));
+          }
+          return true;
+        }
+      } catch (e, st) {
+        if (currentVersion == _searchVersion) state = AsyncValue.error(e, st);
+        return true;
+      }
+    }
+
     final repo = ref.read(voiceSearchRepositoryProvider);
-    if (!AppConstants.useFuzzyVoiceSearch || !await repo.isAvailable()) {
+    if (kIsWeb || !AppConstants.useFuzzyVoiceSearch || !await repo.isAvailable()) {
       // No voice index (web, or an older downloaded database): fall back to the
       // first-letter search. A spoken sentence must be reduced to its folded first
       // letters (ਐਸੇ ਗੁਰ ਕੋ… → ਅਗਕ…), which is what both the local index and the
@@ -129,6 +156,8 @@ class SearchViewModel extends Notifier<AsyncValue<PunjabiSearchResponse?>> {
     }
     return true;
   }
+
+  static final _gurmukhi = RegExp('[਀-੿]');
 
   /// Fallback voice search (web, or a database without the voice index):
   /// first-letter search finds the candidates, then they are re-ranked by the
