@@ -11,9 +11,10 @@ Branch: feature/whisper-voice is the final branch where all code lands (pushed, 
 no task branches open). New work: a new branch from it, test, then --no-ff merge back. Point it out at
 once if task branches start to pile up unmerged. Flutter SDK on this Mac: 3.50.4.
 
-First read docs/HANDOVER_2026-12-30.md (start with "Later on 2026-12-30 (second session)"), then
+First read docs/HANDOVER_2026-12-30.md (start with "Evening 2026-12-30 (third session)"), then
 docs/HANDOVER_2026-12-29.md, docs/HANDOVER_2026-12-27.md (working rules), docs/PROJECT_MAP.md.
-Flow docs: docs/flows/app/settings.md, versions.md, backup_restore.md, db_download.md, big_text_layout.md.
+Flow docs: docs/flows/nitnem/reading.md (3.1 Vishrams), docs/flows/app/db_download.md (backups),
+settings.md, versions.md, backup_restore.md, big_text_layout.md.
 
 Rules: keep replies short and simple, use respectful words (Tukk, not "line"), ask questions as short
 plain text. Plan first and wait for my OK unless I say "go ahead"; analysis requests are analysis only.
@@ -28,17 +29,14 @@ Release order when I ask for a release: merge, bump the version in pubspec.yaml,
 README, PROJECT_MAP, flow doc, docs/PLAY_RELEASE_NOTES.md max 500 characters), test, deploy the website,
 build the AAB, write the handover, then push.
 
-State: 1.0.1+16 is on Play; next AAB is +17 (Play notes block ready, 214 characters). Merged on
-2026-12-30: Backup & Restore, Flutter 3.50.4 upgrade, material_ui (same look, analyzer clean), About
-download card fix, switch rows at large text, new Settings screen (About gear icon). main is behind
-(merge only when I say).
+State: AAB 1.0.1+17 is built (I upload it to Play); website is on +17. New databases with Vishrams
+for Sri Dasam Granth and Bhai Gurdas Ji's Vaaran (from Shabad OS, only where BaniDB had none) are online;
+the old databases are backed up locally, on GitHub (release offline-data-backup-2026-12-30) and on Vercel
+(backup/...). main is behind (merge only when I say).
 
-Next tasks (I said go ahead, least effort first):
-1. Install the latest release APK on my SM-S741B when I connect it, WITHOUT backing up first (I want to
-   test Import): rebuild if needed, then adb install -r.
-2. Full feature test, remaining items listed in the handover (emulator + web; phone only with my OK).
-3. Vishrams: research other sources with Vishram data for Shabads/Banis BaniDB lacks; report coverage
-   and licence first, then propose converting it.
-Also open: Tracker delete shows "No element" for a moment (old bug, ask me), mic quality on Android 15/16
-(needs an affected phone's logs), merge into main.
+Next tasks:
+1. Install build/app/outputs/flutter-apk/app-release.apk (1.0.1+17) on my SM-S741B when I connect it,
+   WITHOUT backing up first (I want to test Import): adb install -r.
+2. I am testing the new Vishrams with some users; I will tell you if they need changes.
+Also open: mic quality on Android 15/16 (needs an affected phone's logs), merge into main.
 ```
