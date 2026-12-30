@@ -34,3 +34,18 @@ Phone SM-S711B (Android 16, release build with `--dart-define=RELEASE_LOGS=true`
 download (paused at 75 MB, continued from 29 %, finished); offline tap then online after 2 s (manifest
 failed twice, then downloaded with checks). Emulator: web page saved as both databases -> removed,
 download card shown. Unit tests: `test/core/file_downloader_test.dart`.
+
+## Shabad OS Vishrams online + backups of the old databases (2026-12-30)
+The Shabads and Nitnem databases with the Vishrams of Sri Dasam Granth and Bhai Gurdas Ji's Vaaran
+(`bin/add_vishrams.dart`, flow: `docs/flows/nitnem/reading.md` 3.1) were uploaded with
+`node tool/upload_db/upload_db.mjs 3` (GitHub + Vercel + `db_version.json`). New installs get them; phones
+that already have the databases get them with About → Settings → Download again.
+
+The databases that were online before (SHA-256 `1b856262…` Shabads, `97eb9c5c…` Nitnem, uploaded
+2026-12-29) are kept, checked identical on all three places:
+- **Local:** `temp/db_backups/2026-12-30-before-shabados-vishrams/` (git-ignored; with the old
+  `db_version.json`). Also in Git LFS history (commit `e5db12d`).
+- **GitHub:** release `offline-data-backup-2026-12-30` (pre-release; the app never reads it).
+- **Vercel:** `backup/2026-12-30-before-shabados-vishrams/<file>`.
+
+To go back: copy the two backup files into `assets/database/` and run `node tool/upload_db/upload_db.mjs 3`.

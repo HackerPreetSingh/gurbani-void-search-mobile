@@ -14,7 +14,7 @@ move the block under **Released** with its version and date.
 `chore/upgrade-deps` (Flutter 3.50.4 etc.), `fix/download-card-layout`, `chore/material-ui` (same look),
 `feature/settings-screen`. The gzip download of +16 was removed again (plain files, no line needed).
 Later: `fix/bani-order-drag`, `fix/tracker-delete-flash` (both under "Fixes"), `feature/shabados-vishrams`
-(the Vishrams line is true only once the new databases are uploaded; otherwise drop that line).
+and `fix/vishram-comma-main` (new databases uploaded 2026-12-30, see `docs/flows/app/db_download.md`).
 Block: 310 characters.
 
 ```
