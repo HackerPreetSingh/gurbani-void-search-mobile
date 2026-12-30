@@ -76,17 +76,15 @@ class BanisNotifier extends AsyncNotifier<List<Bani>> {
     return dbBanis;
   }
 
+  /// Moves the Bani at [oldIndex] to [newIndex], its place in the new list
+  /// (Flutter's `onReorderItem` already counts it without the moved Bani).
   Future<void> reorder(int oldIndex, int newIndex) async {
     final currentList = state.value;
     if (currentList == null) return;
 
-    if (oldIndex < newIndex) {
-      newIndex -= 1;
-    }
-
     final updatedList = List<Bani>.from(currentList);
     final item = updatedList.removeAt(oldIndex);
-    updatedList.insert(newIndex, item);
+    updatedList.insert(newIndex.clamp(0, updatedList.length), item);
 
     // [AI_GUARD:PERMANENT_LOG] Optimistically update UI
     state = AsyncData(updatedList);
