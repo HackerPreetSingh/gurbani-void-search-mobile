@@ -62,9 +62,15 @@ Apple's Punjabi recognizer is used: it already works without internet once its m
   `SPEAK <n>` before each voice search; play clip n aloud then (e.g. `afplay`). Uses the Mac app's own
   data (search history gets new rows: back up `user_tracker.sqlite` first).
 
+## Default and Settings (2026-12-31)
+* iOS/macOS 26+ (`applePunjabiVoiceProvider` in `voice_engine_notifier.dart`): users who never touched
+  the switch get Apple's Punjabi recognizer (Offline Voice Search off), even if Whisper is downloaded.
+  Who turns Offline Voice Search on gets Whisper (once its model is there). Older iOS/macOS keep
+  Whisper as the default (`AppConstants.defaultToWhisperVoiceApple`).
+* Settings → Offline Voice Search, when off: "Off: using Apple's Punjabi voice recognition, on this
+  device (Apple downloads it once)." The Beta note says Apple's Punjabi voice recognition is more
+  reliable. Checked on the Mac (debug).
+
 ## Not done yet
 * Real iPhone test (iOS 26), with keertan in the background and different voices.
-* Settings → Offline Voice Search still says "Apple voice recognition (needs internet)" when it is off;
-  on iOS/macOS 26+ Apple's Punjabi works on the device. Default on Apple is still Whisper
-  (`AppConstants.defaultToWhisperVoiceApple`); Whisper is used only when its model is downloaded.
 * An App Store release (Apple Developer account).

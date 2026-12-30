@@ -1,3 +1,4 @@
+import 'package:apple_speech/apple_speech.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,13 +11,15 @@ enum VoiceEngine {
   /// On-device Whisper: fully offline, Gurbani-tuned model.
   whisper,
 
-  /// The platform recognizer: Google Punjabi (Android), Apple Hindi -> Gurmukhi (iOS/macOS).
+  /// The platform recognizer: Google Punjabi (Android); Apple Punjabi on the device
+  /// (iOS/macOS 26+, see [applePunjabiVoiceProvider]), else Apple Hindi -> Gurmukhi.
   system,
 }
 
 /// The user's voice engine choice (About page). Defaults per platform
 /// ([AppConstants.defaultToWhisperVoiceApple] / [AppConstants.defaultToWhisperVoiceAndroid]);
-/// platforms without Whisper always report [VoiceEngine.system].
+/// iOS/macOS 26+ with Apple's Punjabi recognizer default to [VoiceEngine.system].
+/// Platforms without Whisper always report [VoiceEngine.system].
 ///
 /// Android with [VoiceEngine.system] still uses Whisper when there is no
 /// internet (see VoiceSearchNotifier).
@@ -28,19 +31,25 @@ class VoiceEngineNotifier extends AsyncNotifier<VoiceEngine> {
     return switch (stored) {
       'whisper' => VoiceEngine.whisper,
       'system' => VoiceEngine.system,
-      _ => _defaultIsWhisper ? VoiceEngine.whisper : VoiceEngine.system,
+      _ => await _defaultIsWhisper() ? VoiceEngine.whisper : VoiceEngine.system,
     };
   }
 
-  static bool get _defaultIsWhisper => defaultTargetPlatform == TargetPlatform.android
-      ? AppConstants.defaultToWhisperVoiceAndroid
-      : AppConstants.defaultToWhisperVoiceApple;
+  Future<bool> _defaultIsWhisper() async {
+    if (defaultTargetPlatform == TargetPlatform.android) return AppConstants.defaultToWhisperVoiceAndroid;
+    // Apple's own Punjabi recognizer (iOS/macOS 26+) is better than Whisper and needs no download.
+    if (await ref.watch(applePunjabiVoiceProvider.future)) return false;
+    return AppConstants.defaultToWhisperVoiceApple;
+  }
 
   Future<void> setEngine(VoiceEngine engine) async {
     state = AsyncData(engine);
     await ref.read(settingsDataSourceProvider).saveVoiceEngine(engine.name);
   }
 }
+
+/// iOS/macOS 26+: Apple's on-device Punjabi recognizer is available (false elsewhere).
+final applePunjabiVoiceProvider = FutureProvider<bool>((ref) => ApplePunjabiSpeech.isSupported());
 
 final voiceEngineProvider = AsyncNotifierProvider<VoiceEngineNotifier, VoiceEngine>(VoiceEngineNotifier.new);
 
