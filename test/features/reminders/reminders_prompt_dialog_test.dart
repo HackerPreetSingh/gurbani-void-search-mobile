@@ -19,7 +19,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Daily Path Reminders?'), findsOneWidget);
     expect(find.textContaining('Japji Sahib'), findsOneWidget);
-    expect(find.textContaining('About → Daily Path Reminders'), findsOneWidget);
+    expect(find.textContaining('About → Settings → Daily Path Reminders'), findsOneWidget);
     return answers;
   }
 

@@ -7,6 +7,7 @@ import '../../core/di/core_providers.dart';
 import '../../features/about/presentation/about_page.dart';
 import '../../features/foundation/presentation/foundation_page.dart';
 import '../../features/search/presentation/search_screen.dart';
+import '../../features/settings/presentation/settings_page.dart';
 import '../../features/search/shabad/presentation/shabad_screen.dart';
 import '../../features/search/shabad/presentation/sggs_ang_screen.dart';
 import '../../features/hukamnama/presentation/hukamnama_screen.dart';
@@ -26,6 +27,7 @@ abstract final class AppRoute {
   static const calendar = '/calendar';
   static const tracker = '/tracker';
   static const about = '/about';
+  static const settings = '/about/settings';
   static const shabad = '/shabad';
   static const foundation = '/foundation';
 }
@@ -107,6 +109,12 @@ GoRouter createAppRouter(Ref ref) {
             path: AppRoute.about,
             builder: (BuildContext context, GoRouterState state) {
               return const AboutPage();
+            },
+          ),
+          GoRoute(
+            path: AppRoute.settings,
+            builder: (BuildContext context, GoRouterState state) {
+              return const SettingsPage();
             },
           ),
           GoRoute(

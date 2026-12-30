@@ -122,7 +122,7 @@ Future<void> startDailyReminders(WidgetRef ref) async {
             allowed
                 ? 'Daily Path reminders are on 🙏'
                 : 'Notifications are turned off for Gurbani Sagar, so reminders stay off. '
-                      'You can turn them on later in About.',
+                      'You can turn them on later in About → Settings.',
           ),
         ),
       );

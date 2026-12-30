@@ -23,7 +23,7 @@ the Collections with the user's changes). The Gurbani databases and the offline 
   = reminders off, so About shows the truth (`startDailyReminders`). Calendar reminders are scheduled from
   the restored choice without asking (they need the same permission).
 
-## 2. Export / Import file (About → Backup & Restore, all platforms)
+## 2. Export / Import file (About → ⚙ Settings → Backup & Restore, all platforms)
 - Logic: `lib/features/backup/data/user_backup.dart` (`UserBackup.export / parse / import`). File:
   `GurbaniSagar-backup-YYYY-MM-DD.json`: `{format: "gurbani_sagar_backup", version: 1, created_at, summary,
   tables: {app_metadata, search_history, trackers, tracker_logs, prakarans, prakaran_items}}`, about 2 KB to
