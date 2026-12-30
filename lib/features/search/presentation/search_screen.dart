@@ -50,7 +50,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(
       const SnackBar(
-        content: Text('Downloading offline voice (264 MB)… You can keep using the app. Progress is in About.'),
+        content: Text('Downloading offline voice (264 MB)… You can keep using the app. Progress is in About → Settings.'),
       ),
     );
     final ok = await ref.read(voiceModelDownloadProvider.notifier).download();

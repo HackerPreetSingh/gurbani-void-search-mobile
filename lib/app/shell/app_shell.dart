@@ -66,6 +66,7 @@ class AppShell extends ConsumerWidget {
         currentPath.startsWith('/nitnem/') ||
         currentPath.startsWith('/sggs/') ||
         currentPath.startsWith('/tracker/') ||
+        currentPath.startsWith('/about/') ||
         currentPath.contains('/create');
 
     if (!useNavigationRail) {

@@ -227,7 +227,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
     if (_offline.isSupportedPlatform && await _offline.isOnline() == false) {
       state = const VoiceSearchState(
         message: 'You are offline. To search by voice without internet, download Offline Voice once '
-            '(About → Offline Voice Search → Download, needs internet).',
+            '(About → Settings → Offline Voice Search → Download, needs internet).',
       );
       return;
     }
@@ -314,7 +314,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       if (!usedVoiceIndex && !kIsWeb && !_oldDatabaseTipShown) {
         _oldDatabaseTipShown = true;
         state = state.copyWith(
-          message: 'For accurate voice search, update the database: About → Offline Gurbani Database → Update.',
+          message: 'For accurate voice search, update the database: About → Settings → Gurbani Databases → Download again.',
         );
       }
     });
@@ -477,7 +477,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       case 'error_network_timeout':
       case 'error_server':
       case 'error_server_disconnected':
-        return 'Voice search needs internet. Connect to the internet, or download Offline Voice in About.';
+        return 'Voice search needs internet. Connect to the internet, or download Offline Voice in About → Settings.';
       case 'error_permission':
       case 'error_insufficient_permissions':
         return 'Microphone permission is required for voice search. Please allow it in Settings.';

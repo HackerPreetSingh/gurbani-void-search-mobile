@@ -21,7 +21,7 @@ width, button under it). At normal text size nothing changes.
 - Tests: `test/core/big_text_layout_test.dart`.
 
 ## Where it is used
-- About: Night Mode / Daily Path reminders / Offline Voice switches, Feature Guide title + EN/ਪੰਜਾਬੀ switch, download sheet title (wraps).
+- Settings (About → ⚙): Night Mode / Daily Path reminders / Offline Voice switches; About: Feature Guide title + EN/ਪੰਜਾਬੀ switch, download sheet title (wraps).
 - Gear dialog (`display_settings_dialog.dart`, `gurbani_settings_control.dart`): "Gurbani Text" +
   Normal/Bold, each text row (- size + and switch below the name); Maryada and Teeka dropdowns grow
   with the text (`itemHeight` null only with large text, 48 at normal size).

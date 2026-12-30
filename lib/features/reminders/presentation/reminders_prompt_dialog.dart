@@ -31,7 +31,7 @@ Future<bool?> showRemindersPromptDialog(BuildContext context) {
               const Text('Tap a reminder to open its Bani.'),
               const SizedBox(height: 12),
               Text(
-                'You can turn them on or off any time in About → Daily Path Reminders.',
+                'You can turn them on or off any time in About → Settings → Daily Path Reminders.',
                 style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
               ),
             ],
