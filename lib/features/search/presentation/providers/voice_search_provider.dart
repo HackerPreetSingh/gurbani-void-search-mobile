@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:apple_speech/apple_speech.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
@@ -7,6 +8,7 @@ import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/debug/diag_log.dart';
 import '../../../../core/platform/web_browser.dart';
 import '../../../settings/presentation/voice_engine_notifier.dart';
 import '../../data/offline_speech_service.dart';
@@ -14,6 +16,7 @@ import '../../data/web_speech_recognizer.dart';
 import '../../data/whisper_speech_service.dart';
 import '../../domain/providers/search_providers.dart';
 import '../../domain/services/devanagari_to_gurmukhi.dart';
+import '../../domain/services/roman_to_gurmukhi.dart';
 import '../../domain/services/voice_match/voice_hints.dart';
 import '../search_view_model.dart';
 import 'keyboard_providers.dart';
@@ -68,6 +71,9 @@ class VoiceSearchState {
 /// * The platform speech recognizer (Android `RecognitionService`, iOS
 ///   `SFSpeechRecognizer`, Web Speech API). Also used when the Whisper model
 ///   isn't on the device yet, and on web.
+/// * Apple, iOS/macOS 26+, Punjabi keyboard: Apple's on-device Punjabi recognizer
+///   (SpeechTranscriber, package `apple_speech`) instead of the Hindi one. It writes
+///   romanized text, turned into Gurmukhi by [RomanToGurmukhi] for the voice matcher.
 ///
 /// Either way the words are pushed into [searchQueryProvider]. The existing search pipeline then reduces the spoken
 /// phrase to first letters (`initials_pa` / `initials_en`), which tolerates the
@@ -140,6 +146,18 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
   /// Hard cap for one website session.
   static const _webMaxListen = Duration(seconds: 25);
 
+  // --- Apple Punjabi (SpeechTranscriber) session state ---
+  bool _appleSession = false;
+  StreamSubscription<ApplePunjabiEvent>? _appleSub;
+  Timer? _appleQuietTimer;
+  Timer? _appleMaxTimer;
+  String _appleText = '';
+  // Test builds (DiagLog): what was heard when, why it stopped, the recording.
+  final _appleClock = Stopwatch();
+  final _appleTimeline = <String>[];
+  String _appleStop = '';
+  String? _appleWav;
+
   WhisperSpeechService get _whisper => ref.read(whisperSpeechServiceProvider);
 
   @override
@@ -151,6 +169,10 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
         _webSpeech.abort();
       }
       if (_speech.isListening) _speech.cancel();
+      if (_appleSession) {
+        _endAppleSession();
+        ApplePunjabiSpeech.cancel();
+      }
       _stopLevelWatch();
       if (_whisperSession) _whisper.cancelRecording();
     });
@@ -203,6 +225,9 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       } else {
         await _whisper.cancelRecording();
       }
+    } else if (_appleSession) {
+      _endAppleSession();
+      await ApplePunjabiSpeech.cancel();
     } else if (_speech.isListening) {
       await _speech.cancel();
     }
@@ -219,6 +244,8 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       await _startWhisper();
       return;
     }
+    // Apple's own Punjabi recognizer works on the device: no Whisper download tip.
+    if (_isApple && ref.read(keyboardTypeProvider) == KeyboardType.punjabi && await _startApplePunjabi()) return;
     if (await _whisperChosenButMissing() && !_whisperMissingTipShown) {
       // Offline chosen but its model isn't here yet: offer the one-time
       // download, and use online voice search for this time.
@@ -310,6 +337,11 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       if (state.isActive) state = state.copyWith(status: VoiceSearchStatus.idle);
       return;
     }
+    if (_appleSession) {
+      // Tapping the mic while listening = "I'm done": search what was said.
+      if (state.isListening) await _finishApple();
+      return;
+    }
     if (_whisperSession) {
       // Tapping the mic while recording = "I'm done": search what was said.
       // While transcribing there is nothing to stop.
@@ -351,7 +383,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
     }
   }
 
-  void _fireSearch(String text, {List<String> alternates = const []}) {
+  void _fireSearch(String text, {List<String> alternates = const [], void Function()? onSearched}) {
     if (_searchedThisSession) return;
     _searchedThisSession = true;
     // Speaking is done and the search is fired: keep the results list unobstructed.
@@ -367,8 +399,141 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
           message: 'For accurate voice search, update the database: About → Settings → Gurbani Databases → Download again.',
         );
       }
+      onSearched?.call();
     });
     ref.read(searchQueryProvider.notifier).setQuery(text);
+  }
+
+  // ------------------------------------------------------------------ Apple Punjabi
+
+  /// Apple (iOS/macOS 26+), Punjabi keyboard: Apple's on-device Punjabi recognizer.
+  /// Returns false when it can't be used, so the Hindi recognizer is used instead.
+  Future<bool> _startApplePunjabi() async {
+    if (!await ApplePunjabiSpeech.isSupported()) {
+      debugPrint('${AppConstants.logTag} VOICE_APPLE: Punjabi not available here, using the Hindi recognizer');
+      return false;
+    }
+    final session = _session;
+    if (!await ApplePunjabiSpeech.isModelInstalled()) {
+      state = state.copyWith(
+        status: VoiceSearchStatus.initializing,
+        message: "Getting Apple's Punjabi speech model (one time, needs internet)…",
+      );
+      try {
+        await ApplePunjabiSpeech.installModel();
+      } catch (e) {
+        debugPrint('${AppConstants.logTag} VOICE_APPLE: model download failed: $e');
+        return false;
+      }
+      if (session != _session) return true; // cancelled meanwhile
+    }
+    _appleText = '';
+    _searchedThisSession = false;
+    _appleSession = true;
+    _appleSub = ApplePunjabiSpeech.events.listen(_onAppleEvent);
+    _appleTimeline.clear();
+    _appleStop = 'user';
+    _appleWav = await DiagLog.newVoiceRecordingPath();
+    _appleClock
+      ..reset()
+      ..start();
+    try {
+      await ApplePunjabiSpeech.start(recordTo: _appleWav);
+    } catch (e) {
+      debugPrint('${AppConstants.logTag} VOICE_APPLE: could not start: $e');
+      _endAppleSession();
+      if ('$e'.contains('microphoneDenied')) {
+        state = const VoiceSearchState(
+          message: 'Microphone permission is required for voice search. Please allow it in Settings.',
+        );
+        return true;
+      }
+      return false;
+    }
+    if (session != _session) return true;
+    ref.read(customKeyboardVisibleProvider.notifier).setVisible(false);
+    state = const VoiceSearchState(status: VoiceSearchStatus.listening);
+    _appleQuietTimer = Timer(_noSpeechTimeout, () => _finishApple('no speech'));
+    _appleMaxTimer = Timer(_maxRecording, () => _finishApple('max 20s'));
+    return true;
+  }
+
+  void _onAppleEvent(ApplePunjabiEvent e) {
+    if (!_appleSession) return;
+    if (e.error != null) {
+      debugPrint('${AppConstants.logTag} VOICE_APPLE: ${e.error}');
+      return;
+    }
+    if (e.isDone) {
+      _appleDone(e.text, info: e.info, alternates: e.alternates);
+      return;
+    }
+    if (DiagLog.enabled) {
+      _appleTimeline.add('${(_appleClock.elapsedMilliseconds / 1000).toStringAsFixed(1)}s '
+          '${e.isFinal ? 'F' : 'v'} ${e.text}');
+    }
+    _appleText = e.text;
+    if (state.isListening) state = state.copyWith(status: VoiceSearchStatus.listening, transcript: e.text);
+    // Stop after a pause: no new words for [_endSilence].
+    if (e.text.trim().isNotEmpty && state.isListening) {
+      _appleQuietTimer?.cancel();
+      _appleQuietTimer = Timer(_endSilence, () => _finishApple('pause'));
+    }
+  }
+
+  Future<void> _finishApple([String reason = 'user']) async {
+    if (!_appleSession || !state.isListening) return;
+    _appleStop = '$reason @${(_appleClock.elapsedMilliseconds / 1000).toStringAsFixed(1)}s';
+    _appleQuietTimer?.cancel();
+    _appleMaxTimer?.cancel();
+    state = state.copyWith(status: VoiceSearchStatus.transcribing, transcript: _appleText);
+    try {
+      await ApplePunjabiSpeech.stop(); // the final text arrives as the "done" event
+    } catch (_) {
+      _appleDone(_appleText);
+    }
+  }
+
+  void _appleDone(String roman, {String info = '', List<String> alternates = const []}) {
+    if (!_appleSession) return;
+    _endAppleSession();
+    final heard = roman.trim().isEmpty ? _appleText : roman;
+    final gurmukhi = sanitizeTranscript(RomanToGurmukhi.convert(heard));
+    debugPrint('${AppConstants.logTag} VOICE_APPLE: heard "$heard" -> "$gurmukhi" alternates: $alternates');
+    if (gurmukhi.isEmpty) {
+      state = const VoiceSearchState(message: "Didn't catch that. Tap the mic and speak a Gurbani Tukk.");
+      return;
+    }
+    state = VoiceSearchState(transcript: heard);
+    // Apple's other guesses are matched too; each Tukk keeps its best score.
+    final alts = [
+      for (final a in alternates)
+        if (sanitizeTranscript(RomanToGurmukhi.convert(a)) case final g when g.isNotEmpty && g != gurmukhi) g,
+    ];
+    if (!DiagLog.enabled) return _fireSearch(gurmukhi, alternates: alts);
+    final timeline = _appleTimeline.join(' ; ');
+    final stop = _appleStop;
+    final wav = _appleWav?.split('/').last ?? '';
+    _fireSearch(gurmukhi, alternates: alts, onSearched: () {
+      final top = ref.read(searchViewModelProvider).value?.results.take(3).map((r) => r.gurmukhi).join(' | ') ?? '';
+      // Columns: time, stop, romanized, Gurmukhi, top 3, recording, audio, timeline, alternatives.
+      DiagLog.append(
+        'voice_cases.tsv',
+        [DiagLog.now(), stop, heard, gurmukhi, top, wav, info, timeline, alternates.join(' || ')]
+            .map((s) => s.replaceAll('\t', ' '))
+            .join('\t'),
+      );
+    });
+  }
+
+  void _endAppleSession() {
+    _appleSession = false;
+    _appleSub?.cancel();
+    _appleSub = null;
+    _appleQuietTimer?.cancel();
+    _appleQuietTimer = null;
+    _appleMaxTimer?.cancel();
+    _appleMaxTimer = null;
   }
 
   // ------------------------------------------------------------------ Website

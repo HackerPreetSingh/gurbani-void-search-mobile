@@ -1,0 +1,22 @@
+# Real Apple Punjabi voice searches from the app (romanized text <TAB> expected line(s), | between
+# <TAB> optional Apple sentence alternatives, || between: `ALTS=1 xcrun swift tool/apple_speech/transcribe.swift pa-IN <wav>`).
+# Source: <app support>/diag/voice_cases.tsv of a test build. Checked by: dart run bin/check_voice_index.dart --apple
+# 2026-12-19, Mac (MacBook Air), live mic, before fastResults
+jhagar dang nagar dang baghar dang baje	ਝਾਗੜਦੰ ਨਾਗੜਦੰ ਬਾਗੜਦੰ ਬਾਜੇ ॥	jhagadhang nagar dang baghar dang baje. || jhagar dang nagar dang baghar dang baaje
+mere man ekas seon chetlaye	ਮੇਰੇ ਮਨ ਏਕਸ ਸਿਉ ਚਿਤੁ ਲਾਇ ॥	mere man ekas seonchitlaye
+Kahe Re Ban khojan jai	ਕਾਹੇ ਰੇ ਬਨ ਖੋਜਨ ਜਾਈ ॥	Kahe Re Ban khojan  jaye
+Main Man teri Tek pyare	ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ਮੇਰੇ ਪਿਆਰੇ ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ॥	Maheman teri take pyare || Maiman teri Tek pyare || Maemon teri Tek pyare
+sarv kala Samrath	ਡੰਡਉਤਿ ਬੰਦਨ ਅਨਿਕ ਬਾਰ ਸਰਬ ਕਲਾ ਸਮਰਥ ॥|ਏਕੁ ਜਿ ਸਾਜਨੁ ਮੈ ਕੀਆ ਸਰਬ ਕਲਾ ਸਮਰਥੁ ॥|ਸਰਬ ਕਲਾ ਸਮਰਥ ਪ੍ਰਭ ਪੂਰੇ ਗੁਰਦੇਵ ॥੧॥ ਰਹਾਉ ॥	Sarab kala  samarth || sarabkala Samrath || sarvkala Samrath
+Kahe na Khandas Avgun Mera	ਕਾਹੇ ਨ ਖੰਡਸਿ ਅਵਗਨੁ ਮੇਰਾ ॥੧॥ ਰਹਾਉ ॥	Kahe na khandas avagun Mera.
+Simar mana Ram naam Chitare	ਸਿਮਰਿ ਮਨਾ ਰਾਮ ਨਾਮੁ ਚਿਤਾਰੇ ॥
+# 2026-12-19, Mac, live mic, with fastResults (alternatives from the same WAV in file mode)
+jagadang, nagadang, bagadang, baaje.	ਝਾਗੜਦੰ ਨਾਗੜਦੰ ਬਾਗੜਦੰ ਬਾਜੇ ॥	jaagar dang nagar dang baghar dang baaje || jaagar dang naagar dang baagad dang baje
+mehman teri take pyare	ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ਮੇਰੇ ਪਿਆਰੇ ਮੈ ਮਨਿ ਤੇਰੀ ਟੇਕ ॥	Main Man teri take pyare || Maemon teri Tek pyare || Main Man teri Tek Pyare.
+tu Kon ve	ਤੂ ਕੁਨੁ ਰੇ ॥	tu kun Re || tu kon Re?
+hoye Sagle dukh jaye	ਜਿਸੁ ਸਿਮਰਤ ਸੁਖੁ ਹੋਇ ਸਗਲੇ ਦੂਖ ਜਾਹਿ ॥੨॥	hoye sagle dukh Jaaye
+# 2026-12-30, Mac (macOS 27), app integration test: clips played aloud into the mic (integration_test/apple_voice_test.dart)
+taati vaao na lag gai	ਤਾਤੀ ਵਾਉ ਨ ਲਗਈ ਪਾਰਬ੍ਰਹਮ ਸਰਣਾਈ ॥	tati  vaao na lagGai. || taativaao na lag  gayee || taati vaao na lag  gayi
+mere man ekas seochit lay.	ਮੇਰੇ ਮਨ ਏਕਸ ਸਿਉ ਚਿਤੁ ਲਾਇ ॥	mere man ekas seuchit lay || mere man ekas seochit laye
+socha soch na ho gayee je Sochi lakh var	ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥	sochiaa soch na ho gayee je Sochi lakhvaar || socha soch na ho gayee je Sochi lakh vaar
+Amri karo Haath der rakha	ਹਮਰੀ ਕਰੋ ਹਾਥ ਦੈ ਰੱਛਾ ॥	Hamari karo Haath Dair raksha
+wah wah Gobind Singh aape gurjela	ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੧॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੨॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੩॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੪॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੫॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੬॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੭॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੮॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੯॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੧੦॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੧੧॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੧੨॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੧੩॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੧੪॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੧੫॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੧੬॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੧੭॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰ ਚੇਲਾ ॥੧੮॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰ ਚੇਲਾ ॥੧੯॥|ਵਾਹ ਵਾਹ ਗੋਬਿੰਦ ਸਿੰਘ ਆਪੇ ਗੁਰੁ ਚੇਲਾ ॥੨੦॥	wah wah Gobind Singh aape gurchela. || wah wah Gobind Singh aape gurjila.
