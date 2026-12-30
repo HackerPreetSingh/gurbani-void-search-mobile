@@ -11,7 +11,7 @@ Branch: feature/whisper-voice is the final branch where all code lands (pushed, 
 no task branches open). New work: a new branch from it, test, then --no-ff merge back. Point it out at
 once if task branches start to pile up unmerged. Flutter SDK on this Mac: 3.50.4.
 
-First read docs/HANDOVER_2026-12-30.md (start with "Late night 2026-12-30 (fifth session, SEO)"), then
+First read docs/HANDOVER_2026-12-30.md (start with "Release 1.0.1+18"), then
 docs/HANDOVER_2026-12-29.md, docs/HANDOVER_2026-12-27.md (working rules), docs/PROJECT_MAP.md.
 Flow docs: docs/flows/nitnem/reading.md (3.1 Vishrams), docs/flows/app/db_download.md (backups),
 settings.md, versions.md, backup_restore.md, big_text_layout.md.
@@ -29,16 +29,16 @@ Release order when I ask for a release: merge, bump the version in pubspec.yaml,
 README, PROJECT_MAP, flow doc, docs/PLAY_RELEASE_NOTES.md max 500 characters), test, deploy the website,
 build the AAB, write the handover, then push.
 
-State: AAB 1.0.1+17 is built (I upload it to Play); website is on +17 plus website voice search
-(app's matcher) and SEO Bani pages (/banis/, sitemap), deployed 2026-12-30. New databases with Vishrams
+State: AAB 1.0.1+18 is built (I upload it to Play); website is on +18 with website voice search
+(app's matcher), SEO Bani pages (/banis/, sitemap) and the Google Search Console tag. New databases with Vishrams
 for Sri Dasam Granth and Bhai Gurdas Ji's Vaaran (from Shabad OS, only where BaniDB had none) are online;
 the old databases are backed up locally, on GitHub (release offline-data-backup-2026-12-30) and on Vercel
 (backup/...). main is behind (merge only when I say).
 
 Next tasks:
-0. Website: I try voice search in Safari and set up Google Search Console (I send you the verification
-   code; it goes into web/index.html, then deploy). See docs/flows/app/seo_pages.md.
-1. Install build/app/outputs/flutter-apk/app-release.apk (1.0.1+17) on my SM-S741B when I connect it,
+0. Website: I try voice search in Safari; Search Console is verified with the tag in web/index.html
+   (keep it); I submit the sitemap and request indexing. See docs/flows/app/seo_pages.md.
+1. Install build/app/outputs/flutter-apk/app-release.apk (1.0.1+18) on my SM-S741B when I connect it,
    WITHOUT backing up first (I want to test Import): adb install -r.
 2. I am testing the new Vishrams with some users; I will tell you if they need changes.
 Also open: mic quality on Android 15/16 (needs an affected phone's logs), merge into main.
