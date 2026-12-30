@@ -4,7 +4,8 @@
 # Upload details: tool/upload_db/README.md
 # A menu number as argument skips the menu: ./tool/upload_db.sh 8 publishes the Collections.
 #
-# Building a database = fetch from BaniDB, mark headings, (Shabads only) build
+# Building a database = fetch from BaniDB, mark headings, add the missing Vishrams
+# (Dasam Granth, Vaaran) from Shabad OS (bin/add_vishrams.dart), (Shabads only) build
 # the voice index, add the "contains" search index (bin/add_search_index.dart)
 # and (Shabads only) check every page against BaniDB. A build that fails
 # stops here, so a broken database is never uploaded.
@@ -16,6 +17,7 @@ build_shabads() {
   echo -e "\n=== Building Shabads database (takes a while) ==="
   (cd "$ROOT" && dart run bin/sync_shabads.dart \
     && dart run bin/mark_headings.dart "$DB/shabads_offline.sqlite" \
+    && dart run bin/add_vishrams.dart "$DB/shabads_offline.sqlite" \
     && dart run bin/build_voice_index.dart \
     && dart run bin/add_search_index.dart "$DB/shabads_offline.sqlite" \
     && dart run bin/verify_db.dart "$DB/shabads_offline.sqlite")
@@ -25,6 +27,7 @@ build_nitnem() {
   echo -e "\n=== Building Nitnem database ==="
   (cd "$ROOT" && dart run bin/sync_banis.dart \
     && dart run bin/mark_headings.dart "$DB/nitnem_offline.sqlite" \
+    && dart run bin/add_vishrams.dart "$DB/nitnem_offline.sqlite" \
     && dart run bin/add_search_index.dart "$DB/nitnem_offline.sqlite")
 }
 

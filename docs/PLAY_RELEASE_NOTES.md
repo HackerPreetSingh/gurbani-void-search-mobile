@@ -13,12 +13,15 @@ move the block under **Released** with its version and date.
 2026-12-30: merged into `feature/whisper-voice`: `feature/backup-restore` (Backup & Restore, About texts),
 `chore/upgrade-deps` (Flutter 3.50.4 etc.), `fix/download-card-layout`, `chore/material-ui` (same look),
 `feature/settings-screen`. The gzip download of +16 was removed again (plain files, no line needed).
-Block: 214 characters.
+Later: `fix/bani-order-drag`, `fix/tracker-delete-flash` (both under "Fixes"), `feature/shabados-vishrams`
+(the Vishrams line is true only once the new databases are uploaded; otherwise drop that line).
+Block: 310 characters.
 
 ```
 <en-US>
 • Backup & Restore: save your Trackers, Prakarans, history and settings in one file, and bring them back after a reinstall or on a new phone
 • New Settings screen: tap the gear (⚙) in About
+• Vishrams for Sri Dasam Granth and Bhai Gurdas Ji's Vaaran (About → Settings → Download again)
 • Fixes and improvements
 </en-US>
 ```

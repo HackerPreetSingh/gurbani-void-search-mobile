@@ -39,7 +39,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       "description":
           "Enjoy a peaceful, respectful, and customizable reading experience when viewing any Shabad.\n\n"
           "• Display Settings Menu: Tap the gear icon (⚙️) in the top-right bar while reading a Shabad to choose Gurbani Text Normal or Bold, and to toggle the Gurmukhi Tukk, Punjabi meanings, English meanings, English Transliteration, Hindi text, Vishrams (colored pauses), and Larivaar (continuous text). You can read in Hindi or English transliteration only by switching Gurmukhi off; at least one of the three stays on.\n"
-          "• Vishram Pauses: When enabled, main pauses are highlighted in Orange and secondary pauses in Green to guide proper Gurbani recitation, in the Gurmukhi Tukk and in the Hindi transliteration.\n"
+          "• Vishram Pauses: When enabled, main pauses are highlighted in Orange and secondary pauses in Green to guide proper Gurbani recitation, in the Gurmukhi Tukk and in the Hindi transliteration. With the downloaded Gurbani databases, Sri Dasam Granth and Bhai Gurdas Ji's Vaaran have Vishrams too (from Shabad OS).\n"
           "• Pinch-to-Zoom: Pinch anywhere on the reading screen with two fingers to enlarge or reduce all the texts on screen together (Gurmukhi, transliteration and meanings). The gear icon still sets each text on its own.\n"
           "• Shabad Navigation: Tap the left or right floating arrows at the bottom of the screen to jump directly to the previous or next Shabad in the original scripture.\n"
           "• Save to Folders: Tap the folder icon in the top-right bar to save the entire Shabad or the exact highlighted Tukk into your custom Prakaran folders.\n"
@@ -152,7 +152,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "reading": {
       "title": "੨. ਸ਼ਬਦ ਪੜ੍ਹਨਾ ਅਤੇ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ",
       "description":
-          "ਸ਼ਬਦ ਪੜ੍ਹਦੇ ਸਮੇਂ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਗੀਅਰ (⚙️) ਆਈਕਨ ਦਬਾ ਕੇ ਗੁਰਬਾਣੀ ਦਾ ਅੱਖਰ (Normal / Bold) ਚੁਣੋ, ਅਤੇ ਪੰਜਾਬੀ/ਅੰਗਰੇਜ਼ੀ ਅਰਥ, ਉਚਾਰਨ (Transliteration), ਹਿੰਦੀ ਲਿਖਤ, ਵਿਸ਼ਰਾਮ (ਰੰਗਦਾਰ ਠਹਿਰਾਵ - ਮੁੱਖ ਠਹਿਰਾਵ ਨਾਰੰਗੀ/Orange ਅਤੇ ਸਹਾਇਕ ਠਹਿਰਾਵ ਹਰੇ/Green ਰੰਗ ਵਿੱਚ, ਹਿੰਦੀ ਉਚਾਰਨ ਵਿੱਚ ਵੀ), ਅਤੇ ਲੜੀਵਾਰ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ। ਗੁਰਮੁਖੀ ਤੁਕ ਵੀ ਬੰਦ ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ, ਤਾਂ ਜੋ ਸਿਰਫ਼ ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਉਚਾਰਨ ਵਿੱਚ ਪੜ੍ਹ ਸਕੋ (ਤਿੰਨਾਂ ਵਿੱਚੋਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਚਾਲੂ ਰਹਿੰਦੀ ਹੈ)। ਦੋ ਉਂਗਲਾਂ ਨਾਲ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਕਰਕੇ ਸਕਰੀਨ ਦੀਆਂ ਸਾਰੀਆਂ ਲਿਖਤਾਂ (ਗੁਰਮੁਖੀ, ਉਚਾਰਨ ਅਤੇ ਅਰਥ) ਦਾ ਆਕਾਰ ਇਕੱਠਾ ਵਧਾਓ ਜਾਂ ਘਟਾਓ; ਗੀਅਰ ਆਈਕਨ ਵਿੱਚ ਹਰ ਲਿਖਤ ਦਾ ਆਕਾਰ ਵੱਖਰਾ ਵੀ ਚੁਣ ਸਕਦੇ ਹੋ। ਹੇਠਾਂ ਖੱਬੇ/ਸੱਜੇ ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਸ਼ਬਦ 'ਤੇ ਜਾਓ। ਫੋਲਡਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ ਜਾਂ ਕੋਈ ਖਾਸ ਤੁਕ ਸੰਭਾਲੋ। ਉੱਪਰ ਸ਼ੇਅਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ (ਸਿਰਫ਼ ਗੁਰਬਾਣੀ ਦੀਆਂ ਤੁਕਾਂ) ਕਾਪੀ ਕਰੋ ਜਾਂ ਸਕਰੀਨ ਦੀ ਤਸਵੀਰ ਸਾਂਝੀ ਕਰੋ। ਕਿਸੇ ਇੱਕ ਤੁਕ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ 'Copy Tukk' ਦਬਾ ਕੇ ਉਹ ਤੁਕ ਕਾਪੀ ਕਰੋ।",
+          "ਸ਼ਬਦ ਪੜ੍ਹਦੇ ਸਮੇਂ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਗੀਅਰ (⚙️) ਆਈਕਨ ਦਬਾ ਕੇ ਗੁਰਬਾਣੀ ਦਾ ਅੱਖਰ (Normal / Bold) ਚੁਣੋ, ਅਤੇ ਪੰਜਾਬੀ/ਅੰਗਰੇਜ਼ੀ ਅਰਥ, ਉਚਾਰਨ (Transliteration), ਹਿੰਦੀ ਲਿਖਤ, ਵਿਸ਼ਰਾਮ (ਰੰਗਦਾਰ ਠਹਿਰਾਵ - ਮੁੱਖ ਠਹਿਰਾਵ ਨਾਰੰਗੀ/Orange ਅਤੇ ਸਹਾਇਕ ਠਹਿਰਾਵ ਹਰੇ/Green ਰੰਗ ਵਿੱਚ, ਹਿੰਦੀ ਉਚਾਰਨ ਵਿੱਚ ਵੀ; ਡਾਊਨਲੋਡ ਕੀਤੇ ਗੁਰਬਾਣੀ ਡਾਟਾਬੇਸ ਨਾਲ ਸ੍ਰੀ ਦਸਮ ਗ੍ਰੰਥ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ ਵਿੱਚ ਵੀ, Shabad OS ਤੋਂ), ਅਤੇ ਲੜੀਵਾਰ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ। ਗੁਰਮੁਖੀ ਤੁਕ ਵੀ ਬੰਦ ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ, ਤਾਂ ਜੋ ਸਿਰਫ਼ ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਉਚਾਰਨ ਵਿੱਚ ਪੜ੍ਹ ਸਕੋ (ਤਿੰਨਾਂ ਵਿੱਚੋਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਚਾਲੂ ਰਹਿੰਦੀ ਹੈ)। ਦੋ ਉਂਗਲਾਂ ਨਾਲ ਪਿੰਚ-ਟੂ-ਜ਼ੂਮ ਕਰਕੇ ਸਕਰੀਨ ਦੀਆਂ ਸਾਰੀਆਂ ਲਿਖਤਾਂ (ਗੁਰਮੁਖੀ, ਉਚਾਰਨ ਅਤੇ ਅਰਥ) ਦਾ ਆਕਾਰ ਇਕੱਠਾ ਵਧਾਓ ਜਾਂ ਘਟਾਓ; ਗੀਅਰ ਆਈਕਨ ਵਿੱਚ ਹਰ ਲਿਖਤ ਦਾ ਆਕਾਰ ਵੱਖਰਾ ਵੀ ਚੁਣ ਸਕਦੇ ਹੋ। ਹੇਠਾਂ ਖੱਬੇ/ਸੱਜੇ ਤੀਰਾਂ ਨਾਲ ਪਿਛਲੇ ਜਾਂ ਅਗਲੇ ਸ਼ਬਦ 'ਤੇ ਜਾਓ। ਫੋਲਡਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ ਜਾਂ ਕੋਈ ਖਾਸ ਤੁਕ ਸੰਭਾਲੋ। ਉੱਪਰ ਸ਼ੇਅਰ ਆਈਕਨ ਦਬਾ ਕੇ ਪੂਰਾ ਸ਼ਬਦ (ਸਿਰਫ਼ ਗੁਰਬਾਣੀ ਦੀਆਂ ਤੁਕਾਂ) ਕਾਪੀ ਕਰੋ ਜਾਂ ਸਕਰੀਨ ਦੀ ਤਸਵੀਰ ਸਾਂਝੀ ਕਰੋ। ਕਿਸੇ ਇੱਕ ਤੁਕ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ 'Copy Tukk' ਦਬਾ ਕੇ ਉਹ ਤੁਕ ਕਾਪੀ ਕਰੋ।",
     },
     "prakaran": {
       "title": "੩. ਪ੍ਰਕਰਣ (ਕਸਟਮ ਸ਼ਬਦ ਫੋਲਡਰ)",
@@ -579,6 +579,11 @@ class _AboutPageState extends ConsumerState<AboutPage> {
               const SizedBox(height: 12),
               BulletPoint(
                 text: 'The BaniDB Team & Khalis Foundation for their dedication to digital Gurbani preservation.',
+                isBold: isBold,
+              ),
+              BulletPoint(
+                text: "Shabad OS: the Vishrams of Sri Dasam Granth and Bhai Gurdas Ji's Vaaran come from its open "
+                    'Gurbani database.',
                 isBold: isBold,
               ),
               BulletPoint(
