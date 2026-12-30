@@ -29,12 +29,19 @@ This document describes how Nitnem Banis are loaded, reordered, filtered by Mary
   `bin/add_vishrams.dart` (2026-12-30, part of the database build in `tool/upload_db.sh`) fills **only
   empty** `visraams` of those two from the **Shabad OS database** (npm `@shabados/database` 5.0.0-next.0,
   pinned + checksum; Gurbani texts marked public domain; credited in About). Shabad OS writes pauses
-  into the text (`;` main = `v`, `,` / `.` short = `y`). A Tukk is filled only when its words have the
+  into the text (`;` main = `v`, `,` / `.` short = `y`; but in a Tukk without `;` its `,` is the main
+  Vishram `v`: BaniDB marks it so in 106 of 109 SGGS and 48 of 50 Dasam Tukks; fix 2026-12-30, before it
+  13% of the new Dasam and 20% of the new Vaaran Tukks were green only). A Tukk is filled only when its words have the
   same letters in the same order (vowel signs may differ: Nitnem Gutka vs Das Granthi); Sri Guru Granth
-  Sahib Ji Tukks are never touched. Result: Shabads DB Dasam 215 → 21,999 Tukks, Vaaran 56 → 5,820;
-  Nitnem DB 1,257 Tukks more (Akal Ustat 41 → 685 of 1,091, Chandi di Vaar 0 → 258 of 357, Shabad
+  Sahib Ji Tukks are never touched. Result: Shabads DB Dasam 215 → 22,001 Tukks, Vaaran 56 → 5,825;
+  Nitnem DB 1,259 Tukks more (Akal Ustat 41 → 685 of 1,091, Chandi di Vaar 0 → 258 of 357, Shabad
   Hazare Patshahi 10 0 → 64 of 89). Jaap Sahib unchanged (71 of 808; Shabad OS has fewer).
   The web reads BaniDB live, so it shows BaniDB's Vishrams only.
+  **Checked (2026-12-30):** only empty `visraams` changed (every other column and table identical); run on
+  SGGS Tukks BaniDB already marks, the converter gives the same orange Vishrams in 93.8% of Tukks (Dasam
+  overlap 83%, 114 Tukks); green first in 5.6% of new Dasam Tukks (BaniDB SGGS: 19%). Other differences
+  are extra short pauses of Shabad OS's source (Damdami Taksaal Vishram pothi): Vishrams are Gursikhs'
+  readings, so sources differ a little.
 
 ### **3.2 Larivaar Continuous Script Mode**
 * Strips spaces between Gurmukhi words (`gurmukhi.replaceAll(' ', '')`) to render traditional continuous script.
