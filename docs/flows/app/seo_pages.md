@@ -14,10 +14,13 @@ them something to rank.
   Google structured data (`WebApplication`, free), a viewport tag (Flutter writes the same one when it
   starts), and a short intro (icon, name, one line, links to the Nitnem Bani pages). The intro is seen
   only while the app loads; the app is drawn on top of it and the tab title goes back to "Gurbani Sagar".
-  After the first frame it gets `aria-hidden` (screen readers read only the app).
+  After the first frame it becomes `inert`: no Tab focus, no find in page, no screen reader (it stays
+  in the page for search engines). No dark colours: the page behind the app stays white, as before.
 - `bin/build_seo_pages.dart` (logic in `bin/src/seo_pages.dart`, test `test/tool/seo_pages_test.dart`)
   writes into the finished web build (`build/web`), from `assets/database/nitnem_offline.sqlite`:
-  - `/banis/`: all Banis (Nitnem first, then the rest in the app's default order).
+  - `/banis/`: all Banis in the groups of the app's Banis tab (coloured tiles, Gurmukhi + English
+    names; Sri Guru Granth Sahib Ji opens the app's Ang reader). The groups are a copy of
+    `BaniGroups.all` (that file needs Flutter); a test checks both stay the same.
   - `/banis/<name>/` for each of the 104 Banis: SGPC Maryada Tukks (`exists_sgpc`), Gurmukhi with
     Vishram colours, Hindi transliteration (same colours when its words match), English
     transliteration; Hindi / English / Vishram switches (remembered in the browser); "Open in Gurbani
@@ -26,7 +29,12 @@ them something to rank.
   - Names: the app's English names (`BaniNamesEn`); some addresses and titles use the name people
     search for (`chaupai-sahib`, `kirtan-sohila`, `tav-prasad-savaiye`) plus "Also called" names.
   - `robots.txt` (everything allowed) and `sitemap.xml` (home, list, every Bani page).
-  - About 9 MB in all (Sukhmani Sahib, the biggest, is ~106 KB when sent compressed).
+  - Look of the app (colours from `app_theme.dart`, `gurbani_verse_view.dart`, `gurbani_header.dart`):
+    ivory background, top bar with back arrow + Gurmukhi name + "Open in app", grey header band,
+    centred bold Gurmukhi, Hindi in red, English in blue-grey, Saloks of Sukhmani Sahib in blue,
+    floating arrows to the previous / next Bani. Day / night follow the phone's or computer's setting.
+    Two colours are one shade darker than the app's (Vishram orange, blue-grey) for the contrast check.
+  - About 9.6 MB in all (Sukhmani Sahib, the biggest, is ~106 KB when sent compressed).
 - The app uses `#` addresses (`/#/nitnem/2`), so these folders never clash with it. Firebase serves a
   file when it exists, else the app (`firebase.json` unchanged); `/banis/japji-sahib` redirects to
   `/banis/japji-sahib/`.
@@ -35,8 +43,7 @@ them something to rank.
 
 ## Checked (2026-12-30, local Firebase Hosting emulator)
 Lighthouse: SEO 100 on the home page, the list and Bani pages; Bani pages performance 99-100,
-accessibility 100 (the Vishram orange on the pages is one shade darker than the app's for the contrast
-check). Phone width (390, 360) and wide (1280), light and dark; the app still loads and works as before,
+accessibility 100, best practices 100 (after the app-look update, 2026-12-30). Phone width (390, 360) and wide (1280), light and dark; the app still loads and works as before,
 "Open in Gurbani Sagar" opens the Bani.
 
 ## After deploying (needs the owner's Google account, free)

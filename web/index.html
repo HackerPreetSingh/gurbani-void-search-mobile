@@ -72,11 +72,7 @@
     #seo-intro p { margin: .25rem 0 1rem; color: #4a5a70; line-height: 1.5; }
     #seo-intro nav { font-size: .9rem; line-height: 1.9; }
     #seo-intro a { color: #1F3A5F; margin: 0 .35rem; }
-    @media (prefers-color-scheme: dark) {
-      body { background: #121212; }
-      #seo-intro, #seo-intro a { color: #dfe6ef; }
-      #seo-intro p { color: #aab4c0; }
-    }
+    /* No dark colours on purpose: the page behind the app stays white, as before. */
   </style>
 </head>
 <body>
@@ -98,10 +94,11 @@
     </nav>
   </div>
   <script>
-    // Once the app shows, screen readers should only read the app.
+    // Once the app shows, the browser ignores the intro behind it: no Tab focus, no find in page,
+    // no screen reader (inert). It stays in the page for search engines.
     window.addEventListener('flutter-first-frame', function () {
       var intro = document.getElementById('seo-intro');
-      if (intro) intro.setAttribute('aria-hidden', 'true');
+      if (intro) intro.inert = true;
     });
   </script>
   <!--
