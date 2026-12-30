@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+: Google Drive backup and phone-to-phone transfer. Same rule as
+  backup_rules.xml: only user_tracker.sqlite (settings, history, Trackers, Prakarans),
+  never the downloadable Gurbani databases or the offline voice.
+  Flow: docs/flows/app/backup_restore.md
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="root" path="app_flutter/user_tracker.sqlite" />
+        <include domain="root" path="app_flutter/user_tracker.sqlite-wal" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="root" path="app_flutter/user_tracker.sqlite" />
+        <include domain="root" path="app_flutter/user_tracker.sqlite-wal" />
+    </device-transfer>
+</data-extraction-rules>

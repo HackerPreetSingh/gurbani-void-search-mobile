@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android's own backup (Google Drive), Android 6 to 11. Only the user's own data:
+  user_tracker.sqlite (settings, history, Trackers, Prakarans) in app_flutter/.
+  Everything else is left out: the Gurbani databases and the offline voice (about
+  600 MB) can be downloaded again and are far over Android's 25 MB backup limit,
+  which made the whole backup fail before. Android 12+: data_extraction_rules.xml.
+  Flow: docs/flows/app/backup_restore.md
+-->
+<full-backup-content>
+    <include domain="root" path="app_flutter/user_tracker.sqlite" />
+    <include domain="root" path="app_flutter/user_tracker.sqlite-wal" />
+</full-backup-content>
