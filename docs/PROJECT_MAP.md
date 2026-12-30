@@ -119,7 +119,7 @@ This document maps every single feature, service, provider, screen, widget, sche
 
 ## 8. Build & Release Automation Scripts
 * **Bash Build Menu**: `menu.sh` (Linux / macOS interactive build script; option 3 = website: build, SEO pages, deploy)
-* **Website pages for search engines (SEO)**: `bin/build_seo_pages.dart` + `bin/src/seo_pages.dart` (after `flutter build web`: `/banis/` and one page per Bani from the Nitnem DB, `robots.txt`, `sitemap.xml`; test `test/tool/seo_pages_test.dart`); title, description, preview tags and loading intro in `web/index.html`; flow: `docs/flows/app/seo_pages.md`
+* **Website pages for search engines (SEO)**: `bin/build_seo_pages.dart` + `bin/src/seo_pages.dart` (after `flutter build web`: `/banis/` (the app's Banis tab groups) and one page per Bani from the Nitnem DB in the app's look, `robots.txt`, `sitemap.xml`; test `test/tool/seo_pages_test.dart`, also checks the groups match `BaniGroups.all`); title, description, preview tags and loading intro in `web/index.html`; flow: `docs/flows/app/seo_pages.md`
 * **PowerShell Build Menu**: `menu.ps1` (Windows interactive build script)
 * **Bani Sync Script**: `bin/sync_banis.dart`
 * **Shabad Sync Script**: `bin/sync_shabads.dart`
