@@ -20,6 +20,15 @@ Files: `lib/core/database/database_download_notifier.dart` (attempts, pause, res
   "malformed", is deleted and the download card is shown again (before: the app stayed stuck until
   a reinstall).
 
+## Gzip download removed (2026-12-30, `revert/fast-download`)
+Version 1.0.1+16 downloaded gzip copies (`<name>.gz`, 80 MB, both files at once, unpacked on the phone).
+At the user's wish this was removed again (revert of the `feature/fast-download` merge `ff52749`): the app
+downloads the plain files one after the other, as above. The download code is the same as in `9c13a50`.
+The `.gz` files and their `gz` entries in `db_version.json` stay online, because 1.0.1+16 phones use them;
+the upload tool no longer makes `.gz` files. Safe for later uploads: the tool writes each database entry
+in `db_version.json` fresh (no `gz`), and +16 then downloads the plain file (checked in its code). The old
+`.gz` files can be deleted online after such an upload.
+
 ## Tested 2026-12-29
 Phone SM-S711B (Android 16, release build with `--dart-define=RELEASE_LOGS=true`): home screen during the
 download (paused at 75 MB, continued from 29 %, finished); offline tap then online after 2 s (manifest

@@ -10,7 +10,13 @@ move the block under **Released** with its version and date.
 
 ## Next release
 
-**1.0.1+16** (2026-12-29): AAB built from `feature/whisper-voice` after merging `fix/db-download`
+Nothing new for users yet. 2026-12-30 (`revert/fast-download`): the gzip download of +16 was removed at
+the user's wish; the app downloads the plain database files again (330 MB, one after the other), with the
+checks and pause/continue of `fix/db-download`. No notes line needed ("Fixes and improvements" covers it).
+
+## Released
+
+**1.0.1+16** (2026-12-29, uploaded by the user, confirmed 2026-12-30): AAB built from `feature/whisper-voice` after merging `fix/db-download`
 (pause in the background and continue, files always checked, damaged databases removed on start) and
 `feature/fast-download` (gzip copies, 80 MB instead of 330 MB, both files at once). The `.gz` files are
 online (GitHub + Vercel) since 2026-12-29. Website deployed the same day. 227 characters (only what is
@@ -24,8 +30,6 @@ new since +15, which the user has uploaded).
 • Fixes and improvements
 </en-US>
 ```
-
-## Released
 
 **1.0.1+15** (built 2026-12-27, uploaded by the user): AAB built from `feature/whisper-voice` after merging
 `feature/gurbani-visibility` (Gurmukhi switch, pinch for all texts, Vishrams in Hindi, gear names not
