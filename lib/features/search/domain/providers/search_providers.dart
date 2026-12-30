@@ -8,6 +8,7 @@ import '../../data/remote_search_data_source.dart';
 import '../../data/search_result_mapper.dart';
 import '../../data/sqlite_punjabi_search_repository.dart';
 import '../../data/voice_search_repository.dart';
+import '../../data/web_voice_search.dart';
 import '../repositories/punjabi_search_repository.dart';
 import '../services/vishram_service.dart';
 
@@ -48,6 +49,9 @@ final punjabiSearchRepositoryProvider = Provider<PunjabiSearchRepository>((ref) 
     ref.watch(searchResultMapperProvider),
   );
 });
+
+/// Website only: voice index downloaded at the first mic tap (see [WebVoiceSearch]).
+final webVoiceSearchProvider = Provider<WebVoiceSearch>((ref) => WebVoiceSearch());
 
 final voiceSearchRepositoryProvider = Provider<VoiceSearchRepository>((ref) {
   // Rebuilt (re-checks the voice index) when the database is downloaded or removed.

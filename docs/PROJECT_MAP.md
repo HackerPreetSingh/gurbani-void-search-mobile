@@ -40,6 +40,7 @@ This document maps every single feature, service, provider, screen, widget, sche
 ### **Data & Repositories**
 * **Local Search Data Source**: `lib/features/search/data/local_search_data_source.dart`
 * **Remote Search Data Source**: `lib/features/search/data/remote_search_data_source.dart` (BaniDB API fallback)
+* **Website voice search**: `lib/features/search/data/web_voice_index.dart` (in-browser matcher), `web_voice_search.dart` (download, jsDelivr / raw GitHub), `web_speech_recognizer_web.dart` (own Web Speech code); file `web_data/voice_index_v1.txt.gz` built by `bin/build_web_voice_index.dart`; flow: `docs/flows/shabad/voice_search_web.md`
 * **SQLite Punjabi Repository**: `lib/features/search/data/sqlite_punjabi_search_repository.dart`
 * **Search Result Mapper**: `lib/features/search/data/search_result_mapper.dart`
 

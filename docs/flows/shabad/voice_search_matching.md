@@ -37,9 +37,12 @@ Typed search (custom keyboard, first letters) is **unchanged**.
   internet the app uses Whisper if its model is downloaded, else it points to
   About → Offline Voice Search → Download. (The earlier "download Google offline
   Punjabi" prompt was removed: it could never succeed.)
-* **No voice index (web, or an older downloaded DB):** the transcript is reduced to folded
-  first letters (`GurmukhiProcessor.extractPunjabiInitials`) and sent through the normal
-  search (local index or BaniDB API), since a full sentence matches nothing there.
+* **Website:** same matching from a small downloaded file, own Web Speech code:
+  [voice_search_web.md](voice_search_web.md).
+* **No voice index (an older downloaded DB, or the website's file could not load):** the
+  transcript is reduced to folded first letters (`GurmukhiProcessor.extractPunjabiInitials`)
+  and sent through the normal search (local index or BaniDB API), since a full sentence
+  matches nothing there.
 * **Offline on macOS/iOS:** Apple's Hindi model is online-only unless the device has the
   Hindi dictation asset (System Settings → Keyboard → Dictation → Languages). With the
   asset installed, Apple falls back to on-device recognition when offline.

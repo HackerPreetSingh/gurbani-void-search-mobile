@@ -79,6 +79,24 @@ abstract final class AppConstants {
   /// has no voice index yet.
   static const bool useFuzzyVoiceSearch = true;
 
+  /// Website voice index (built by bin/build_web_voice_index.dart), served from this
+  /// public repo at a fixed commit: jsDelivr's CDN first, raw GitHub second (both
+  /// allow other websites to read them; GitHub Releases does not). A new file needs
+  /// a new commit here, pushed before the website is deployed.
+  static const String webVoiceIndexCommit = 'c7019584b15c19b025cc719f9529b797d9fdfbe9';
+  static const String _webVoiceIndexPath = 'web_data/voice_index_v1.txt.gz';
+  static const String _repo = 'HackerPreetSingh/gurbani-void-search-mobile';
+
+  /// Test option: `--dart-define=WEB_VOICE_INDEX_URL=http://localhost:8099/voice_index_v1.txt.gz`.
+  static const String _webVoiceIndexTestUrl = String.fromEnvironment('WEB_VOICE_INDEX_URL');
+
+  static List<String> get webVoiceIndexUrls => _webVoiceIndexTestUrl.isNotEmpty
+      ? const [_webVoiceIndexTestUrl]
+      : const [
+          'https://cdn.jsdelivr.net/gh/$_repo@$webVoiceIndexCommit/$_webVoiceIndexPath',
+          'https://raw.githubusercontent.com/$_repo/$webVoiceIndexCommit/$_webVoiceIndexPath',
+        ];
+
   /// Default voice engine for users who never touched the About switch.
   /// true = offline Whisper, false = the platform recognizer (the behaviour
   /// before Whisper). Users can always switch in About; without the Whisper
