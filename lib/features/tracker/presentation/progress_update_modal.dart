@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/big_text_layout.dart';
 import '../../settings/presentation/display_settings_notifier.dart';

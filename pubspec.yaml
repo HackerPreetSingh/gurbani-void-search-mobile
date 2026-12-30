@@ -31,6 +31,9 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # Material widgets (the separate package that replaces package:flutter/material.dart).
+  material_ui: ^1.14.0
+
   # Declarative, testable dependency injection and state management.
   flutter_riverpod: ^3.4.1
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gurbani_voice_search/features/search/shared/presentation/widgets/pinch_to_zoom_wrapper.dart';
 import 'package:gurbani_voice_search/features/settings/domain/models/display_settings.dart';

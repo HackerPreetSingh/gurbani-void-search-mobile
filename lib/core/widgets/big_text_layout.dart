@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
 /// Layout helpers for large system text (e.g. font scale 2.0). Text sizes are never
@@ -23,9 +23,9 @@ double roomForLetters(BuildContext context, {int letters = 12, double fontSize =
   return width;
 }
 
-/// True when [room] holds at least about 12 letters per line at the current text size.
-bool fitsBeside(BuildContext context, double room, {double fontSize = 14}) =>
-    room >= roomForLetters(context, fontSize: fontSize);
+/// True when [room] holds at least about [letters] letters per line at the current text size.
+bool fitsBeside(BuildContext context, double room, {int letters = 12, double fontSize = 14}) =>
+    room >= roomForLetters(context, letters: letters, fontSize: fontSize);
 
 /// The parts of an [AdaptiveActionRow].
 enum ActionRowSlot { leading, content, action }
@@ -280,8 +280,8 @@ class _RenderAdaptiveActionRow extends RenderBox with SlottedContainerRenderObje
   }
 }
 
-/// A [SwitchListTile] with a leading icon. When its text would hold fewer than about 12 letters
-/// per line next to the switch (large system text), the icon goes on top, the text uses the
+/// A [SwitchListTile] with a leading icon. When its text would hold fewer than about [minLetters]
+/// letters per line next to the switch (large system text), the icon goes on top, the text uses the
 /// full width and the switch moves below it. At normal text size it is the plain [SwitchListTile].
 class AdaptiveSwitchListTile extends StatelessWidget {
   const AdaptiveSwitchListTile({
@@ -292,6 +292,7 @@ class AdaptiveSwitchListTile extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.secondaryWidth = 28,
+    this.minLetters = 22,
   });
 
   final Widget secondary;
@@ -303,6 +304,10 @@ class AdaptiveSwitchListTile extends StatelessWidget {
   /// Width of [secondary] (an icon), used to work out the room left for the text.
   final double secondaryWidth;
 
+  /// Fewest letters per line the text may get beside the switch. 22, not 12: these rows have long
+  /// descriptions, and 12 left only 2-3 words per line at font scale 2.0 (user's wish 2026-12-30).
+  final int minLetters;
+
   /// ListTile room around the text: padding 16 + icon + gap 16, then gap 16 + switch ~52 + padding 24.
   static const _switchAndPadding = 16 + 16 + 16 + 52 + 24;
 
@@ -311,7 +316,7 @@ class AdaptiveSwitchListTile extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final room = constraints.maxWidth - secondaryWidth - _switchAndPadding;
-        if (!constraints.hasBoundedWidth || fitsBeside(context, room)) {
+        if (!constraints.hasBoundedWidth || fitsBeside(context, room, letters: minLetters)) {
           return SwitchListTile(
             secondary: secondary,
             title: title,

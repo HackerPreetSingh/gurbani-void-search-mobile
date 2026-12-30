@@ -15,10 +15,22 @@ Packages: `flutter pub upgrade --major-versions`: every direct package is on its
 go_router 17 -> 18, flutter_local_notifications 22 -> 23, intl 0.19 -> 0.20, flutter_launcher_icons
 0.13 -> 0.14 (dev). No code changes were needed (analyze: no errors or warnings).
 
-**Not done on purpose:** Flutter 3.47 marks `package:flutter/material.dart` as deprecated in favour of the
-separate `material_ui` package (53 "info" notes in `flutter analyze`, one per file). `material_ui` is a
-separate copy of the Material widgets; our packages still use the old import, and mixing both copies can
-break themes and dialogs. The old import still works. Move over when the packages we use have moved.
+**Moved to `material_ui` (2026-12-30, `chore/material-ui`):** Flutter 3.47 marks `package:flutter/material.dart`
+as deprecated in favour of the separate `material_ui` package (53 "info" notes in `flutter analyze`). All 53 files
+now import `package:material_ui/material_ui.dart` (`material_ui: ^1.14.0` in `pubspec.yaml`); analyze: no issues.
+- `material_ui` is a **separate copy** of the Material classes (its own `ThemeData`, `MaterialApp`...), not the
+  same ones. `go_router` 18 and `flutter_riverpod` 3.5 already use it. Before the move, `go_router` looked for
+  `material_ui`'s `MaterialApp`, did not find ours (old copy) and used plain `WidgetsApp` pages, so screen
+  changes lost the Android (predictive back) transition. After the move it finds it again: same transitions as
+  before the upgrade (both copies default to `PredictiveBackPageTransitionsBuilder` on Android).
+- Still on the old import, checked harmless: `speech_to_text` (`speech_to_text_provider.dart`) and
+  `super_sliver_list` (`render_object.dart`) use no Theme or Material widgets.
+- **Same look as before:** `material_ui` 1.12 changed the dim behind dialogs, bottom sheets and the drawer from
+  black 54% to the scrim colour at 32%. `app_theme.dart` sets `barrierColor` / `modalBarrierColor` / `scrimColor`
+  to `Colors.black54`, as before. Other changes up to 1.14 are opt-in (Material 3 Expressive variants,
+  `Typography.material2025`, `LoadingIndicator`) or do not affect our screens (TabBar indicator at least 24 dp,
+  dialog with only actions). Checked by comparing screenshots of 14 screens before and after (emulator).
+- No `flutter_localizations` in the app (English only), so no localization delegates to move.
 
 `flutter pub upgrade` also added an `analyzer: exclude:` block (build and platform folders) to
 `analysis_options.yaml`.

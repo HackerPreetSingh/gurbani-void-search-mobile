@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../settings/presentation/display_settings_notifier.dart';
 import '../../../../app/theme/app_theme.dart';

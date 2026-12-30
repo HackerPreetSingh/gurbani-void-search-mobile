@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../features/settings/presentation/display_settings_notifier.dart';
 
@@ -164,8 +164,19 @@ abstract final class AppTheme {
           side: BorderSide(color: cs.outlineVariant),
         ),
       ),
-      dialogTheme: DialogThemeData(backgroundColor: cs.surfaceContainerLow, surfaceTintColor: Colors.transparent),
-      drawerTheme: DrawerThemeData(backgroundColor: cs.surface, surfaceTintColor: Colors.transparent),
+      // The dim behind dialogs, bottom sheets and the drawer: material_ui 1.12 changed the default from
+      // black 54% to the scrim colour at 32%; kept at 54% so the app looks as before (user's wish).
+      dialogTheme: DialogThemeData(
+        backgroundColor: cs.surfaceContainerLow,
+        surfaceTintColor: Colors.transparent,
+        barrierColor: Colors.black54,
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(modalBarrierColor: Colors.black54),
+      drawerTheme: DrawerThemeData(
+        backgroundColor: cs.surface,
+        surfaceTintColor: Colors.transparent,
+        scrimColor: Colors.black54,
+      ),
       listTileTheme: ListTileThemeData(iconColor: cs.primary),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(backgroundColor: cs.primary, foregroundColor: cs.onPrimary),
