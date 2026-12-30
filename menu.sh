@@ -126,7 +126,8 @@ while true; do
         3)
             if run_clean_and_pub_get; then
                 echo -e "\n${CYAN}Building Web App for Firebase Hosting...${NC}"
-                flutter build web
+                # Bani pages + robots.txt + sitemap.xml for search engines (bin/build_seo_pages.dart).
+                flutter build web && dart run bin/build_seo_pages.dart build/web
                 if [ $? -eq 0 ]; then
                     echo -e "\n${CYAN}Deploying to Firebase Hosting...${NC}"
                     firebase deploy --only hosting

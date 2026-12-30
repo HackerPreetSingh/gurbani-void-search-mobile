@@ -117,7 +117,8 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **App icon**: `assets/icons/icon.png` (512) is the source. Android/iOS via `flutter_launcher_icons` (pubspec). Web/PWA: `web/favicon.png`, `web/icons/Icon-192/512.png` (same picture), `web/icons/Icon-maskable-*.png` + `web/icons/apple-touch-icon.png` (inner part without the white corners); colours in `web/manifest.json` / `web/index.html` (`#1F3A5F`). Made with `sips` (resize / centre crop 420)
 
 ## 8. Build & Release Automation Scripts
-* **Bash Build Menu**: `menu.sh` (Linux / macOS interactive build script)
+* **Bash Build Menu**: `menu.sh` (Linux / macOS interactive build script; option 3 = website: build, SEO pages, deploy)
+* **Website pages for search engines (SEO)**: `bin/build_seo_pages.dart` + `bin/src/seo_pages.dart` (after `flutter build web`: `/banis/` and one page per Bani from the Nitnem DB, `robots.txt`, `sitemap.xml`; test `test/tool/seo_pages_test.dart`); title, description, preview tags and loading intro in `web/index.html`; flow: `docs/flows/app/seo_pages.md`
 * **PowerShell Build Menu**: `menu.ps1` (Windows interactive build script)
 * **Bani Sync Script**: `bin/sync_banis.dart`
 * **Shabad Sync Script**: `bin/sync_shabads.dart`
