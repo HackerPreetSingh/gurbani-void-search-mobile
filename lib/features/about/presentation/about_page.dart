@@ -432,7 +432,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                               // instead of overflowing the card.
                               Flexible(
                                 child: Text(
-                                  'gurbani-sagar.web.app',
+                                  _webAppHost,
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: appWeight(FontWeight.bold),
@@ -457,7 +457,8 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                       const BulletPoint(text: '3. Scroll down and tap "Add to Home Screen" (➕), then tap Add.'),
                       const SizedBox(height: 8),
                       Text(
-                        '🎉 Done! Gurbani Sagar will appear as an app icon on your iPhone home screen and work offline just like a native app!',
+                        '🎉 Done! Gurbani Sagar will appear as an app icon on your iPhone home screen. It needs internet. '
+                        'For voice search, open the website in Safari: Apple allows the microphone only there.',
                         style: TextStyle(
                           fontSize: 14,
                           fontStyle: FontStyle.italic,
@@ -639,6 +640,9 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   }
 
   static const _webAppUrl = 'https://gurbani-voice-searcher.web.app';
+
+  /// The link as shown on the card (the real address; it was "gurbani-sagar.web.app", which doesn't exist).
+  static final _webAppHost = Uri.parse(_webAppUrl).host;
   static const _email = 'hempreetsingh001@gmail.com';
 
   /// Guide sections in display order, with their icons.
