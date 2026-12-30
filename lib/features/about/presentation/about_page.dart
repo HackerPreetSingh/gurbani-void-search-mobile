@@ -32,7 +32,8 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• Middle-of-Tukk Search: You don't have to start from the beginning! Enter continuous word initials starting from anywhere in a Tukk (e.g. 'sgepjc' will find 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ').\n"
           "• In-App Custom Keyboard: Tap the keyboard icon in the top-right corner of the Search tab to open the keyboard menu and switch seamlessly between Punjabi (Gurmukhi) and English phonetic keyboard layouts.\n"
           "• Search History: Tap the clock icon next to the search bar to view your recent searches and reload them with a single tap.\n"
-          "• Voice Search: Tap the mic and recite a Tukk; the app finds the Shabad. Offline voice (Beta, slower): turn on Offline Voice Search in About → ⚙ Settings; after a one-time download it also works without internet.",
+          "• Voice Search: Tap the mic and recite a Tukk; the app finds the Shabad. Offline voice (Beta, slower): turn on Offline Voice Search in About → ⚙ Settings; after a one-time download it also works without internet. "
+          "On the website, voice search works in Chrome, Edge and Safari (the first voice search loads about 3 MB once).",
     },
     "reading": {
       "title": "2. Reading Shabads & Display Controls",
@@ -147,7 +148,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "search": {
       "title": "੧. ਸ਼ਬਦ ਖੋਜ ਅਤੇ ਕਸਟਮ ਕੀਬੋਰਡ",
       "description":
-          "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ, ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਦੀ ਬਾਣੀ ਅਤੇ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਵਿੱਚ ਖੋਜ ਕਰੋ। ਗੁਰਬਾਣੀ ਡਾਟਾਬੇਸ ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਹੋਣ ਤੋਂ ਬਾਅਦ (About → ⚙ Settings) ਖੋਜ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਹੁੰਦੀ ਹੈ; ਵੈੱਬ ਵਾਲਾ ਰੂਪ ਇੰਟਰਨੈੱਟ ਰਾਹੀਂ ਖੋਜਦਾ ਹੈ। Search ਟੈਬ ਦੇ ਉੱਪਰ ਫਿਲਟਰ ਆਈਕਨ ਨਾਲ ਸਾਰੇ ਸਰੋਤਾਂ (ਸ਼ੁਰੂ ਵਿੱਚ) ਜਾਂ ਸਿਰਫ਼ ਇੱਕ ਵਿੱਚ ਖੋਜ ਚੁਣੋ: ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ, ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਜਾਂ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ। ਪੰਜਾਬੀ ਦੇ ਪਹਿਲੇ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'ਸਸਗ' ਨਾਲ 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ') ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਫੋਨੇਟਿਕ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'kejjb' ਨਾਲ 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ') ਨਾਲ ਖੋਜ ਕਰੋ। ਤੁਕ ਦੇ ਵਿਚਕਾਰਲੇ ਸ਼ਬਦਾਂ ਨਾਲ ਵੀ ਖੋਜ (ਜਿਵੇਂ: 'sgepjc' ਨਾਲ 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ') ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ। ਕੀਬੋਰਡ ਦਾ ਲੇਆਉਟ ਬਦਲਣ ਲਈ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਕੀਬੋਰਡ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਪਹਿਲਾਂ ਕੀਤੀਆਂ ਖੋਜਾਂ ਵੇਖਣ ਲਈ ਘੜੀ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਮਾਈਕ ਦਬਾ ਕੇ ਕੋਈ ਤੁਕ ਬੋਲੋ, ਐਪ ਸ਼ਬਦ ਲੱਭ ਦੇਵੇਗੀ। ਔਫਲਾਈਨ ਆਵਾਜ਼ (Beta, ਹੌਲੀ): About → ⚙ Settings ਵਿੱਚ Offline Voice Search ਚਾਲੂ ਕਰੋ; ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਤੋਂ ਬਾਅਦ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਬੋਲ ਕੇ ਖੋਜ ਹੁੰਦੀ ਹੈ।",
+          "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ, ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਦੀ ਬਾਣੀ ਅਤੇ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਵਿੱਚ ਖੋਜ ਕਰੋ। ਗੁਰਬਾਣੀ ਡਾਟਾਬੇਸ ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਹੋਣ ਤੋਂ ਬਾਅਦ (About → ⚙ Settings) ਖੋਜ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਹੁੰਦੀ ਹੈ; ਵੈੱਬ ਵਾਲਾ ਰੂਪ ਇੰਟਰਨੈੱਟ ਰਾਹੀਂ ਖੋਜਦਾ ਹੈ। Search ਟੈਬ ਦੇ ਉੱਪਰ ਫਿਲਟਰ ਆਈਕਨ ਨਾਲ ਸਾਰੇ ਸਰੋਤਾਂ (ਸ਼ੁਰੂ ਵਿੱਚ) ਜਾਂ ਸਿਰਫ਼ ਇੱਕ ਵਿੱਚ ਖੋਜ ਚੁਣੋ: ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ, ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਜਾਂ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ। ਪੰਜਾਬੀ ਦੇ ਪਹਿਲੇ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'ਸਸਗ' ਨਾਲ 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ') ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਫੋਨੇਟਿਕ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'kejjb' ਨਾਲ 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ') ਨਾਲ ਖੋਜ ਕਰੋ। ਤੁਕ ਦੇ ਵਿਚਕਾਰਲੇ ਸ਼ਬਦਾਂ ਨਾਲ ਵੀ ਖੋਜ (ਜਿਵੇਂ: 'sgepjc' ਨਾਲ 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ') ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ। ਕੀਬੋਰਡ ਦਾ ਲੇਆਉਟ ਬਦਲਣ ਲਈ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਕੀਬੋਰਡ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਪਹਿਲਾਂ ਕੀਤੀਆਂ ਖੋਜਾਂ ਵੇਖਣ ਲਈ ਘੜੀ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਮਾਈਕ ਦਬਾ ਕੇ ਕੋਈ ਤੁਕ ਬੋਲੋ, ਐਪ ਸ਼ਬਦ ਲੱਭ ਦੇਵੇਗੀ। ਔਫਲਾਈਨ ਆਵਾਜ਼ (Beta, ਹੌਲੀ): About → ⚙ Settings ਵਿੱਚ Offline Voice Search ਚਾਲੂ ਕਰੋ; ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਤੋਂ ਬਾਅਦ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਬੋਲ ਕੇ ਖੋਜ ਹੁੰਦੀ ਹੈ। ਵੈੱਬਸਾਈਟ 'ਤੇ ਬੋਲ ਕੇ ਖੋਜ Chrome, Edge ਅਤੇ Safari ਵਿੱਚ ਹੁੰਦੀ ਹੈ (ਪਹਿਲੀ ਵਾਰ ਲਗਭਗ 3 MB ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਹੁੰਦਾ ਹੈ)।",
     },
     "reading": {
       "title": "੨. ਸ਼ਬਦ ਪੜ੍ਹਨਾ ਅਤੇ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ",

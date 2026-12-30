@@ -10,7 +10,9 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/platform/web_browser.dart';
 import '../../../settings/presentation/voice_engine_notifier.dart';
 import '../../data/offline_speech_service.dart';
+import '../../data/web_speech_recognizer.dart';
 import '../../data/whisper_speech_service.dart';
+import '../../domain/providers/search_providers.dart';
 import '../../domain/services/devanagari_to_gurmukhi.dart';
 import '../../domain/services/voice_match/voice_hints.dart';
 import '../search_view_model.dart';
@@ -111,11 +113,43 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
   /// singing that starts right away (or with harmonium) still counts as sound.
   static const _maxNoiseFloor = -45.0;
 
+  // --- Website session (own Web Speech code, [WebSpeechRecognizer]) ---
+  final WebSpeechRecognizer _webSpeech = WebSpeechRecognizer();
+  bool _webSession = false;
+  bool _webContinuous = false;
+  WebSpeechHeard? _webHeard;
+  Timer? _webSilenceTimer;
+  Timer? _webNoSpeechTimer;
+  Timer? _webMaxTimer;
+
+  /// Bumped for every website session and by [cancel]: late events of an older
+  /// session are ignored.
+  int _webRun = 0;
+
+  /// The browser stops this long after the last new word (Chrome listens
+  /// through pauses until then).
+  static const _webEndSilence = Duration(milliseconds: 2500);
+
+  /// Nothing heard this long after the microphone started: stop. Counted from the
+  /// microphone's start, not from the tap (Safari can take a while to start).
+  static const _webNoSpeech = Duration(seconds: 8);
+
+  /// The microphone never reported its start: stop after this.
+  static const _webNoStart = Duration(seconds: 12);
+
+  /// Hard cap for one website session.
+  static const _webMaxListen = Duration(seconds: 25);
+
   WhisperSpeechService get _whisper => ref.read(whisperSpeechServiceProvider);
 
   @override
   VoiceSearchState build() {
     ref.onDispose(() {
+      if (_webSession) {
+        _webRun++;
+        _stopWebTimers();
+        _webSpeech.abort();
+      }
       if (_speech.isListening) _speech.cancel();
       _stopLevelWatch();
       if (_whisperSession) _whisper.cancelRecording();
@@ -158,7 +192,11 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
   Future<void> cancel() async {
     if (!state.isActive) return;
     _session++;
-    if (_whisperSession) {
+    if (_webSession) {
+      _webRun++;
+      _stopWebTimers();
+      _webSpeech.abort();
+    } else if (_whisperSession) {
       _stopLevelWatch();
       if (state.isTranscribing) {
         _whisper.abort(); // stop the native decode; its result is ignored
@@ -175,6 +213,7 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
     if (state.isActive) return;
     state = const VoiceSearchState(status: VoiceSearchStatus.initializing);
     _whisperSession = false;
+    _webSession = false;
 
     if (await _shouldUseWhisper()) {
       await _startWhisper();
@@ -193,6 +232,10 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
 
     if (_webProblem case final problem?) {
       state = VoiceSearchState(message: problem);
+      return;
+    }
+    if (kIsWeb) {
+      _startWeb();
       return;
     }
 
@@ -260,6 +303,13 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
   }
 
   Future<void> stop() async {
+    if (_webSession) {
+      // Tapping the mic while listening = "I'm done": the browser sends what it
+      // heard, then ends, and that is searched (see [_finishWeb]).
+      _webSpeech.stop();
+      if (state.isActive) state = state.copyWith(status: VoiceSearchStatus.idle);
+      return;
+    }
     if (_whisperSession) {
       // Tapping the mic while recording = "I'm done": search what was said.
       // While transcribing there is nothing to stop.
@@ -319,6 +369,101 @@ class VoiceSearchNotifier extends Notifier<VoiceSearchState> {
       }
     });
     ref.read(searchQueryProvider.notifier).setQuery(text);
+  }
+
+  // ------------------------------------------------------------------ Website
+
+  /// Website: Chrome/Edge listen in Punjabi (continuous, so a sung Tukk with
+  /// pauses is heard to the end), Safari in Hindi (one stretch of speech; Safari is
+  /// unreliable in continuous mode), converted to Gurmukhi in [sanitizeTranscript].
+  /// The voice index file starts downloading now, while the user speaks.
+  void _startWeb() {
+    _isPunjabiSession = ref.read(keyboardTypeProvider) == KeyboardType.punjabi;
+    final apple = WebBrowser.usesAppleSpeech;
+    final lang = _isPunjabiSession ? (apple ? 'hi-IN' : 'pa-IN') : 'en-IN';
+    if (_isPunjabiSession) ref.read(webVoiceSearchProvider).warmUp().ignore();
+
+    ref.read(customKeyboardVisibleProvider.notifier).setVisible(false);
+    state = const VoiceSearchState(status: VoiceSearchStatus.listening);
+    _webSession = true;
+    _webContinuous = !apple;
+    _webHeard = null;
+    _searchedThisSession = false;
+    final run = ++_webRun;
+    bool stale() => run != _webRun;
+
+    _stopWebTimers();
+    _webNoSpeechTimer = Timer(_webNoStart, _webSpeech.stop);
+    _webMaxTimer = Timer(_webMaxListen, _webSpeech.stop);
+    try {
+      _webSpeech.start(
+        lang: lang,
+        continuous: _webContinuous,
+        onAudioStart: () {
+          if (stale() || _webHeard != null) return;
+          _webNoSpeechTimer?.cancel();
+          _webNoSpeechTimer = Timer(_webNoSpeech, _webSpeech.stop);
+        },
+        onResult: (heard) {
+          if (stale() || _searchedThisSession) return;
+          final text = sanitizeTranscript(heard.text);
+          if (text.isEmpty) return;
+          _webHeard = heard;
+          _webNoSpeechTimer?.cancel();
+          if (state.isListening) state = state.copyWith(transcript: text);
+          if (!_webContinuous && heard.allFinal) {
+            _finishWeb(); // Safari: one final result is the whole session
+            _webSpeech.stop();
+            return;
+          }
+          _webSilenceTimer?.cancel();
+          _webSilenceTimer = Timer(_webEndSilence, _webSpeech.stop);
+        },
+        onError: (code) {
+          debugPrint('${AppConstants.logTag} WEB_SPEECH: error "$code" (heard words: ${_webHeard != null})');
+          if (stale() || code == 'aborted' || _webHeard != null) return;
+          state = VoiceSearchState(message: _messageFor(code));
+        },
+        onEnd: () {
+          if (!stale()) _finishWeb();
+        },
+      );
+    } catch (e) {
+      debugPrint('${AppConstants.logTag} WEB_SPEECH: could not start: $e');
+      _stopWebTimers();
+      state = const VoiceSearchState(message: 'Could not start voice search. Please try again.');
+    }
+  }
+
+  /// Searches what was heard (best guess + the browser's other guesses), once.
+  void _finishWeb() {
+    _stopWebTimers();
+    if (_searchedThisSession) return;
+    final heard = _webHeard;
+    final text = heard == null ? '' : sanitizeTranscript(heard.text);
+    if (text.isEmpty) {
+      debugPrint('${AppConstants.logTag} WEB_SPEECH: ended without words');
+      // Keep an error message shown by onError; else say nothing was heard.
+      state = state.message != null
+          ? VoiceSearchState(message: state.message)
+          : const VoiceSearchState(message: "Didn't catch that. Tap the mic and speak a Gurbani Tukk.");
+      return;
+    }
+    final alternates = <String>[];
+    for (final a in heard!.alternates) {
+      final alt = sanitizeTranscript(a);
+      if (alt.isNotEmpty && alt != text && !alternates.contains(alt)) alternates.add(alt);
+    }
+    debugPrint('${AppConstants.logTag} WEB_SPEECH: "$text" alternates: $alternates (final: ${heard.allFinal})');
+    state = VoiceSearchState(transcript: text);
+    _fireSearch(text, alternates: alternates);
+  }
+
+  void _stopWebTimers() {
+    _webSilenceTimer?.cancel();
+    _webNoSpeechTimer?.cancel();
+    _webMaxTimer?.cancel();
+    _webSilenceTimer = _webNoSpeechTimer = _webMaxTimer = null;
   }
 
   // ------------------------------------------------------------------ Whisper
