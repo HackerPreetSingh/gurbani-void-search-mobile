@@ -35,7 +35,7 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **In-App Custom Keyboard**: `lib/features/search/presentation/widgets/custom_keyboard.dart` (5-key x 7-row Punjabi Varg keyboard & English layout)
 * **Search Field Widget**: `lib/features/search/presentation/widgets/search_field_widget.dart`
 * **History Modal Widget**: `lib/features/search/presentation/widgets/search_history_modal.dart`
-* **Nitnem Screen**: `lib/features/search/presentation/nitnem_screen.dart`
+* **Nitnem Screen**: `lib/features/search/presentation/nitnem_screen.dart` (My order: `BanisNotifier.reorder` in `lib/features/search/domain/providers/bani_providers.dart`, test `test/features/bani/bani_reorder_test.dart`)
 
 ### **Data & Repositories**
 * **Local Search Data Source**: `lib/features/search/data/local_search_data_source.dart`
@@ -80,7 +80,7 @@ This document maps every single feature, service, provider, screen, widget, sche
 
 ### **Presentation & UI**
 * **Tracker Dashboard Screen**: `lib/features/tracker/presentation/tracker_list_screen.dart`
-* **Tracker Details Screen**: `lib/features/tracker/presentation/tracker_details_page.dart`
+* **Tracker Details Screen**: `lib/features/tracker/presentation/tracker_details_page.dart` (empty while closing after a delete; test `test/features/tracker/tracker_details_deleted_test.dart`)
 * **Tracker Creation Wizard**: `lib/features/tracker/presentation/tracker_creation_wizard.dart`
 * **Progress Update Modal**: `lib/features/tracker/presentation/progress_update_modal.dart`
 
