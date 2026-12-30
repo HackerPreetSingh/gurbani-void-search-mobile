@@ -50,6 +50,7 @@ accessibility 100, best practices 100 (after the app-look update, 2026-12-30). P
 1. Google Search Console (search.google.com/search-console): Add property → "URL prefix" →
    `https://gurbani-voice-searcher.web.app/` → verify with "HTML tag" (its `content` value goes into
    `web/index.html` as `<meta name="google-site-verification" content="…">`, then deploy).
+   Done 2026-12-30: the tag is in `web/index.html` (keep it there, or Search Console loses access).
 2. Sitemaps → submit `sitemap.xml`. URL inspection → "Request indexing" for the main Bani pages.
 3. Bing Webmaster Tools: "Import from Google Search Console".
 4. Links from other places help most: the Play Store listing (once public), Gurdwara websites,
