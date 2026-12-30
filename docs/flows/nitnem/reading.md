@@ -8,6 +8,9 @@ This document describes how Nitnem Banis are loaded, reordered, filtered by Mary
 * **Screen**: `NitnemScreen` (`lib/features/search/presentation/nitnem_screen.dart`).
 * **Bani List Provider**: `banisListProvider` fetches the list of daily Banis from SQLite.
 * **Routine Reordering**: Users can hold and drag any Bani card up or down in `ReorderableListView`. Reordering calls `banisListProvider.notifier.reorder()`, which serializes the custom order into SQLite `app_metadata` (`nitnem_banis_order`).
+  `onReorderItem` already gives the Bani's place in the new list, so `reorder()` uses it as is (fix
+  2026-12-30, `fix/bani-order-drag`: an extra "-1" put a Bani dragged down one place too high; test
+  `test/features/bani/bani_reorder_test.dart`).
 
 ---
 

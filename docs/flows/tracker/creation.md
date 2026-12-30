@@ -24,6 +24,9 @@ Users can remove a tracker directly from the dashboard:
 - **Action**: Swipe left on any goal card.
 - **Safety**: A confirmation dialog appears to prevent accidental deletion.
 - **Outcome**: The goal and all its associated progress history are permanently removed from `user_tracker.sqlite`.
+- **From the details page** (delete icon, top right): after "Delete" the list no longer has the Tracker while
+  the page is still closing; the page then shows nothing (before 2026-12-30: "Bad state: No element" for a
+  moment). Test: `test/features/tracker/tracker_details_deleted_test.dart`.
 
 ## 4. Persistence
 Once the user clicks "Create Tracker":

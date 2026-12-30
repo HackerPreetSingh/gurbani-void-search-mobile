@@ -19,13 +19,13 @@ Welcome to **Gurbani Sagar** (`com.gurbani.search`). This document is the ultima
 ## 1. Project Overview
 
 ### **1.1 Purpose**
-**Gurbani Sagar** is an offline-first, cross-platform Gurbani search engine, liturgical reading suite, and spiritual progress tracker built using **Flutter 3.29** and **Riverpod 3.x**. It provides instant, zero-lag access to Sri Guru Granth Sahib Ji, Dasam Granth, Vaaran Bhai Gurdas Ji, Nitnem Banis, and personal spiritual goal tracking without requiring an active internet connection.
+**Gurbani Sagar** is an offline-first, cross-platform Gurbani search engine, liturgical reading suite, and spiritual progress tracker built using **Flutter 3.50** and **Riverpod 3.x**. It provides instant, zero-lag access to Sri Guru Granth Sahib Ji, Dasam Granth, Vaaran Bhai Gurdas Ji, Nitnem Banis, and personal spiritual goal tracking without requiring an active internet connection.
 
 ### **1.2 Core Pillars**
 * **100% Offline Independence**: All primary searches, scripture viewing, and progress tracking run locally against indexed SQLite databases on the device.
 * **Instant Search Performance (< 20ms)**: Combined indexed lookups, character normalization, and rank-prioritization ensure real-time search results.
-* **Authoritative Dataset Alignment**: Aligned with the open-source Gurbani dataset provided by the **BaniDB Team & Khalis Foundation**.
-* **Respectful Recitation**: Full support for Vishrams (colored pause markers, also in the Hindi transliteration), Larivaar (continuous script), Multi-Maryada version filtering, and A-Z bold text formatting. Read in Gurmukhi, Hindi or English transliteration (the Gurmukhi Tukk can be switched off); pinch to zoom changes all visible texts together.
+* **Authoritative Dataset Alignment**: Aligned with the open-source Gurbani dataset provided by the **BaniDB Team & Khalis Foundation**. Vishrams of Sri Dasam Granth and Bhai Gurdas Ji's Vaaran (which BaniDB hardly has) come from the open **Shabad OS** database, only where BaniDB has none (`bin/add_vishrams.dart`).
+* **Respectful Recitation**: Full support for Vishrams (colored pause markers, also in the Hindi transliteration; Sri Guru Granth Sahib Ji, Sri Dasam Granth and Bhai Gurdas Ji's Vaaran in the offline databases), Larivaar (continuous script), Multi-Maryada version filtering, and A-Z bold text formatting. Read in Gurmukhi, Hindi or English transliteration (the Gurmukhi Tukk can be switched off); pinch to zoom changes all visible texts together.
 * **Clean Material 3 UX**: Adaptive layouts for mobile and tablet, built-in custom 35-Akhar Gurmukhi keyboard, and bilingual support.
 
 ---
