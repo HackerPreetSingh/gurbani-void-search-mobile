@@ -15,7 +15,9 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.gurbani.search"
-    compileSdk = flutter.compileSdkVersion
+    // 37 (Android 17): flutter_local_notifications 23 needs it. Only which APIs the code can
+    // use; minSdk (who can install) and targetSdk (runtime behaviour) are unchanged.
+    compileSdk = 37
     // whisper_ggml (offline voice) needs NDK 29; NDKs are backward compatible.
     ndkVersion = "29.0.13113456"
 
