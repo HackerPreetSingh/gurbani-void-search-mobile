@@ -36,6 +36,10 @@ From the repo root:
 ./tool/upload_db.sh 8      # skip the menu (here: publish Collections)
 ```
 
+Building a database also runs `bin/add_vishrams.dart` (Vishrams of Sri Dasam Granth and Bhai Gurdas
+Ji's Vaaran from Shabad OS; downloads the pinned npm package once into `temp/shabados/`). It can be
+run alone on existing databases: `dart run bin/add_vishrams.dart` (only empty Vishrams are filled).
+
 Menu 7 (upload only) shows:
 
 ```

@@ -71,6 +71,7 @@ This document maps every single feature, service, provider, screen, widget, sche
 * **Pinch-To-Zoom Wrapper**: `lib/features/search/shared/presentation/widgets/pinch_to_zoom_wrapper.dart` (zooms all visible texts together, rule `DisplaySettings.zoomedFrom`; flow: `docs/flows/shabad/gurbani_visibility.md`)
 * **Gurmukhi switch / visible Gurbani texts**: `DisplaySettings.showGurmukhi`, `VerseText.showsGurmukhi` / `copyText` (`lib/features/search/shared/domain/verse_text.dart`); at least one of Gurmukhi, Hindi, English transliteration stays on
 * **Hindi Vishram check (analysis, not in the app)**: `bin/check_hindi_vishram.dart`
+* **Vishrams from Shabad OS (database build)**: `bin/add_vishrams.dart` + `bin/src/shabados_vishrams.dart` (fills empty Vishrams of Sri Dasam Granth and Bhai Gurdas Ji's Vaaran; test `test/tool/shabados_vishrams_test.dart`; flow: `docs/flows/nitnem/reading.md` 3.1)
 * **Vishram Pause Service**: `lib/features/search/domain/services/vishram_service.dart` (Orange for Long pauses, Green for Short pauses)
 
 ---
