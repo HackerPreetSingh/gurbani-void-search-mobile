@@ -1,5 +1,8 @@
 # Master Knowledge Transfer (KT) & Architecture Guide: Gurbani Sagar
 
+> Latest state and pending work: `docs/HANDOVER_2026-12-29.md`. Prompt to start a new session:
+> `docs/HANDOVER_PROMPT.md`.
+
 Welcome to **Gurbani Sagar** (`com.gurbani.search`). This document is the authoritative, comprehensive Knowledge Transfer (KT) guide for developers and AI engineering agents taking over, maintaining, or expanding this application.
 
 ---
