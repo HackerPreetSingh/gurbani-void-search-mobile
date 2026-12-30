@@ -10,23 +10,24 @@ move the block under **Released** with its version and date.
 
 ## Next release
 
-App (Play Store), merged into `feature/whisper-voice` on 2026-12-30 after 1.0.1+17:
-`fix/web-voice-search` (About → Search: one sentence, EN + PA, on website voice search) and
-`fix/about-link-overflow` (About web link wraps at large text sizes). Block so far (99 characters):
+(nothing yet)
+
+## Released
+
+**1.0.1+18** (2026-12-30, AAB built for the user; upload by the user): from `feature/whisper-voice` with
+`fix/web-voice-search` (About → Search: one sentence, EN + PA, on website voice search),
+`fix/about-link-overflow` (About web link wraps at large text sizes) and `fix/about-web-card` (About web
+link shows the real address `gurbani-voice-searcher.web.app`, was `gurbani-sagar.web.app`; the iPhone
+Home Screen note no longer says it works offline). Website deployed the same day with the website-only
+work: `fix/web-voice-search` (voice search with the app's matcher) and `feature/seo-web` (Bani pages for
+search engines, `robots.txt`, `sitemap.xml`, Search Console tag). 109 characters.
 
 ```
 <en-US>
-• Voice search on the website now finds the right Tukk (Chrome and Safari)
+• Website voice search now finds the right Tukk in Chrome and Safari (link in About)
 • Fixes and improvements
 </en-US>
 ```
-
-Website only (live after the next website deploy, not part of the Play notes):
-`fix/web-voice-search` (voice search matches spoken Tukks with the app's matcher; own Web Speech code,
-Chrome Punjabi, Safari Hindi) and `feature/seo-web` (Bani pages for search engines in the app's look,
-`robots.txt`, `sitemap.xml`, title / description / link previews, short intro while the app loads).
-
-## Released
 
 **1.0.1+17** (2026-12-30, AAB built for the user; upload by the user): from `feature/whisper-voice` with
 `feature/backup-restore`, `chore/upgrade-deps` (Flutter 3.50.4), `fix/download-card-layout`,
