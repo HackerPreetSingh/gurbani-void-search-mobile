@@ -273,10 +273,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final modelReady = ref.watch(whisperModelReadyProvider).value ?? false;
     final isWhisper = engine == VoiceEngine.whisper;
     final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+    // iOS/macOS 26+: Apple's own Punjabi recognizer, on the device.
+    final applePunjabi = !isAndroid && (ref.watch(applePunjabiVoiceProvider).value ?? false);
     final onlineName = isAndroid ? 'Google' : 'Apple';
     final status = !isWhisper
         ? (isAndroid && modelReady
               ? 'Off: using Google voice recognition. Without internet, offline voice search is used automatically.'
+              : applePunjabi
+              ? "Off: using Apple's Punjabi voice recognition, on this device (Apple downloads it once)."
               : 'Off: using $onlineName voice recognition (needs internet).')
         : modelReady
         ? 'Recognises your voice on this device. No internet needed.'
@@ -314,7 +318,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 decoration: BoxDecoration(color: cs.secondaryContainer, borderRadius: BorderRadius.circular(8)),
                 child: Text(
                   'Beta: offline voice search is slower and may sometimes mishear. '
-                  'Online voice search is more reliable.',
+                  '${applePunjabi ? "Apple's Punjabi voice recognition" : 'Online voice search'} is more reliable.',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: cs.onSecondaryContainer),
                 ),
               ),

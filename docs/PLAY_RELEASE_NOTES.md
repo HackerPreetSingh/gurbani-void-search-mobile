@@ -10,7 +10,12 @@ move the block under **Released** with its version and date.
 
 ## Next release
 
-(nothing yet)
+```
+<en-US>
+• About: a clear Settings card at the top, easier to find
+</en-US>
+```
+(Also in `feature/apple-voice`, not for Play: Apple's Punjabi voice search in the iPhone / Mac app.)
 
 ## Released
 

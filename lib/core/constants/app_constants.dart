@@ -102,7 +102,9 @@ abstract final class AppConstants {
   /// before Whisper). Users can always switch in About; without the Whisper
   /// model on the device the platform recognizer is used anyway.
   ///
-  /// iOS/macOS: Whisper (Apple has no Punjabi; Hindi -> Gurmukhi makes many mistakes).
+  /// iOS/macOS before 26: Whisper (Apple's classic recognizer has no Punjabi; Hindi -> Gurmukhi
+  /// makes many mistakes). iOS/macOS 26+ default to Apple's on-device Punjabi recognizer
+  /// instead (`applePunjabiVoiceProvider`).
   static const bool defaultToWhisperVoiceApple = true;
 
   /// Android: Google Punjabi (fast, very accurate) while online. With no internet,
