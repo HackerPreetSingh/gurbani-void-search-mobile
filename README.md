@@ -73,6 +73,7 @@ Use **[docs/PROJECT_MAP.md](docs/PROJECT_MAP.md)** whenever you need to locate t
 * **[docs/flows/shabad/gurbani_visibility.md](docs/flows/shabad/gurbani_visibility.md)**: Gurmukhi Tukk switch, pinch for all visible texts, Vishrams in the Hindi transliteration.
 * **[docs/flows/app/big_text_layout.md](docs/flows/app/big_text_layout.md)**: Large system text: buttons go below their text, text sizes never change.
 * **[docs/flows/shabad/voice_search_web.md](docs/flows/shabad/voice_search_web.md)**: Website voice search (own Web Speech code, the app's matcher from a ~3 MB file).
+* **[docs/flows/shabad/voice_search_apple.md](docs/flows/shabad/voice_search_apple.md)**: iPhone / iPad / Mac app voice search with Apple's on-device Punjabi recognizer (iOS / macOS 26+), Whisper and the Hindi fallback.
 * **[docs/flows/app/seo_pages.md](docs/flows/app/seo_pages.md)**: Website pages for search engines (one page per Bani, sitemap, Google Search Console steps).
 
 ### **Step 5: Inspect Core Database Files in `lib/core/database/`**
@@ -272,7 +273,8 @@ Gurbani Sagar operates with **three isolated SQLite databases**:
 * **Hukamnama & Calendar tabs**: daily Hukamnama of Sri Harmandir Sahib (any day back to 2002, last 30 days offline); Nanakshahi calendar from the SGPC Jantri with both dates and optional Gurpurab reminders.
 * **Website** (`https://gurbani-voice-searcher.web.app`): the same app on the web; voice search in Chrome, Edge and Safari with the app's matcher (`docs/flows/shabad/voice_search_web.md`); plain pages for search engines, one per Bani in the app's look (`/banis/…`, `docs/flows/app/seo_pages.md`).
 * **Main tabs**: press and hold to reorder; with 6 tabs on a phone the bar scrolls sideways (edge arrows, one-time slide hint). Large system text: buttons move below their text (`lib/core/widgets/big_text_layout.dart`).
-* **About Section & Settings**: About has a gear icon (top right) that opens the Settings screen (Text Weight, Night Mode, Daily Path Reminders, Offline Voice Search, Gurbani databases, Backup & Restore; `docs/flows/app/settings.md`). Day/Night Mode theme toggle, Bold Text Mode switch, bundled Gurmukhi font family (`MuktaGurmukhi`), app-wide font scaling, interactive bilingual (EN/ਪੰਜਾਬੀ) feature walkthrough accordion, Web App & Apple iPhone (iOS) PWA Add-to-Home-Screen guide (`https://gurbani-voice-searcher.web.app`), and feedback email launcher (`hempreetsingh001@gmail.com`).
+* **Apple voice search (app)**: on iOS / macOS 26+ the mic uses Apple's own Punjabi recognizer on the device (Apple downloads its model once); older versions use Whisper (if downloaded) or Apple's Hindi recognizer converted to Gurmukhi (`docs/flows/shabad/voice_search_apple.md`).
+* **About Section & Settings**: a "Settings" card at the top of About (and the gear icon, top right) opens the Settings screen (Text Weight, Night Mode, Daily Path Reminders, Offline Voice Search, Gurbani databases, Backup & Restore; `docs/flows/app/settings.md`). Day/Night Mode theme toggle, Bold Text Mode switch, bundled Gurmukhi font family (`MuktaGurmukhi`), app-wide font scaling, interactive bilingual (EN/ਪੰਜਾਬੀ) feature walkthrough accordion, Web App & Apple iPhone (iOS) PWA Add-to-Home-Screen guide (`https://gurbani-voice-searcher.web.app`), and feedback email launcher (`hempreetsingh001@gmail.com`).
 
 ---
 

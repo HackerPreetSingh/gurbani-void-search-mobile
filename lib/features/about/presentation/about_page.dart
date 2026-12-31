@@ -33,6 +33,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           "• In-App Custom Keyboard: Tap the keyboard icon in the top-right corner of the Search tab to open the keyboard menu and switch seamlessly between Punjabi (Gurmukhi) and English phonetic keyboard layouts.\n"
           "• Search History: Tap the clock icon next to the search bar to view your recent searches and reload them with a single tap.\n"
           "• Voice Search: Tap the mic and recite a Tukk; the app finds the Shabad. Offline voice (Beta, slower): turn on Offline Voice Search in About → ⚙ Settings; after a one-time download it also works without internet. "
+          "On iPhone, iPad and Mac with iOS / macOS 26 or newer, voice search uses Apple's own Punjabi recognition on the device (Apple downloads it once). "
           "On the website, voice search works in Chrome, Edge and Safari (the first voice search loads about 3 MB once).",
     },
     "reading": {
@@ -134,7 +135,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "settings": {
       "title": "11. Tabs & Settings",
       "description":
-          "Make the app your own. Tap the gear (⚙) at the top right of this page to open Settings: Text Weight, Night Mode, Daily Path Reminders, Offline Voice Search, Gurbani Databases and Backup & Restore.\n\n"
+          "Make the app your own. Tap 'Settings' at the top of this page (or the gear ⚙ at the top right) to open Settings: Text Weight, Night Mode, Daily Path Reminders, Offline Voice Search, Gurbani Databases and Backup & Restore.\n\n"
           "• Your Own Tab Order: Press and hold any tab at the bottom (Search, Banis, Tracker, Calendar, Hukamnama, About) and drag it to another place. On a computer the tabs are on the left side.\n"
           "• More Tabs: When not all tabs fit on the screen, swipe the bottom bar sideways, or tap the small arrow at its edge.\n"
           "• Text Weight: Normal or Bold for the app's own text (tabs, lists, About and Settings). Gurbani has its own Normal / Bold in the reading settings (gear icon).\n"
@@ -148,7 +149,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "search": {
       "title": "੧. ਸ਼ਬਦ ਖੋਜ ਅਤੇ ਕਸਟਮ ਕੀਬੋਰਡ",
       "description":
-          "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ, ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਦੀ ਬਾਣੀ ਅਤੇ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਵਿੱਚ ਖੋਜ ਕਰੋ। ਗੁਰਬਾਣੀ ਡਾਟਾਬੇਸ ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਹੋਣ ਤੋਂ ਬਾਅਦ (About → ⚙ Settings) ਖੋਜ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਹੁੰਦੀ ਹੈ; ਵੈੱਬ ਵਾਲਾ ਰੂਪ ਇੰਟਰਨੈੱਟ ਰਾਹੀਂ ਖੋਜਦਾ ਹੈ। Search ਟੈਬ ਦੇ ਉੱਪਰ ਫਿਲਟਰ ਆਈਕਨ ਨਾਲ ਸਾਰੇ ਸਰੋਤਾਂ (ਸ਼ੁਰੂ ਵਿੱਚ) ਜਾਂ ਸਿਰਫ਼ ਇੱਕ ਵਿੱਚ ਖੋਜ ਚੁਣੋ: ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ, ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਜਾਂ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ। ਪੰਜਾਬੀ ਦੇ ਪਹਿਲੇ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'ਸਸਗ' ਨਾਲ 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ') ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਫੋਨੇਟਿਕ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'kejjb' ਨਾਲ 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ') ਨਾਲ ਖੋਜ ਕਰੋ। ਤੁਕ ਦੇ ਵਿਚਕਾਰਲੇ ਸ਼ਬਦਾਂ ਨਾਲ ਵੀ ਖੋਜ (ਜਿਵੇਂ: 'sgepjc' ਨਾਲ 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ') ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ। ਕੀਬੋਰਡ ਦਾ ਲੇਆਉਟ ਬਦਲਣ ਲਈ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਕੀਬੋਰਡ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਪਹਿਲਾਂ ਕੀਤੀਆਂ ਖੋਜਾਂ ਵੇਖਣ ਲਈ ਘੜੀ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਮਾਈਕ ਦਬਾ ਕੇ ਕੋਈ ਤੁਕ ਬੋਲੋ, ਐਪ ਸ਼ਬਦ ਲੱਭ ਦੇਵੇਗੀ। ਔਫਲਾਈਨ ਆਵਾਜ਼ (Beta, ਹੌਲੀ): About → ⚙ Settings ਵਿੱਚ Offline Voice Search ਚਾਲੂ ਕਰੋ; ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਤੋਂ ਬਾਅਦ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਬੋਲ ਕੇ ਖੋਜ ਹੁੰਦੀ ਹੈ। ਵੈੱਬਸਾਈਟ 'ਤੇ ਬੋਲ ਕੇ ਖੋਜ Chrome, Edge ਅਤੇ Safari ਵਿੱਚ ਹੁੰਦੀ ਹੈ (ਪਹਿਲੀ ਵਾਰ ਲਗਭਗ 3 MB ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਹੁੰਦਾ ਹੈ)।",
+          "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ, ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਦੀ ਬਾਣੀ ਅਤੇ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਵਿੱਚ ਖੋਜ ਕਰੋ। ਗੁਰਬਾਣੀ ਡਾਟਾਬੇਸ ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਹੋਣ ਤੋਂ ਬਾਅਦ (About → ⚙ Settings) ਖੋਜ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਹੁੰਦੀ ਹੈ; ਵੈੱਬ ਵਾਲਾ ਰੂਪ ਇੰਟਰਨੈੱਟ ਰਾਹੀਂ ਖੋਜਦਾ ਹੈ। Search ਟੈਬ ਦੇ ਉੱਪਰ ਫਿਲਟਰ ਆਈਕਨ ਨਾਲ ਸਾਰੇ ਸਰੋਤਾਂ (ਸ਼ੁਰੂ ਵਿੱਚ) ਜਾਂ ਸਿਰਫ਼ ਇੱਕ ਵਿੱਚ ਖੋਜ ਚੁਣੋ: ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਦਸਮ ਬਾਣੀ, ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀਆਂ ਵਾਰਾਂ, ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਜਾਂ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ। ਪੰਜਾਬੀ ਦੇ ਪਹਿਲੇ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'ਸਸਗ' ਨਾਲ 'ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ') ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਫੋਨੇਟਿਕ ਅੱਖਰਾਂ (ਜਿਵੇਂ: 'kejjb' ਨਾਲ 'ਕਿਨਕਾ ਏਕ ਜਿਸੁ ਜੀਅ ਬਸਾਵੈ') ਨਾਲ ਖੋਜ ਕਰੋ। ਤੁਕ ਦੇ ਵਿਚਕਾਰਲੇ ਸ਼ਬਦਾਂ ਨਾਲ ਵੀ ਖੋਜ (ਜਿਵੇਂ: 'sgepjc' ਨਾਲ 'ਚਰਨ ਸਰਨ ਗੁਰ ਏਕ ਪੈਂਡਾ ਜਾਇ ਚਲ') ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ। ਕੀਬੋਰਡ ਦਾ ਲੇਆਉਟ ਬਦਲਣ ਲਈ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਕੀਬੋਰਡ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਪਹਿਲਾਂ ਕੀਤੀਆਂ ਖੋਜਾਂ ਵੇਖਣ ਲਈ ਘੜੀ ਵਾਲਾ ਆਈਕਨ ਦਬਾਓ। ਮਾਈਕ ਦਬਾ ਕੇ ਕੋਈ ਤੁਕ ਬੋਲੋ, ਐਪ ਸ਼ਬਦ ਲੱਭ ਦੇਵੇਗੀ। ਔਫਲਾਈਨ ਆਵਾਜ਼ (Beta, ਹੌਲੀ): About → ⚙ Settings ਵਿੱਚ Offline Voice Search ਚਾਲੂ ਕਰੋ; ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਤੋਂ ਬਾਅਦ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ ਬੋਲ ਕੇ ਖੋਜ ਹੁੰਦੀ ਹੈ। iPhone, iPad ਅਤੇ Mac (iOS / macOS 26 ਜਾਂ ਨਵੇਂ) 'ਤੇ ਬੋਲ ਕੇ ਖੋਜ Apple ਦੀ ਆਪਣੀ ਪੰਜਾਬੀ ਪਛਾਣ ਨਾਲ ਡਿਵਾਈਸ 'ਤੇ ਹੁੰਦੀ ਹੈ (Apple ਇਸਨੂੰ ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਕਰਦਾ ਹੈ)। ਵੈੱਬਸਾਈਟ 'ਤੇ ਬੋਲ ਕੇ ਖੋਜ Chrome, Edge ਅਤੇ Safari ਵਿੱਚ ਹੁੰਦੀ ਹੈ (ਪਹਿਲੀ ਵਾਰ ਲਗਭਗ 3 MB ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਹੁੰਦਾ ਹੈ)।",
     },
     "reading": {
       "title": "੨. ਸ਼ਬਦ ਪੜ੍ਹਨਾ ਅਤੇ ਡਿਸਪਲੇਅ ਸੈਟਿੰਗਾਂ",
@@ -198,7 +199,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     "settings": {
       "title": "੧੧. ਟੈਬ ਅਤੇ ਸੈਟਿੰਗਾਂ",
       "description":
-          "ਇਸ ਪੰਨੇ ਦੇ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਗੀਅਰ (⚙) ਦਬਾ ਕੇ Settings ਖੋਲ੍ਹੋ: Text Weight, Night Mode, Daily Path Reminders, Offline Voice Search, ਗੁਰਬਾਣੀ ਡਾਟਾਬੇਸ ਅਤੇ Backup & Restore। "
+          "ਇਸ ਪੰਨੇ ਦੇ ਸਿਖਰ 'ਤੇ 'Settings' (ਜਾਂ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਗੀਅਰ ⚙) ਦਬਾ ਕੇ Settings ਖੋਲ੍ਹੋ: Text Weight, Night Mode, Daily Path Reminders, Offline Voice Search, ਗੁਰਬਾਣੀ ਡਾਟਾਬੇਸ ਅਤੇ Backup & Restore। "
           "ਹੇਠਾਂ ਦਿੱਤੇ ਕਿਸੇ ਵੀ ਟੈਬ (Search, Banis, Tracker, Calendar, Hukamnama, About) ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਖਿੱਚ ਕੇ ਹੋਰ ਥਾਂ 'ਤੇ ਲੈ ਜਾਓ; ਇਸ ਤਰ੍ਹਾਂ ਟੈਬਾਂ ਦਾ ਆਪਣਾ ਕ੍ਰਮ ਬਣਾਓ (ਕੰਪਿਊਟਰ 'ਤੇ ਟੈਬ ਖੱਬੇ ਪਾਸੇ ਹੁੰਦੇ ਹਨ)। "
           "ਜੇ ਸਾਰੇ ਟੈਬ ਸਕਰੀਨ 'ਤੇ ਨਾ ਆਉਣ, ਤਾਂ ਹੇਠਲੀ ਪੱਟੀ ਨੂੰ ਪਾਸੇ ਵੱਲ ਸਰਕਾਓ, ਜਾਂ ਉਸ ਦੇ ਕਿਨਾਰੇ ਵਾਲੇ ਛੋਟੇ ਤੀਰ ਨੂੰ ਦਬਾਓ। "
           "Text Weight: ਐਪ ਦੀ ਆਪਣੀ ਲਿਖਤ (ਟੈਬ, ਸੂਚੀਆਂ, About ਅਤੇ Settings) ਲਈ Normal ਜਾਂ Bold; ਗੁਰਬਾਣੀ ਲਈ Normal / Bold ਪੜ੍ਹਨ ਵਾਲੀਆਂ ਸੈਟਿੰਗਾਂ (ਗੀਅਰ ਆਈਕਨ) ਵਿੱਚ ਵੱਖਰਾ ਹੈ। "
@@ -239,6 +240,58 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
+              // --- 1. SETTINGS ---
+              // A named card, so people find Settings (the gear alone was easy to miss).
+              Card(
+                margin: const EdgeInsets.only(bottom: 24),
+                elevation: 0,
+                color: tintedCard,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: cs.primary.withValues(alpha: 0.35)),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => context.push(AppRoute.settings),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    child: Row(
+                      children: [
+                        Icon(Icons.settings_outlined, size: 30, color: cs.primary),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _isPunjabiLanguage ? 'ਸੈਟਿੰਗਾਂ (Settings)' : 'Settings',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  color: cs.primary,
+                                  fontWeight: isBold ? strongBoldWeight : FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Text Weight, Night Mode, Daily Path Reminders, Voice Search, '
+                                'Gurbani Databases, Backup & Restore',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: cs.onSurfaceVariant,
+                                  fontWeight: isBold ? boldWeight : FontWeight.normal,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(Icons.chevron_right, color: cs.primary),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
               // --- 2. INTERACTIVE FEATURE WALKTHROUGH ---
               // Large system text: the language switch goes below the title.
               AdaptiveActionRow(

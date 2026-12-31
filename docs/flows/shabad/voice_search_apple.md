@@ -70,6 +70,10 @@ Apple's Punjabi recognizer is used: it already works without internet once its m
 * Settings → Offline Voice Search, when off: "Off: using Apple's Punjabi voice recognition, on this
   device (Apple downloads it once)." The Beta note says Apple's Punjabi voice recognition is more
   reliable. Checked on the Mac (debug).
+* About guide, section 1 (EN + PA): one sentence that iPhone, iPad and Mac with iOS / macOS 26+ use
+  Apple's own Punjabi recognition on the device.
+* Note: this Mac's app folder already has the Whisper model (copied there on 2026-12-13 during the
+  Whisper tests), so its Settings shows "Offline voice downloaded (264 MB)" with Delete.
 
 ## Not done yet
 * Real iPhone test (iOS 26), with keertan in the background and different voices.
