@@ -75,6 +75,10 @@ Apple's Punjabi recognizer is used: it already works without internet once its m
 * Note: this Mac's app folder already has the Whisper model (copied there on 2026-12-13 during the
   Whisper tests), so its Settings shows "Offline voice downloaded (264 MB)" with Delete.
 
+## Release
+In 1.0.1+19 (2026-12-31, from `feature/whisper-voice`). Play (Android) only gets the About Settings card;
+the Mac app is a local release build (`build/macos/Build/Products/Release/`, signed for this Mac only).
+
 ## Not done yet
 * Real iPhone test (iOS 26), with keertan in the background and different voices.
 * An App Store release (Apple Developer account).

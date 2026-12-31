@@ -10,14 +10,21 @@ move the block under **Released** with its version and date.
 
 ## Next release
 
-```
-<en-US>
-• About: a clear Settings card at the top, easier to find
-</en-US>
-```
-(Also in `feature/apple-voice`, not for Play: Apple's Punjabi voice search in the iPhone / Mac app.)
+(nothing yet)
 
 ## Released
+
+**1.0.1+19** (2026-12-31, AAB built for the user; upload by the user): from `feature/whisper-voice` with
+`feature/apple-voice` (About: Settings card at the top; guide EN + PA). Not for Play: Apple's on-device
+Punjabi voice search in the iPhone / Mac app (iOS / macOS 26+). Android voice search unchanged (checked).
+Website deployed the same day (Settings card). 80 characters.
+
+```
+<en-US>
+• About: a clear Settings card at the top, easy to find
+• Fixes and improvements
+</en-US>
+```
 
 **1.0.1+18** (2026-12-30, AAB built for the user; upload by the user): from `feature/whisper-voice` with
 `fix/web-voice-search` (About → Search: one sentence, EN + PA, on website voice search),
